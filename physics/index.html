@@ -83,7 +83,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .card.done { background:color-mix(in srgb, var(--ok) 7%, var(--panel)); border-color:color-mix(in srgb, var(--ok) 40%, var(--line)); }
 .card .t { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px; }
 .type { border-radius:999px; padding:2px 8px; font-weight:700; background:var(--soft); }
-.type.lesson { color:#1f6fb2; } .type.practice { color:#0e7c6b; } .type.exam { color:#c0392b; }
+.type.lesson { color:#1f6fb2; } .type.practice { color:#0e7c6b; } .type.exam { color:#c0392b; } .type.lab { color:#b35c00; }
 .new { background:#f6b93b; color:#3d2a00; border-radius:999px; padding:2px 8px; font-weight:800; }
 .card h4 { margin:0; font-size:16px; }
 .card p { margin:0; color:var(--muted); font-size:14px; flex:1; }
@@ -170,7 +170,7 @@ footer { color:var(--muted); font-size:13px; padding:24px 0 40px; border-top:1px
     <a class="btn" id="vpdf" target="_blank" rel="noopener">⬇ PDF</a>
     <a class="btn" id="vnew" target="_blank" rel="noopener">↗ New tab</a>
   </div>
-  <iframe id="vframe" title="Sheet"></iframe>
+  <iframe id="vframe" title="Sheet" allow="fullscreen"></iframe>
 </div>
 
 <script>
@@ -271,7 +271,7 @@ footer { color:var(--muted); font-size:13px; padding:24px 0 40px; border-top:1px
       '<h4>' + esc(r.title) + '</h4><p>' + esc(r.desc) + '</p>' +
       '<div class="meta">' + esc(gradeById[r.grade].short) + " · " + esc(l.title) + " · " + (r.pages ? r.pages + " pages · " : "") + esc(r.date) + '</div>' +
       '<div class="acts"><button class="btn primary" data-open="' + r.id + '">Open</button>' +
-      '<a class="btn" href="' + esc(r.pdf) + '" target="_blank" rel="noopener">⬇ PDF</a>' +
+      (r.pdf ? '<a class="btn" href="' + esc(r.pdf) + '" target="_blank" rel="noopener">⬇ PDF</a>' : '') +
       '<button class="btn ok" data-done="' + r.id + '">' + (done[r.id] ? "✓ Done" : "Mark done") + '</button></div></div>';
   }
 
@@ -343,9 +343,11 @@ footer { color:var(--muted); font-size:13px; padding:24px 0 40px; border-top:1px
   var V = document.getElementById("viewer"), F = document.getElementById("vframe"), cur = null;
   function vdoneLabel() { if (cur) document.getElementById("vdone").textContent = done[cur] ? "✓ Done" : "✓ Mark as done"; }
   function openViewer(id) {
-    var r = byId[id]; cur = id;
+    var r = byId[id];
+    if (r.type === "lab") { window.open(r.html, "_blank", "noopener"); return; }
+    cur = id;
     F.src = r.html; document.getElementById("vtitle").textContent = gradeById[r.grade].short + " · " + r.title;
-    document.getElementById("vpdf").href = r.pdf; document.getElementById("vnew").href = r.html;
+    var vp = document.getElementById("vpdf"); vp.style.display = r.pdf ? "" : "none"; if (r.pdf) vp.href = r.pdf; document.getElementById("vnew").href = r.html;
     V.classList.add("open"); document.body.style.overflow = "hidden"; vdoneLabel();
     history.replaceState(null, "", "#r=" + id);
     recent = [id].concat(recent.filter(function (x) { return x !== id; })).slice(0, 4); save("recent", recent); recentList();

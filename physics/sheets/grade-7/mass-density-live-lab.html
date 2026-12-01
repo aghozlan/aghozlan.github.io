@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mass and Density Live Lab</title>
+<style>
+:root{
+  --bg:#fbf8f2; --panel:#ffffff; --ink:#1b2a3a; --muted:#5b6b7c; --line:#d9e1ea;
+  --teal:#0f8b8d; --teal-soft:#e2f4f3; --blue:#1f5fa8; --blue-soft:#e6eef9;
+  --orange:#e07a1f; --orange-soft:#fdf0e2; --green:#1e9e57; --red:#d23b3b; --amber:#e0a400; --grey:#9aa6b2;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.18vw,30px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;height:100vh;overflow:hidden}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:.6rem;padding:.35rem .8rem}
+button:hover{border-color:var(--teal)}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+button.warn{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700}
+button.ghost{background:transparent}
+input,textarea,select{font:inherit;border:2px solid var(--line);border-radius:.5rem;padding:.4rem .6rem;width:100%}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .15em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+/* ---------- top bar ---------- */
+#top{display:flex;align-items:center;gap:.6rem;padding:.45rem .8rem;background:var(--ink);color:#fff;height:3.6rem}
+#top .brand{font-weight:800;letter-spacing:.02em;white-space:nowrap}
+#top .brand small{display:block;font-weight:500;opacity:.75;font-size:.7rem}
+#rounds{display:flex;gap:.3rem;flex:1;justify-content:center;flex-wrap:nowrap;overflow:hidden}
+#rounds button{background:#2c3e50;border-color:#2c3e50;color:#dfe7ef;padding:.25rem .6rem;font-size:.85rem;white-space:nowrap}
+#rounds button.on{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700}
+#rounds button.done{color:#8fe3b5}
+#timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.5rem;min-width:4.2rem;text-align:center;border-radius:.5rem;padding:.05rem .4rem;background:#2c3e50;cursor:pointer}
+#timer.run{background:var(--teal)} #timer.end{background:var(--red);animation:blink .5s 6}
+@keyframes blink{50%{opacity:.3}}
+#top .tb{background:#2c3e50;border-color:#2c3e50;color:#fff;padding:.25rem .55rem;font-size:.9rem}
+/* ---------- stage ---------- */
+#stage{display:grid;grid-template-columns:1.55fr 1fr;gap:.8rem;padding:.8rem;height:calc(100vh - 3.6rem)}
+#sim{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6rem;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#sim svg.s{width:100%;flex:1;min-height:0}
+#card{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.6rem;min-height:0;overflow:auto}
+.tag{display:inline-flex;gap:.4rem;align-items:center;font-size:.85rem;color:var(--muted);font-weight:600}
+.tag b{background:var(--blue-soft);color:var(--blue);padding:.1rem .5rem;border-radius:1rem}
+#card h2{margin:0;font-size:1.55rem;line-height:1.2}
+#card .story{color:var(--muted);font-size:1rem;margin:0}
+#card .q{font-size:1.3rem;line-height:1.4;background:var(--orange-soft);border-left:.4rem solid var(--orange);padding:.6rem .8rem;border-radius:.5rem}
+#card .ans{font-size:1.25rem;line-height:1.45;background:#e8f7ee;border-left:.4rem solid var(--green);padding:.6rem .8rem;border-radius:.5rem;display:none}
+#card .ans.show{display:block;animation:pop .35s}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+#card .ctl{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto}
+#card .ctl button{font-size:1rem}
+#card .nav{display:flex;gap:.45rem;align-items:center}
+#card .nav .count{margin-left:auto;font-weight:700;color:var(--muted)}
+.hint{font-size:.85rem;color:var(--muted)}
+/* mcq */
+.mcq{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;padding:.6rem;flex:1;align-content:center}
+.mcq .opt{display:flex;gap:.8rem;align-items:center;font-size:1.55rem;padding:1rem 1.1rem;border-radius:1rem;border:3px solid var(--line);background:#fff;min-height:6.5rem}
+.mcq .opt .L{flex:none;width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.mcq .opt.ok{border-color:var(--green);background:#e8f7ee;animation:pop .35s}
+.mcq .opt.no{opacity:.35}
+.mq{font-size:1.8rem;font-weight:700;padding:.6rem 1rem;text-align:center}
+/* controls under sims */
+.tools{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;padding:.3rem}
+.tools button{font-size:1.05rem;font-weight:700;min-width:4.6rem}
+.tools button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.notebook{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:.4rem}
+.notebook div{background:var(--blue-soft);border-radius:.8rem;padding:.6rem;text-align:center;font-size:1.35rem}
+.notebook div b{display:block;font-size:2rem;color:var(--blue)}
+table.dens{border-collapse:collapse;margin:.4rem auto;font-size:1.25rem}
+table.dens td,table.dens th{border:2px solid var(--line);padding:.3rem .9rem;text-align:center}
+table.dens th{background:var(--teal-soft)}
+table.dens tr.hit td{background:#ffe9a8;font-weight:800}
+.objs{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:.3rem}
+.objs div{background:var(--orange-soft);border-radius:.7rem;padding:.4rem;text-align:center;font-size:1.1rem}
+.objs div b{display:block}
+.objs div .res{display:none;font-weight:800;margin-top:.2rem}
+.objs div .res.show{display:block}
+.machine{display:flex;align-items:center;justify-content:center;gap:1rem;font-size:2rem;padding:.6rem;flex-wrap:wrap}
+.machine .box{background:var(--ink);color:#fff;border-radius:1rem;padding:.8rem 1.2rem;text-align:center;min-width:9rem}
+.machine .box small{display:block;font-size:.9rem;opacity:.7}
+.machine .out{background:#e8f7ee;color:var(--green);border:3px dashed var(--green);border-radius:1rem;padding:.8rem 1.2rem;min-width:11rem;text-align:center;font-weight:800}
+/* drawer */
+#drawer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:4px solid var(--teal);box-shadow:0 -10px 30px rgba(0,0,0,.15);transform:translateY(105%);transition:transform .3s;max-height:62vh;display:flex;flex-direction:column;z-index:20}
+#drawer.open{transform:none}
+#drawer .dh{display:flex;gap:.5rem;align-items:center;padding:.6rem .9rem;border-bottom:2px solid var(--line);flex-wrap:wrap}
+#drawer .dh b{font-size:1.15rem;margin-right:auto}
+#drawer .legend{font-size:.85rem;color:var(--muted)}
+#chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.45rem;padding:.7rem .9rem;overflow:auto}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:.4rem;padding:.45rem .6rem;border-radius:.6rem;border:2px solid var(--line);background:#fff;font-size:1rem;user-select:none}
+.chip i{font-style:normal;font-weight:800;min-width:1.6rem;text-align:center;border-radius:.4rem}
+.chip.s1{background:#e3f6ea;border-color:var(--green)} .chip.s1 i{color:var(--green)}
+.chip.s05{background:#fff6da;border-color:var(--amber)} .chip.s05 i{color:#9a7300}
+.chip.s0{background:#fde8e8;border-color:var(--red)} .chip.s0 i{color:var(--red)}
+.chip.sa{background:#eef1f4;border-color:var(--grey);color:var(--grey);text-decoration:line-through}
+/* overlay */
+#ov{position:fixed;inset:0;background:rgba(15,25,40,.55);display:none;align-items:center;justify-content:center;z-index:30}
+#ov.show{display:flex}
+#ov .win{background:#fff;border-radius:1.2rem;padding:1.3rem 1.5rem;width:min(92vw,70rem);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#ov h2{margin:.1rem 0 .6rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.clist{display:flex;flex-direction:column;gap:.4rem}
+.clist .c{display:flex;gap:.4rem;align-items:center;border:2px solid var(--line);border-radius:.6rem;padding:.4rem .6rem}
+.clist .c span{margin-right:auto}
+.privacy{background:var(--teal-soft);border-radius:.7rem;padding:.6rem .8rem;font-size:.95rem;margin-top:.8rem}
+.pick{font-size:5rem;font-weight:900;text-align:center;padding:2rem 1rem;color:var(--blue)}
+.pick.final{color:var(--orange);animation:pop .4s}
+table.rep{border-collapse:collapse;width:100%;font-size:1rem}
+table.rep th,table.rep td{border:1px solid var(--line);padding:.35rem .5rem;text-align:center}
+table.rep th{background:var(--teal-soft)}
+table.rep td:first-child{text-align:left;font-weight:600}
+.lv{padding:.1rem .5rem;border-radius:1rem;font-weight:700;font-size:.85rem}
+.lv4{background:#d7f3e2;color:#14693b}.lv3{background:#e3eefb;color:#1f5fa8}.lv2{background:#fff1cc;color:#8a6500}.lv1{background:#fde1e1;color:#a52727}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;font-size:1.05rem}
+.keys kbd{background:var(--ink);color:#fff;border-radius:.35rem;padding:.05rem .5rem;font-family:inherit;font-weight:700;text-align:center}
+#banner{position:fixed;top:5rem;left:50%;transform:translateX(-50%) scale(.8);background:var(--green);color:#fff;font-size:2rem;font-weight:800;padding:.6rem 1.6rem;border-radius:1rem;opacity:0;transition:.3s;pointer-events:none;z-index:25}
+#banner.show{opacity:1;transform:translateX(-50%) scale(1)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+/* printable answer slips */
+#slips{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{height:auto;overflow:visible;background:#fff}
+  body>*:not(#slips){display:none!important}
+  #slips{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+  .slip{border:1.5px solid #333;border-radius:3mm;padding:3mm 4mm;font-size:12pt;break-inside:avoid}
+  .slip h4{margin:0 0 2mm;font-size:13pt}
+  .slip .row{display:flex;gap:2mm;align-items:flex-end;margin:1.6mm 0}
+  .slip .row b{width:9mm}
+  .slip .row span{flex:1;border-bottom:1px dotted #555;height:6mm}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand">⚗️ Live Lab · Mass &amp; Density<small id="clsname">Physics · Grade 7 · Mr. Ghozlan</small></div>
+  <nav id="rounds"></nav>
+  <div id="timer" title="Timer (T)">0:30</div>
+  <button class="tb" id="bSnd" title="Sound">🔊</button>
+  <button class="tb" id="bFull" title="Full screen (F)">⛶</button>
+  <button class="tb" id="bMenu" title="Classes, report, offline copy">☰</button>
+</header>
+<main id="stage">
+  <section id="sim"></section>
+  <aside id="card"></aside>
+</main>
+<div id="drawer"></div>
+<div id="ov"><div class="win" id="win"></div></div>
+<div id="banner"></div>
+<canvas id="fx"></canvas>
+<div id="slips"></div>
+
+<script>
+"use strict";
+/* Everything runs inside this page: no internet, no outside files. Class lists and marks stay in this browser only. */
+const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toString();
+const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+
+/* ---------------- storage (this browser only) ---------------- */
+const KEY = "ghozlan.massDensityLab.v1";
+let DB = { classes: {}, last: null, sound: true };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.classes) DB = Object.assign(DB, s); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+
+/* ---------------- seeded random ---------------- */
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------------- content ---------------- */
+const OBJ = {
+  O1: "Mass and the balance",
+  O2: "Density ρ = m / V and its units",
+  O3: "Identify a substance",
+  O4: "Float or sink"
+};
+const TABLE = [["glass", 2.5], ["aluminium", 2.7], ["zinc", 7.1], ["iron", 7.9], ["brass", 8.5], ["copper", 8.9], ["silver", 10.5], ["lead", 11.3], ["gold", 19.3]];
+const MYST = [["glass", 2.5, [10, 20, 30, 40, 50, 60]], ["aluminium", 2.7, [10, 20, 30, 40, 50, 60, 70]], ["zinc", 7.1, [10, 20]],
+  ["iron", 7.9, [10, 20]], ["brass", 8.5, [10, 20]], ["copper", 8.9, [10, 20]], ["lead", 11.3, [10]]];
+const BANK = [
+  { o: "O1", q: "Rami wants to know how much matter is in his schoolbag. He uses:", a: ["a balance", "a graduated cylinder", "a ruler", "a thermometer"] },
+  { o: "O1", q: "1.2 kg is equal to:", a: ["1200 g", "120 g", "12 g", "12 000 g"] },
+  { o: "O1", q: "450 g is equal to:", a: ["0.45 kg", "4.5 kg", "45 kg", "0.045 kg"] },
+  { o: "O1", q: "A truck brings 2 t of oranges from the Akkar plain. 2 t is:", a: ["2000 kg", "200 kg", "20 kg", "20 000 kg"] },
+  { o: "O1", q: "Maya takes a 1 kg bag of rice from Beirut up to Faraya. In Faraya its mass is:", a: ["1 kg", "less than 1 kg", "more than 1 kg", "0 kg"] },
+  { o: "O1", q: "The SI unit of mass is:", a: ["the kilogram (kg)", "the gram (g)", "the litre (L)", "the newton (N)"] },
+  { o: "O2", q: "1 mL is equal to:", a: ["1 cm³", "1 m³", "1 L", "10 cm³"] },
+  { o: "O2", q: "The density of a substance is:", a: ["its mass divided by its volume", "its volume divided by its mass", "its mass times its volume", "its mass plus its volume"] },
+  { o: "O2", q: "2.7 g/cm³ is equal to:", a: ["2700 kg/m³", "270 kg/m³", "27 kg/m³", "0.0027 kg/m³"] },
+  { o: "O2", q: "Two cubes have the same volume. Cube A is denser than cube B. Then:", a: ["A has the greater mass", "B has the greater mass", "they have the same mass", "we cannot know"] },
+  { o: "O2", q: "Hiba cuts an iron bar into two equal halves. The density of each half is:", a: ["the same as the bar", "half of the bar's", "double the bar's", "zero"] },
+  { o: "O4", q: "A body put in water floats when its density is:", a: ["less than 1 g/cm³", "more than 1 g/cm³", "equal to 7.9 g/cm³", "any value"] },
+  { o: "O2", q: "250 mL of pure water has a mass of:", a: ["250 g", "25 g", "2.5 kg", "1 g"] }
+];
+const THINGS = [
+  { n: "cork stopper", m: 6, V: 25, sh: "cork", c: "#c8a16b" },
+  { n: "apple", m: 160, V: 200, sh: "ball", c: "#d64541" },
+  { n: "ice cube", m: 46, V: 50, sh: "cube", c: "#cfe8f7" },
+  { n: "fresh egg", m: 62, V: 60, sh: "egg", c: "#f3e1c3" },
+  { n: "iron bolt", m: 79, V: 10, sh: "bolt", c: "#8c99a6" },
+  { n: "candle", m: 45, V: 50, sh: "candle", c: "#f6f1e7" },
+  { n: "pumice stone", m: 30, V: 50, sh: "rock", c: "#b9b2a4" },
+  { n: "wooden spoon", m: 34, V: 40, sh: "spoon", c: "#b7834b" },
+  { n: "plastic brick (PVC)", m: 28, V: 20, sh: "brick", c: "#2e86c1" }
+];
+THINGS.forEach(t => t.r = t.m / t.V);
+const LIQ = { water: { n: "water", r: 1.0, c: "#9fd3f2" }, oil: { n: "olive oil", r: 0.92, c: "#d7d98a" } };
+const ROUNDS = [
+  { id: "warm", name: "⚡ Warm-up" }, { id: "bal", name: "⚖️ Balance" }, { id: "cyl", name: "🧪 Volume" },
+  { id: "rho", name: "🔍 Density" }, { id: "fs", name: "🌊 Float or sink" }, { id: "boss", name: "💍 Boss" }
+];
+const W = [100, 50, 20, 20, 10, 5, 2, 2, 1];
+
+function genSession(seed) {
+  const R = rng(seed), pick = a => a[Math.floor(R() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const s = pick(MYST), V = pick(s[2]);
+  const my = { n: s[0], r: s[1], V, m: Math.round(s[1] * V) };
+  const hi = Math.min(60, 95 - V); my.V1 = 20 + Math.floor(R() * (hi - 20 + 1)); my.V2 = my.V1 + V;
+  const chs = [];
+  // warm-up: 4 questions from the bank, at least one of each of O1, O2
+  const o1 = shuffle(BANK.filter(b => b.o === "O1")), o2 = shuffle(BANK.filter(b => b.o !== "O1"));
+  [o1[0], o2[0], o1[1], o2[1]].forEach((b, k) => {
+    const order = shuffle([0, 1, 2, 3]);
+    chs.push({ r: "warm", o: b.o, kind: "mcq", title: "Quick fire " + (k + 1), q: b.q, opts: order.map(i => b.a[i]), ok: order.indexOf(0), t: 30 });
+  });
+  const story = "Uncle Sami's metal shop in the old souk of Tripoli received an unlabelled piece of metal. You are the lab detectives: measure it and find what it is.";
+  chs.push({ r: "bal", o: "O1", kind: "bal", title: "Weigh the mystery piece", story, q: "Tell me which masses to put on the right pan until the beam is balanced. Then write the mass <b>m</b> of the piece in grams.", t: 90 });
+  chs.push({ r: "bal", o: "O1", kind: "bal", title: "Grams to kilograms", story, q: "Write the mass of the piece in <b>kilograms</b>.", t: 30, kg: true });
+  chs.push({ r: "cyl", o: "O2", kind: "cyl", title: "Read the water level", story, q: "Read the volume of water <b>V₁</b>. Your eye must be level with the bottom of the meniscus.", t: 45 });
+  chs.push({ r: "cyl", o: "O2", kind: "cyl", drop: true, title: "Drop the piece in", story, q: "The piece is now in the water. Read <b>V₂</b>, then calculate the volume <b>V</b> of the piece in cm³.", t: 60 });
+  chs.push({ r: "rho", o: "O2", kind: "rho", title: "Calculate the density", story, q: `Use your measurements: calculate the density of the piece, ρ = ${frac("m", "V")}, in g/cm³.`, t: 60 });
+  chs.push({ r: "rho", o: "O3", kind: "ident", title: "Which metal is it?", story, q: "Use the table of densities. Which substance is the piece made of? Justify.", t: 45 });
+  chs.push({ r: "rho", o: "O2", kind: "kgm3", title: "Change the unit", story, q: "Write the density of the piece in <b>kg/m³</b>. (1 g/cm³ = 1000 kg/m³)", t: 30 });
+  for (const lq of ["water", "oil"]) {
+    const L = LIQ[lq]; let set;
+    const ok = THINGS.filter(t => Math.abs(t.r - L.r) >= 0.05);
+    do { set = shuffle(ok).slice(0, 3); } while (!(set.some(t => t.r < L.r) && set.some(t => t.r > L.r)));
+    chs.push({ r: "fs", o: "O4", kind: "fs", liq: lq, things: set.map(t => THINGS.indexOf(t)), title: "Float or sink in " + L.n + "?",
+      story: lq === "water" ? "Rami fills a tank with tap water at his family's farm in the Bekaa." : "Hiba's grandmother pours fresh olive oil from Koura into a big glass jar.",
+      q: `Calculate the density of each object. Then write <b>F</b> (floats) or <b>S</b> (sinks) for each one in ${L.n} (ρ = ${L.r} g/cm³).`, t: 90 });
+  }
+  const real = R() < 0.5, gV = pick([1.5, 2, 2.5]), gr = real ? 19.3 : 8.5;
+  chs.push({ r: "boss", o: "O3", kind: "gold", real, V: gV, m: Math.round(gr * gV * 10) / 10, title: "Real gold or fake?",
+    story: "A customer brings a ring to a jeweller in the Beirut gold souk. Is it pure gold (19.3 g/cm³) or brass (8.5 g/cm³)?",
+    q: "The digital balance gives the mass. The water that overflows into the small cylinder gives the volume. Calculate the density: is the ring real gold?", t: 90 });
+  chs.forEach((c, i) => c.id = "c" + (i + 1));
+  return { my, chs };
+}
+
+/* ---------------- state ---------------- */
+let cur = { cls: null, ses: null, chs: [], my: null, i: 0, st: {} };
+function curCls() { return DB.classes[cur.cls]; }
+function curSes() { const c = curCls(); return c && c.sessions.find(s => s.id === cur.ses); }
+
+/* ---------------- sound ---------------- */
+let AC = null;
+function beep(f = 660, d = .15, type = "sine", v = .2) {
+  if (!DB.sound) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(AC.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d + .02); } catch (e) {}
+}
+const tada = () => { beep(523, .12); setTimeout(() => beep(659, .12), 120); setTimeout(() => beep(784, .25), 240); };
+
+/* ---------------- confetti + banner ---------------- */
+const fx = $("#fx"), cx = fx.getContext("2d"); let parts = [];
+function confetti(n = 140) {
+  fx.width = innerWidth; fx.height = innerHeight;
+  const cols = ["#0f8b8d", "#e07a1f", "#1f5fa8", "#1e9e57", "#e0a400", "#d23b3b"];
+  for (let k = 0; k < n; k++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * 300, y: innerHeight * .35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 14 - 4, s: 6 + Math.random() * 8, c: cols[k % 6], a: Math.random() * 6, life: 90 + Math.random() * 40 });
+  if (parts.length === n) requestAnimationFrame(fxLoop);
+}
+function fxLoop() {
+  cx.clearRect(0, 0, fx.width, fx.height);
+  parts.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .2; p.life--; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); });
+  parts = parts.filter(p => p.life > 0 && p.y < fx.height + 40);
+  if (parts.length) requestAnimationFrame(fxLoop); else cx.clearRect(0, 0, fx.width, fx.height);
+}
+function banner(t, col) { const b = $("#banner"); b.textContent = t; b.style.background = col || "var(--green)"; b.classList.add("show"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("show"), 1800); }
+
+/* ---------------- timer ---------------- */
+let T = { left: 30, id: null, base: 30 };
+function showTimer() { const el = $("#timer"); el.textContent = Math.floor(T.left / 60) + ":" + String(T.left % 60).padStart(2, "0"); }
+function setTimer(s) { stopTimer(); T.base = T.left = s; $("#timer").className = ""; showTimer(); }
+function stopTimer() { clearInterval(T.id); T.id = null; $("#timer").classList.remove("run"); }
+function toggleTimer() {
+  const el = $("#timer");
+  if (T.id) { stopTimer(); return; }
+  if (T.left <= 0) T.left = T.base;
+  el.className = "run";
+  T.id = setInterval(() => { T.left--; showTimer(); if (T.left <= 5 && T.left > 0) beep(880, .08); if (T.left <= 0) { stopTimer(); el.className = "end"; beep(330, .6, "square", .15); } }, 1000);
+}
+
+/* ---------------- SVG helpers ---------------- */
+const tw = (from, to, ms, step, done, ease = t => 1 - Math.pow(1 - t, 3)) => {
+  const t0 = performance.now(); (function f(now) { const k = Math.min(1, (now - t0) / ms); step(from + (to - from) * ease(k), k); if (k < 1) requestAnimationFrame(f); else done && done(); })(t0);
+};
+
+/* ---- two-pan balance ---- */
+function weightShape(w, x, y) {
+  const d = { 100: [46, 58], 50: [40, 48], 20: [33, 40], 10: [28, 33], 5: [24, 28], 2: [20, 23], 1: [17, 19] }[w];
+  const [ww, hh] = d;
+  return `<g><rect x="${x}" y="${y - hh}" width="${ww}" height="${hh}" rx="5" fill="#d4a017" stroke="#7d5c00" stroke-width="2"/>
+    <rect x="${x + ww / 2 - 5}" y="${y - hh - 8}" width="10" height="9" rx="3" fill="#d4a017" stroke="#7d5c00" stroke-width="2"/>
+    <text x="${x + ww / 2}" y="${y - hh / 2 + 6}" font-size="${w >= 10 ? 17 : 15}" font-weight="800" text-anchor="middle" fill="#3d2c00">${w}</text></g>`;
+}
+function balanceDraw(svg, ang, placed, m) {
+  const px = 450, py = 135, Lr = 290, a = -ang * Math.PI / 180;
+  const end = s => [px + s * Lr * Math.cos(a), py + s * Lr * Math.sin(a)];
+  const pan = (ex, ey, inner) => `<line x1="${ex}" y1="${ey}" x2="${ex - 85}" y2="${ey + 150}" stroke="#555" stroke-width="2"/>
+    <line x1="${ex}" y1="${ey}" x2="${ex + 85}" y2="${ey + 150}" stroke="#555" stroke-width="2"/>
+    <path d="M${ex - 100},${ey + 150} Q${ex},${ey + 200} ${ex + 100},${ey + 150} z" fill="#bdc3c7" stroke="#566573" stroke-width="3"/>${inner}`;
+  const [lx, ly] = end(-1), [rx, ry] = end(1);
+  const sample = `<rect x="${lx - 40}" y="${ly + 92}" width="80" height="60" rx="6" fill="#95a5a6" stroke="#34495e" stroke-width="3"/>
+    <text x="${lx}" y="${ly + 135}" font-size="34" font-weight="900" text-anchor="middle" fill="#fff">?</text>`;
+  // weights on right pan, two rows if needed
+  let row = [], rows = [[]], wsum = 0; placed.forEach(k => { const w = W[k]; const ww = { 100: 46, 50: 40, 20: 33, 10: 28, 5: 24, 2: 20, 1: 17 }[w] + 4; if (wsum + ww > 180) { rows.push([]); wsum = 0; } rows[rows.length - 1].push(k); wsum += ww; });
+  let ws = ""; rows.forEach((r, ri) => { let tot = r.reduce((s, k) => s + { 100: 46, 50: 40, 20: 33, 10: 28, 5: 24, 2: 20, 1: 17 }[W[k]] + 4, 0), x = rx - tot / 2; r.forEach(k => { ws += weightShape(W[k], x, ry + 152 - ri * 68); x += { 100: 46, 50: 40, 20: 33, 10: 28, 5: 24, 2: 20, 1: 17 }[W[k]] + 4; }); });
+  const nt = [px + 175 * Math.sin(-a), py + 175 * Math.cos(a)];
+  let ticks = ""; for (let d = -15; d <= 15; d += 3) { const t = d * Math.PI / 180, r1 = 182, r2 = d === 0 ? 205 : 196; ticks += `<line x1="${px + r1 * Math.sin(t)}" y1="${py + r1 * Math.cos(t)}" x2="${px + r2 * Math.sin(t)}" y2="${py + r2 * Math.cos(t)}" stroke="${d === 0 ? "#d23b3b" : "#34495e"}" stroke-width="${d === 0 ? 4 : 2}"/>`; }
+  svg.innerHTML = `<rect x="300" y="480" width="300" height="34" rx="10" fill="#5d6d7e"/>
+    <path d="M435,480 L440,150 L460,150 L465,480 z" fill="#7f8c8d"/>
+    ${ticks}
+    <line x1="${px}" y1="${py}" x2="${nt[0]}" y2="${nt[1]}" stroke="#d23b3b" stroke-width="4"/>
+    <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#2c3e50" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="${px}" cy="${py}" r="12" fill="#e07a1f" stroke="#2c3e50" stroke-width="3"/>
+    ${pan(lx, ly, sample)}${pan(rx, ry, ws)}
+    <text x="${lx}" y="${ly + 232}" font-size="24" font-weight="700" text-anchor="middle" fill="#5b6b7c">mystery piece</text>
+    <text x="${rx}" y="${ry + 232}" font-size="24" font-weight="700" text-anchor="middle" fill="#5b6b7c">masses</text>`;
+}
+function simBalance(el, ch) {
+  const S = cur.st.bal || (cur.st.bal = { placed: [], ang: 14 });
+  el.innerHTML = `<svg class="s" viewBox="60 40 780 520"></svg><div class="tools" id="wbox"></div><div class="hint" style="text-align:center">Click a mass to put it on the pan or take it off. The students tell you what to do.</div>`;
+  const svg = el.querySelector("svg");
+  const target = () => { const R = S.placed.reduce((s, k) => s + W[k], 0), d = cur.my.m - R; return d === 0 ? 0 : Math.sign(d) * Math.min(14, 2.5 + Math.abs(d) * .25); };
+  const draw = a => { S.ang = a; balanceDraw(svg, a, S.placed, cur.my.m); };
+  const settle = () => { const to = target(), from = S.ang; tw(0, 1, 900, k => draw(to + (from - to) * Math.exp(-4 * k) * Math.cos(9 * k)), () => {
+      draw(to); if (to === 0 && S.placed.length) { banner("⚖️ Balanced!"); tada(); confetti(80); } }, k => k); };
+  const box = el.querySelector("#wbox");
+  box.innerHTML = W.map((w, k) => `<button data-k="${k}">${w} g</button>`).join("") + `<button class="ghost" data-k="x">Empty pan</button>`;
+  const mark = () => box.querySelectorAll("button[data-k]").forEach(b => b.classList.toggle("on", S.placed.includes(+b.dataset.k)));
+  box.onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k;
+    if (k === "x") S.placed = []; else { const n = +k; S.placed = S.placed.includes(n) ? S.placed.filter(x => x !== n) : S.placed.concat(n).sort((a, b) => W[b] - W[a] || a - b); }
+    beep(440, .06); mark(); settle(); };
+  mark(); draw(S.ang); if (S.ang !== target()) settle();
+}
+function decompose(m) { const out = []; let r = m; const used = new Set(); W.forEach((w, k) => { if (w <= r) { out.push(w); r -= w; used.add(k); } }); return out; }
+
+/* ---- graduated cylinder with a zoom lens ---- */
+function cylGroup(o) {
+  const { x, yb, h, max, minor, mid, major, level, w = 120 } = o, ppu = h / max, yl = yb - level * ppu;
+  let t = "", tl = "";
+  for (let v = 0; v <= max + 1e-9; v = Math.round((v + minor) * 1000) / 1000) {
+    const y = yb - v * ppu, isMaj = Math.abs(v / major - Math.round(v / major)) < 1e-6, isMid = Math.abs(v / mid - Math.round(v / mid)) < 1e-6;
+    const len = isMaj ? 46 : isMid ? 30 : 17;
+    t += `<line x1="${x}" y1="${y}" x2="${x + len}" y2="${y}" stroke="#1b2a3a" stroke-width="${isMaj ? 2.4 : 1.4}"/>`;
+    tl += `<line x1="${x}" y1="${y}" x2="${x + len}" y2="${y}" stroke="#1b2a3a" stroke-width="${isMaj ? 2.4 : 1.4}"/>`;
+    if (isMaj && v > 0) t += `<text x="${x - 10}" y="${y + 8}" font-size="24" font-weight="700" text-anchor="end" fill="#1b2a3a">${fmt(v, 1)}</text>`;
+  }
+  const water = `<path d="M${x},${yl - 7} Q${x + w / 2},${yl + 7} ${x + w},${yl - 7} L${x + w},${yb} L${x},${yb} z" fill="#9fd3f2" opacity=".75"/>
+    <path d="M${x},${yl - 7} Q${x + w / 2},${yl + 7} ${x + w},${yl - 7}" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>`;
+  return { water, ticks: t, lensTicks: tl, yl, glass: `<rect x="${x}" y="${yb - h - 25}" width="${w}" height="${h + 25}" fill="#f4fbff" stroke="#5b6b7c" stroke-width="3"/>` };
+}
+function cylSVG(o, extra = "") {
+  const g = cylGroup(o), lx = o.lens[0], ly = g.yl, k = 3.2, cxp = o.x + 26;
+  const inner = `${o.piece || ""}${g.water}${g.ticks}`;
+  return `<defs><clipPath id="lensclip"><circle cx="${lx}" cy="${ly}" r="125"/></clipPath></defs>
+    ${g.glass}${inner}
+    <rect x="${o.x - 18}" y="${o.yb}" width="${(o.w || 120) + 36}" height="16" rx="5" fill="#5d6d7e"/>
+    <text x="${o.x + (o.w || 120) / 2}" y="${o.yb - o.h - 34}" font-size="22" font-weight="700" text-anchor="middle" fill="#5b6b7c">${o.unit === undefined ? "mL" : o.unit}</text>
+    <line x1="${cxp + 20}" y1="${ly}" x2="${lx - 125}" y2="${ly}" stroke="#e07a1f" stroke-width="2" stroke-dasharray="7 6"/>
+    <g clip-path="url(#lensclip)"><rect x="${lx - 130}" y="${ly - 130}" width="260" height="260" fill="#f4fbff"/>
+      <g transform="translate(${lx},${ly}) scale(${k}) translate(${-cxp},${-ly})">${o.piece || ""}${g.water}${g.lensTicks}</g></g>
+    <circle cx="${lx}" cy="${ly}" r="125" fill="none" stroke="#2c3e50" stroke-width="7"/>
+    <line x1="${lx + 88}" y1="${ly + 88}" x2="${lx + 150}" y2="${ly + 150}" stroke="#2c3e50" stroke-width="14" stroke-linecap="round"/>
+    <g transform="translate(${lx + 150},${ly})"><path d="M0,0 Q22,-20 44,0 Q22,20 0,0 z" fill="#fff" stroke="#1b2a3a" stroke-width="3"/><circle cx="22" cy="0" r="7" fill="#1b2a3a"/></g>
+    <text x="${lx + 172}" y="${ly + 42}" font-size="20" font-weight="700" text-anchor="middle" fill="#e07a1f">eye level</text>${extra}`;
+}
+function simCyl(el, ch) {
+  const my = cur.my, S = cur.st.cyl || (cur.st.cyl = { dropped: false, lev: my.V1, py: -1 });
+  el.innerHTML = `<svg class="s" viewBox="0 0 900 560"></svg><div class="tools" id="ctools"></div>`;
+  const svg = el.querySelector("svg"), base = { x: 260, yb: 520, h: 420, max: 100, minor: 1, mid: 5, major: 10, lens: [620] };
+  const pieceAt = py => `<rect x="${base.x + 28}" y="${py}" width="64" height="${my.V >= 40 ? 60 : 44}" rx="5" fill="#95a5a6" stroke="#34495e" stroke-width="3"/><text x="${base.x + 60}" y="${py + 32}" font-size="24" font-weight="900" text-anchor="middle" fill="#fff">?</text>`;
+  const draw = () => { const ph = my.V >= 40 ? 60 : 44;
+    const pc = S.py < 0 ? "" : pieceAt(S.py);
+    const hang = S.py < 0 ? `<line x1="88" y1="60" x2="88" y2="110" stroke="#555" stroke-width="2"/><g transform="translate(-232,0)">${pieceAt(110)}</g><text x="88" y="200" font-size="20" text-anchor="middle" fill="#5b6b7c" font-weight="700">the piece</text>` : "";
+    svg.innerHTML = cylSVG(Object.assign({}, base, { level: S.lev, piece: pc }), hang); };
+  const tools = el.querySelector("#ctools");
+  if (ch.drop) {
+    tools.innerHTML = `<button class="warn" id="bdrop">⬇ Drop the piece in</button>`;
+    tools.querySelector("#bdrop").onclick = () => dropIt();
+    if (S.dropped) { S.lev = my.V2; S.py = 520 - (my.V >= 40 ? 60 : 44) - 2; }
+  } else { S.lev = my.V1; S.py = -1; tools.innerHTML = `<span class="hint">Read the bottom of the curved surface (the meniscus). The lens zooms on it.</span>`; }
+  function dropIt() { if (S.dropped) return; S.dropped = true; const ph = my.V >= 40 ? 60 : 44; beep(300, .2, "triangle");
+    tw(30, 520 - ph - 2, 700, v => { S.py = v; draw(); }, () => { beep(200, .3, "sine", .25); tw(my.V1, my.V2, 900, v => { S.lev = v; draw(); }); }, k => k * k); }
+  cur.st.dropIt = ch.drop ? dropIt : null;
+  draw();
+}
+
+/* ---- density machine / notebook ---- */
+function simRho(el, ch) {
+  const my = cur.my, sh = cur.st.rhoShown;
+  el.innerHTML = `<div class="notebook"><div>Mass (balance)<b>m = ${my.m} g</b></div><div>V₁ → V₂ (cylinder)<b>${my.V1} → ${my.V2} mL</b></div><div>Volume of the piece<b>V = ${my.V} cm³</b></div></div>
+   <div class="machine"><div class="box"><small>INPUT</small>m = ${my.m} g</div><div class="box"><small>INPUT</small>V = ${my.V} cm³</div><div>➜</div>
+   <div class="box" style="background:var(--orange)"><small>DENSITY MACHINE</small>ρ = ${frac("m", "V")}</div><div>➜</div><div class="out" id="mout">${sh ? fmtR(my.r) + " g/cm³" : "?"}</div></div>
+   ${ch.kind !== "rho" ? tableHTML(ch.kind === "ident" && cur.st.identShown ? my.n : null) : `<div class="tools"><button class="warn" id="brun">▶ Run the machine</button></div>`}`;
+  const b = el.querySelector("#brun"); if (b) b.onclick = () => runMachine();
+}
+function fmtR(r) { return r.toFixed(1); }
+function runMachine() { const o = $("#mout"); if (!o) return; let n = 0; beep(500, .05);
+  const id = setInterval(() => { o.textContent = (Math.random() * 12).toFixed(1) + " g/cm³"; beep(400 + Math.random() * 400, .03); if (++n > 18) { clearInterval(id); o.textContent = fmtR(cur.my.r) + " g/cm³"; cur.st.rhoShown = true; tada(); } }, 60); }
+function tableHTML(hit) {
+  return `<table class="dens"><tr><th>Substance</th>${TABLE.map(t => `<td>${t[0]}</td>`).join("")}</tr>
+  <tr><th>ρ (g/cm³)</th>${TABLE.map(t => `<td>${t[1]}</td>`).join("")}</tr></table>` +
+  (hit ? `<style>table.dens td:nth-child(${TABLE.findIndex(t => t[0] === hit) + 2}){background:#ffe9a8;font-weight:800}</style>` : "");
+}
+
+/* ---- float or sink tank ---- */
+function thingSVG(t, x, y, s = 1) {
+  const c = t.c, st = `stroke="#3d4a56" stroke-width="3"`;
+  const body = {
+    cork: `<path d="M8,0 h44 l-6,60 h-32 z" fill="${c}" ${st}/><circle cx="22" cy="20" r="3" fill="#8a6a3d"/><circle cx="36" cy="40" r="3" fill="#8a6a3d"/>`,
+    ball: `<circle cx="30" cy="34" r="30" fill="${c}" ${st}/><path d="M30,4 q4,-10 12,-12" stroke="#5b3a1a" stroke-width="4" fill="none"/><ellipse cx="42" cy="-6" rx="9" ry="5" fill="#3a9a4a"/>`,
+    cube: `<rect x="0" y="4" width="58" height="58" rx="8" fill="${c}" ${st}/><path d="M10,16 l14,0" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+    egg: `<ellipse cx="30" cy="34" rx="25" ry="32" fill="${c}" ${st}/>`,
+    bolt: `<rect x="2" y="0" width="56" height="18" rx="3" fill="${c}" ${st}/><rect x="20" y="18" width="20" height="46" fill="${c}" ${st}/><path d="M20,28 h20 M20,38 h20 M20,48 h20" stroke="#3d4a56" stroke-width="2"/>`,
+    candle: `<rect x="12" y="10" width="36" height="54" rx="4" fill="${c}" ${st}/><path d="M30,10 v-8" stroke="#333" stroke-width="3"/><path d="M30,-2 q-8,-10 0,-22 q8,12 0,22" fill="#f5b041"/>`,
+    rock: `<path d="M4,30 q2,-26 26,-28 q26,0 28,26 q2,30 -28,32 q-28,0 -26,-30 z" fill="${c}" ${st}/><circle cx="20" cy="22" r="3" fill="#8c8576"/><circle cx="38" cy="40" r="4" fill="#8c8576"/><circle cx="30" cy="14" r="2.5" fill="#8c8576"/>`,
+    spoon: `<ellipse cx="14" cy="32" rx="14" ry="20" fill="${c}" ${st}/><rect x="26" y="28" width="40" height="9" rx="4" fill="${c}" ${st}/>`,
+    brick: `<rect x="0" y="14" width="60" height="44" rx="4" fill="${c}" ${st}/><rect x="8" y="4" width="14" height="11" rx="3" fill="${c}" ${st}/><rect x="38" y="4" width="14" height="11" rx="3" fill="${c}" ${st}/>`
+  }[t.sh];
+  return `<g transform="translate(${x},${y}) scale(${s})">${body}</g>`;
+}
+const TH = { cork: [0, 60], ball: [4, 64], cube: [4, 62], egg: [2, 66], bolt: [0, 64], candle: [10, 64], rock: [2, 62], spoon: [12, 52], brick: [4, 58] };
+const restY = (t, L, surf, bot) => { const [b0, b1] = TH[t.sh]; return t.r < L.r ? surf + (t.r / L.r) * (b1 - b0) - b1 : bot - b1; };
+function simFS(el, ch) {
+  const L = LIQ[ch.liq], things = ch.things.map(i => THINGS[i]);
+  const S = cur.st["fs" + ch.id] || (cur.st["fs" + ch.id] = { dropped: false, ys: things.map(() => 40) });
+  el.innerHTML = `<div class="mq" style="font-size:1.4rem;padding:.2rem">Liquid: ${L.n} · ρ = ${L.r} g/cm³</div><svg class="s" viewBox="0 20 900 450"></svg><div class="objs">${things.map((t, k) => `<div><b>${t.n}</b>m = ${t.m} g · V = ${t.V} cm³<div class="res ${S.dropped ? "show" : ""}" id="res${k}">ρ = ${fmt(t.r, 2)} g/cm³ → ${t.r < L.r ? "<span style='color:var(--green)'>FLOATS</span>" : "<span style='color:var(--red)'>SINKS</span>"}</div></div>`).join("")}</div>
+    <div class="tools"><button class="warn" id="bdrop">⬇ Drop them in!</button></div>`;
+  const svg = el.querySelector("svg"), surf = 180, bot = 440, xs = [200, 420, 640];
+  const draw = () => {
+    let s = `<rect x="110" y="120" width="680" height="330" rx="10" fill="#f4fbff" stroke="#5b6b7c" stroke-width="4"/>
+      <rect x="114" y="${surf}" width="672" height="${bot + 6 - surf}" fill="${L.c}" opacity=".85"/>
+      <line x1="114" y1="${surf}" x2="786" y2="${surf}" stroke="#1f5fa8" stroke-width="3"/>
+`;
+    things.forEach((t, k) => { s += thingSVG(t, xs[k], S.ys[k]); });
+    svg.innerHTML = s;
+  };
+  function dropAll() { if (S.dropped) return; S.dropped = true; beep(300, .2, "triangle");
+    things.forEach((t, k) => { const yf = restY(t, L, surf, bot);
+      setTimeout(() => tw(S.ys[k], yf, t.r < L.r ? 1300 : 1000, v => { S.ys[k] = v; draw(); }, () => { const r = el.querySelector("#res" + k); r && r.classList.add("show"); beep(t.r < L.r ? 700 : 220, .2); },
+        t.r < L.r ? (u => { const e = 1 - Math.pow(1 - u, 2); return e + Math.sin(u * 12) * .06 * (1 - u); }) : (u => u * u)), k * 450); });
+  }
+  cur.st.dropIt = dropAll;
+  el.querySelector("#bdrop").onclick = dropAll;
+  if (S.dropped) { /* restore final positions */ things.forEach((t, k) => { S.ys[k] = restY(t, L, surf, bot); }); }
+  draw();
+}
+
+/* ---- boss: gold ring ---- */
+function simGold(el, ch) {
+  const S = cur.st.gold || (cur.st.gold = {});
+  const c = { x: 640, yb: 500, h: 300, max: 5, minor: .1, mid: .5, major: 1, lens: [850], w: 80, level: ch.V, unit: "" };
+  const g = cylGroup(c);
+  el.innerHTML = `<svg class="s" viewBox="20 60 1050 500">
+    <rect x="40" y="380" width="300" height="120" rx="18" fill="#2c3e50"/><rect x="70" y="410" width="180" height="62" rx="8" fill="#b9e6c9"/>
+    <text x="238" y="455" font-size="40" font-weight="800" text-anchor="end" fill="#14532d" font-family="monospace">${ch.m.toFixed(1)}</text>
+    <text x="300" y="455" font-size="34" font-weight="800" text-anchor="middle" fill="#fff">g</text>
+    <rect x="80" y="360" width="220" height="20" rx="6" fill="#95a5a6"/>
+    <ellipse cx="190" cy="335" rx="44" ry="22" fill="none" stroke="#d4a017" stroke-width="14"/><circle cx="190" cy="310" r="10" fill="#7fd3f7" stroke="#d4a017" stroke-width="4"/>
+    <text x="190" y="540" font-size="22" font-weight="700" text-anchor="middle" fill="#5b6b7c">digital balance</text>
+    <path d="M380,120 h110 v350 h-110 z" fill="#f4fbff" stroke="#5b6b7c" stroke-width="3"/><rect x="383" y="146" width="104" height="322" fill="#9fd3f2" opacity=".7"/>
+    <path d="M490,148 l180,0 l0,10" fill="none" stroke="#5b6b7c" stroke-width="8"/><path d="M670,166 v34" stroke="#5aa9dd" stroke-width="5" fill="none" stroke-dasharray="6 8"/>
+    <ellipse cx="435" cy="440" rx="22" ry="11" fill="none" stroke="#d4a017" stroke-width="7"/>
+    <text x="435" y="510" font-size="22" font-weight="700" text-anchor="middle" fill="#5b6b7c">overflow can</text><text x="600" y="190" font-size="22" font-weight="700" text-anchor="end" fill="#5b6b7c">mL</text>
+    <g transform="translate(0,0)">${cylSVG(c)}</g>
+  </svg>${S.shown ? `<div class="machine" style="font-size:1.6rem"><div class="out">ρ = ${ch.m.toFixed(1)} ÷ ${ch.V} = ${(ch.m / ch.V).toFixed(1)} g/cm³ → ${ch.real ? "REAL GOLD ✨" : "FAKE (brass)"}</div></div>` : ""}`;
+}
+
+/* ---- mcq ---- */
+const LC = ["#1f5fa8", "#e07a1f", "#0f8b8d", "#8e44ad"];
+function simMCQ(el, ch, rev) {
+  el.innerHTML = `<div class="mq">${esc(ch.q)}</div><div class="mcq">${ch.opts.map((o, k) => `<div class="opt ${rev ? (k === ch.ok ? "ok" : "no") : ""}"><span class="L" style="background:${LC[k]}">${"ABCD"[k]}</span>${esc(o)}</div>`).join("")}</div>
+    <div class="hint" style="text-align:center">Students hold up A, B, C or D (fingers or cards) or write the letter on their slip.</div>`;
+}
+
+/* ---------------- answers ---------------- */
+function answerHTML(ch) {
+  const my = cur.my;
+  switch (ch.kind) {
+    case "mcq": return `<b>${"ABCD"[ch.ok]}.</b> ${esc(ch.opts[ch.ok])}`;
+    case "bal": return ch.kg ? `m = ${my.m} g = ${my.m} ÷ 1000 = <b>${fmt(my.m / 1000, 3)} kg</b>` : `Balanced with ${decompose(my.m).join(" g + ")} g<br>m = <b>${my.m} g</b>`;
+    case "cyl": return ch.drop ? `V₂ = <b>${my.V2} mL</b><br>V = V₂ − V₁ = ${my.V2} − ${my.V1} = <b>${my.V} mL = ${my.V} cm³</b>` : `V₁ = <b>${my.V1} mL</b> (read at the bottom of the meniscus)`;
+    case "rho": return `ρ = ${frac("m", "V")} = ${frac(my.m + " g", my.V + " cm³")} = <b>${fmtR(my.r)} g/cm³</b>`;
+    case "ident": return `ρ = ${fmtR(my.r)} g/cm³, the same as <b>${my.n}</b> in the table.`;
+    case "kgm3": return `${fmtR(my.r)} g/cm³ = ${fmtR(my.r)} × 1000 = <b>${Math.round(my.r * 1000)} kg/m³</b>`;
+    case "fs": { const L = LIQ[ch.liq]; return ch.things.map(i => { const t = THINGS[i]; return `${t.n}: ${t.m} ÷ ${t.V} = ${fmt(t.r, 2)} g/cm³ ${t.r < L.r ? "&lt;" : "&gt;"} ${L.r} → <b>${t.r < L.r ? "F" : "S"}</b>`; }).join("<br>"); }
+    case "gold": return `ρ = ${frac(ch.m.toFixed(1) + " g", ch.V + " cm³")} = <b>${(ch.m / ch.V).toFixed(1)} g/cm³</b> → ${ch.real ? "equal to 19.3: <b>real gold</b> ✨" : "not 19.3 (it matches brass, 8.5): <b>fake</b>"}`;
+  }
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const ch = cur.chs[cur.i], ses = curSes();
+  ses.at = cur.i; save();
+  $("#rounds").innerHTML = ROUNDS.map(r => { const idx = cur.chs.findIndex(c => c.r === r.id), done = cur.chs.filter(c => c.r === r.id).every(c => ses.rev && ses.rev[c.id]);
+    return `<button data-i="${idx}" class="${ch.r === r.id ? "on" : ""} ${done ? "done" : ""}">${r.name}</button>`; }).join("");
+  const rev = !!(ses.rev && ses.rev[ch.id]);
+  const sim = $("#sim"); cur.st.dropIt = null;
+  ({ mcq: simMCQ, bal: simBalance, cyl: simCyl, rho: simRho, ident: simRho, kgm3: simRho, fs: simFS, gold: simGold })[ch.kind](sim, ch, rev);
+  const mk = (ses.marks[ch.id] || {}), nm = Object.values(mk).filter(v => v !== "a").length;
+  $("#card").innerHTML = `
+    <div class="tag">Challenge ${cur.i + 1} / ${cur.chs.length} <b>${ch.o} · ${OBJ[ch.o]}</b></div>
+    <h2>${ch.title}</h2>
+    ${ch.story ? `<p class="story">${ch.story}</p>` : ""}
+    ${ch.kind === "mcq" ? `<div class="q">Choose the right answer and write its letter.</div>` : `<div class="q">${ch.q}</div>`}
+    <div class="ans ${rev ? "show" : ""}" id="ans">${answerHTML(ch)}</div>
+    <div class="ctl">
+      <button class="pri" id="bRev">${rev ? "🙈 Hide answer" : "👀 Reveal answer"} <small>(R)</small></button>
+      <button id="bPick">🎯 Pick a student <small>(P)</small></button>
+      <button id="bMark">✅ Mark the class <small>(M)</small> · ${nm}/${curCls().students.length}</button>
+    </div>
+    <div class="nav"><button id="bPrev">◀ Back</button><button class="pri" id="bNext">Next ▶</button><span class="count">${ROUNDS.find(r => r.id === ch.r).name}</span></div>`;
+  $("#bRev").onclick = reveal; $("#bPick").onclick = picker; $("#bMark").onclick = () => drawer(true);
+  $("#bPrev").onclick = () => go(cur.i - 1); $("#bNext").onclick = () => go(cur.i + 1);
+  if ($("#drawer").classList.contains("open")) drawer(true);
+}
+function go(i) { if (i < 0) return; if (i >= cur.chs.length) { report(); return; } cur.i = i; setTimer(cur.chs[i].t); render(); }
+function reveal() {
+  const ch = cur.chs[cur.i], ses = curSes(); ses.rev = ses.rev || {};
+  ses.rev[ch.id] = !ses.rev[ch.id]; save();
+  if (ses.rev[ch.id]) {
+    stopTimer();
+    if ((ch.kind === "fs" || (ch.kind === "cyl" && ch.drop)) && cur.st.dropIt) cur.st.dropIt();
+    if (ch.kind === "rho" && !cur.st.rhoShown) { setTimeout(runMachine, 50); }
+    if (ch.kind === "ident") cur.st.identShown = true;
+    if (ch.kind === "gold") { cur.st.gold.shown = true; setTimeout(() => { banner(ch.real ? "✨ Real gold!" : "🚫 Fake ring!", ch.real ? "#b8860b" : "var(--red)"); ch.real && confetti(); }, 300); }
+    tada();
+  }
+  const keepDrop = ch.kind === "fs" || (ch.kind === "cyl" && ch.drop) || ch.kind === "rho";
+  if (keepDrop) { /* answer box only */ const a = $("#ans"); a.classList.toggle("show", ses.rev[ch.id]); $("#bRev").innerHTML = (ses.rev[ch.id] ? "🙈 Hide answer" : "👀 Reveal answer") + " <small>(R)</small>"; if (ch.kind === "fs" || ch.kind === "cyl") return; if (ch.kind === "rho") return; }
+  render();
+}
+
+/* ---------------- marking drawer ---------------- */
+const NEXT = { u: 1, 1: .5, .5: 0, 0: "a", a: "u" };
+const CL = { 1: "s1", .5: "s05", 0: "s0", a: "sa" }, SYM = { 1: "✓", .5: "½", 0: "✗", a: "abs" };
+function drawer(open) {
+  const d = $("#drawer");
+  if (!open) { d.classList.remove("open"); return; }
+  const ch = cur.chs[cur.i], ses = curSes(), mk = ses.marks[ch.id] || (ses.marks[ch.id] = {}), st = curCls().students;
+  const cnt = v => Object.values(mk).filter(x => x === v).length;
+  d.innerHTML = `<div class="dh"><b>✅ Mark the class · Challenge ${cur.i + 1}: ${esc(ch.title)}</b>
+    <span class="legend">Tap a name: ✓ right → ½ partly → ✗ wrong → absent → empty · ✓ ${cnt(1)} · ½ ${cnt(.5)} · ✗ ${cnt(0)}</span>
+    <button id="mAll">All ✓</button><button id="mRest">Rest ✗</button><button id="mClr">Clear</button><button class="pri" id="mClose">Close (M)</button></div>
+    <div id="chips">${st.map((n, k) => { const v = mk[k]; return `<div class="chip ${v === undefined ? "" : CL[v]}" data-k="${k}"><span>${esc(n)}</span><i>${v === undefined ? "" : SYM[v]}</i></div>`; }).join("")}</div>`;
+  d.classList.add("open");
+  d.querySelector("#chips").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; const k = c.dataset.k, v = mk[k] === undefined ? "u" : mk[k], nv = NEXT[v];
+    if (nv === "u") delete mk[k]; else mk[k] = nv; save(); beep(nv === 1 ? 760 : nv === 0 ? 260 : 520, .05); drawer(true); updMarkBtn(); };
+  d.querySelector("#mAll").onclick = () => { st.forEach((_, k) => { if (mk[k] !== "a") mk[k] = 1; }); save(); drawer(true); updMarkBtn(); };
+  d.querySelector("#mRest").onclick = () => { st.forEach((_, k) => { if (mk[k] === undefined) mk[k] = 0; }); save(); drawer(true); updMarkBtn(); };
+  d.querySelector("#mClr").onclick = () => { if (confirm("Clear the marks of this challenge?")) { ses.marks[ch.id] = {}; save(); drawer(true); updMarkBtn(); } };
+  d.querySelector("#mClose").onclick = () => drawer(false);
+}
+function updMarkBtn() { const b = $("#bMark"); if (!b) return; const mk = curSes().marks[cur.chs[cur.i].id] || {}; b.innerHTML = `✅ Mark the class <small>(M)</small> · ${Object.values(mk).filter(v => v !== "a").length}/${curCls().students.length}`; }
+
+/* ---------------- random student picker ---------------- */
+function picker() {
+  const st = curCls().students, ses = curSes(), mk = ses.marks[cur.chs[cur.i].id] || {};
+  ses.picked = ses.picked || [];
+  let pool = st.map((n, k) => k).filter(k => mk[k] !== "a" && !ses.picked.includes(k));
+  if (!pool.length) { ses.picked = []; pool = st.map((n, k) => k).filter(k => mk[k] !== "a"); }
+  if (!pool.length) return;
+  const win = pool[Math.floor(Math.random() * pool.length)];
+  ses.picked.push(win); save();
+  openOv(`<div class="pick" id="pk">…</div><div style="text-align:center"><button class="pri" onclick="closeOv()">OK</button> <button onclick="picker()">🎲 Another</button></div>`);
+  let n = 0; const steps = 22;
+  (function spin() { const el = $("#pk"); if (!el) return; n++;
+    if (n < steps) { el.textContent = st[pool[Math.floor(Math.random() * pool.length)]]; beep(500 + n * 15, .03); setTimeout(spin, 40 + n * n * .6); }
+    else { el.textContent = "🎯 " + st[win]; el.classList.add("final"); tada(); } })();
+}
+
+/* ---------------- overlay windows ---------------- */
+function openOv(h) { $("#win").innerHTML = h; $("#ov").classList.add("show"); }
+function closeOv() { $("#ov").classList.remove("show"); }
+$("#ov").addEventListener("click", e => { if (e.target.id === "ov" && cur.cls) closeOv(); });
+
+function setup() {
+  const cls = Object.entries(DB.classes);
+  openOv(`<h2>⚗️ Mass &amp; Density Live Lab · Grade 7</h2>
+  <p class="hint" style="margin-top:0">One class session (about 45–50 min): 14 challenges in 6 rounds. Project it, play with the class, and mark every student as you go.</p>
+  <div class="two">
+    <div><h3>Your classes</h3><div class="clist">${cls.length ? cls.map(([id, c]) => {
+      const last = c.sessions[c.sessions.length - 1];
+      return `<div class="c"><span><b>${esc(c.name)}</b> · ${c.students.length} students${last ? ` · last session ${last.date}` : ""}</span>
+      ${last ? `<button class="pri" onclick="startSession('${id}',false)">Continue</button>` : ""}<button onclick="startSession('${id}',true)">New session</button>
+      <button class="ghost" title="Edit" onclick="editClass('${id}')">✏️</button></div>`; }).join("") : `<p class="hint">No class yet. Add one on the right.</p>`}</div></div>
+    <div><h3>Add a class</h3>
+      <label>Class name</label><input id="cName" placeholder="Grade 7 A">
+      <label style="display:block;margin-top:.5rem">Students (one per line, first names or numbers)</label>
+      <textarea id="cList" rows="8" placeholder="Ali&#10;Hiba&#10;Maya&#10;Rami"></textarea>
+      <div style="display:flex;gap:.5rem;margin-top:.5rem;align-items:center"><button class="pri" onclick="addClass()">Add class and start</button>
+      <span class="hint">or</span><input id="cNum" type="number" min="2" max="60" placeholder="number" style="width:6rem"><button onclick="addClass(true)">Numbered list</button></div>
+    </div>
+  </div>
+  <div class="privacy">🔒 <b>Offline and private.</b> This page uses no internet: no fonts, images or scripts are loaded from outside. Names and marks are saved only in this browser on this computer and are never sent anywhere. Use <b>☰ → Save offline copy</b> to keep the file on your laptop or a USB stick and open it without any connection.</div>`);
+}
+function addClass(numbered) {
+  const name = $("#cName").value.trim() || "Grade 7";
+  let st = numbered ? Array.from({ length: Math.max(2, Math.min(60, +$("#cNum").value || 25)) }, (_, k) => "Student " + (k + 1))
+    : $("#cList").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+  if (!st.length) { alert("Write the students' names, one per line, or choose a numbered list."); return; }
+  const id = "k" + Date.now().toString(36);
+  DB.classes[id] = { name, students: st, sessions: [] }; save(); startSession(id, true);
+}
+function editClass(id) {
+  const c = DB.classes[id];
+  openOv(`<h2>✏️ ${esc(c.name)}</h2><label>Class name</label><input id="eName" value="${esc(c.name)}">
+    <label style="display:block;margin-top:.5rem">Students (one per line). Add new names at the end so the old marks stay with the right student.</label>
+    <textarea id="eList" rows="12">${esc(c.students.join("\n"))}</textarea>
+    <div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="pri" onclick="saveClass('${id}')">Save</button><button onclick="setup()">Back</button>
+    <button class="warn" style="margin-left:auto" onclick="delClass('${id}')">Delete this class</button></div>`);
+}
+function saveClass(id) { const c = DB.classes[id]; c.name = $("#eName").value.trim() || c.name; const st = $("#eList").value.split(/\n/).map(s => s.trim()).filter(Boolean); if (st.length) c.students = st; save(); if (cur.cls === id) { $("#clsname").textContent = c.name + " · Mr. Ghozlan"; } setup(); }
+function delClass(id) { if (!confirm("Delete this class and all its marks from this browser?")) return; delete DB.classes[id]; if (cur.cls === id) cur.cls = null; save(); setup(); }
+function startSession(id, fresh) {
+  const c = DB.classes[id];
+  let s = c.sessions[c.sessions.length - 1];
+  if (fresh || !s) { s = { id: "s" + Date.now().toString(36), date: new Date().toISOString().slice(0, 10), seed: Math.floor(Math.random() * 1e9), marks: {}, rev: {}, at: 0 }; c.sessions.push(s); }
+  DB.last = id; save();
+  const g = genSession(s.seed);
+  cur = { cls: id, ses: s.id, chs: g.chs, my: g.my, i: s.at || 0, st: {} };
+  $("#clsname").textContent = c.name + " · Mr. Ghozlan";
+  closeOv(); setTimer(cur.chs[cur.i].t); render();
+}
+
+/* ---------------- report ---------------- */
+function scores() {
+  const c = curCls(), s = curSes(), rows = c.students.map((n, k) => {
+    const per = {}; Object.keys(OBJ).forEach(o => per[o] = [0, 0]);
+    const det = cur.chs.map(ch => { const v = (s.marks[ch.id] || {})[k]; if (v !== undefined && v !== "a") { per[ch.o][0] += v; per[ch.o][1] += 1; } return v === undefined ? "" : v === "a" ? "abs" : v; });
+    const got = Object.values(per).reduce((a, p) => a + p[0], 0), out = Object.values(per).reduce((a, p) => a + p[1], 0);
+    return { n, per, det, pct: out ? Math.round(100 * got / out) : null, got, out };
+  });
+  return rows;
+}
+const level = p => p === null ? "" : p >= 85 ? ["lv4", "Excellent"] : p >= 70 ? ["lv3", "Good"] : p >= 50 ? ["lv2", "Approaching"] : ["lv1", "Needs support"];
+function report() {
+  const rows = scores(), c = curCls(), s = curSes();
+  const avg = o => { const v = rows.filter(r => r.per[o][1]); return v.length ? Math.round(100 * v.reduce((a, r) => a + r.per[o][0] / r.per[o][1], 0) / v.length) + "%" : "–"; };
+  openOv(`<h2>📊 Report · ${esc(c.name)} · ${s.date}</h2>
+  <p class="hint">Each student's score per objective (marked challenges only). Absent and unmarked challenges do not count.</p>
+  <table class="rep"><tr><th>Student</th>${Object.keys(OBJ).map(o => `<th title="${OBJ[o]}">${o}<br><small>${OBJ[o]}</small></th>`).join("")}<th>Total</th><th>Level</th></tr>
+  ${rows.map(r => { const lv = level(r.pct); return `<tr><td>${esc(r.n)}</td>${Object.keys(OBJ).map(o => `<td>${r.per[o][1] ? fmt(r.per[o][0], 1) + " / " + r.per[o][1] : "–"}</td>`).join("")}
+    <td><b>${r.pct === null ? "–" : r.pct + "%"}</b></td><td>${lv ? `<span class="lv ${lv[0]}">${lv[1]}</span>` : ""}</td></tr>`; }).join("")}
+  <tr><td>Class average</td>${Object.keys(OBJ).map(o => `<td><b>${avg(o)}</b></td>`).join("")}<td></td><td></td></tr></table>
+  <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap"><button class="pri" onclick="csv()">⬇ Download marks (CSV for Excel)</button>
+  <button onclick="printReport()">🖨 Print report</button><button onclick="closeOv()">Back to the lab</button></div>`);
+}
+function csv() {
+  const rows = scores(), c = curCls(), s = curSes();
+  const head = ["Student", ...cur.chs.map((ch, i) => `C${i + 1} ${ch.o}`), ...Object.keys(OBJ).map(o => o + " score"), ...Object.keys(OBJ).map(o => o + " out of"), "Total %", "Level"];
+  const lines = [head, ...rows.map(r => [r.n, ...r.det, ...Object.keys(OBJ).map(o => r.per[o][0]), ...Object.keys(OBJ).map(o => r.per[o][1]), r.pct === null ? "" : r.pct, (level(r.pct) || ["", ""])[1]])];
+  const txt = "﻿" + lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  dl(new Blob([txt], { type: "text/csv" }), `${c.name.replace(/\W+/g, "-")}-mass-density-lab-${s.date}.csv`);
+}
+function printReport() {
+  const w = $("#win").innerHTML; const sl = $("#slips"); sl.innerHTML = `<div style="grid-column:1/-1">${w.replace(/<div style="display:flex;gap:.5rem;margin-top:.8rem[\s\S]*$/, "")}</div>`;
+  sl.style.display = ""; window.print();
+}
+function slips() {
+  const c = curCls(); const one = `<div class="slip"><h4>⚗️ Live Lab · Mass &amp; Density</h4><div class="row"><b>Name</b><span></span></div>
+    ${cur.chs.map((ch, i) => `<div class="row"><b>${i + 1}.</b><span></span></div>`).join("")}</div>`;
+  $("#slips").innerHTML = one.repeat(4); window.print();
+}
+function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+/* ---------------- menu ---------------- */
+function menu() {
+  openOv(`<h2>☰ Menu</h2><div class="clist">
+    <div class="c"><span>📊 Report and marks of this session</span><button class="pri" onclick="report()">Open</button></div>
+    <div class="c"><span>🖨 Answer slips for students (4 per A4 page)</span><button onclick="closeOv();slips()">Print</button></div>
+    <div class="c"><span>🏫 Change class or start a new session</span><button onclick="setup()">Classes</button></div>
+    <div class="c"><span>💾 Save an offline copy of this lab (one file, works with no internet)</span><button onclick="dl(new Blob([PRISTINE],{type:'text/html'}),'mass-density-live-lab.html')">Save</button></div>
+    <div class="c"><span>⌨️ Keyboard shortcuts</span><button onclick="keysHelp()">Show</button></div></div>
+    <div class="privacy">🔒 Names and marks stay in this browser only. Clearing the browser's data deletes them, so download the CSV after each session.</div>`);
+}
+function keysHelp() {
+  openOv(`<h2>⌨️ Shortcuts</h2><div class="keys"><kbd>→</kbd><span>next challenge</span><kbd>←</kbd><span>previous challenge</span><kbd>R</kbd><span>reveal / hide the answer</span>
+  <kbd>D</kbd><span>drop (cylinder and float or sink)</span><kbd>P</kbd><span>pick a random student</span><kbd>M</kbd><span>mark the class</span><kbd>T</kbd><span>start / pause the timer</span>
+  <kbd>F</kbd><span>full screen</span><kbd>Esc</kbd><span>close a window</span></div><p><button class="pri" onclick="closeOv()">OK</button></p>`);
+}
+
+/* ---------------- events ---------------- */
+$("#rounds").onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
+$("#timer").onclick = toggleTimer;
+$("#bFull").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+$("#bSnd").onclick = () => { DB.sound = !DB.sound; save(); $("#bSnd").textContent = DB.sound ? "🔊" : "🔇"; };
+$("#bMenu").onclick = menu;
+$("#bSnd").textContent = DB.sound ? "🔊" : "🔇";
+document.addEventListener("keydown", e => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "Escape") { if ($("#ov").classList.contains("show") && cur.cls) closeOv(); drawer(false); return; }
+  if ($("#ov").classList.contains("show") || !cur.cls) return;
+  const k = e.key.toLowerCase();
+  if (k === "arrowright") go(cur.i + 1); else if (k === "arrowleft") go(cur.i - 1);
+  else if (k === "r") reveal(); else if (k === "p") picker(); else if (k === "t") toggleTimer(); else if (k === "f") $("#bFull").click();
+  else if (k === "m") drawer(!$("#drawer").classList.contains("open")); else if (k === "d" && cur.st.dropIt) cur.st.dropIt();
+});
+window.addEventListener("afterprint", () => { $("#slips").innerHTML = ""; });
+
+if (DB.last && DB.classes[DB.last]) startSession(DB.last, false); else setup();
+</script>
+</body>
+</html>
