@@ -871,7 +871,7 @@ function slideIdx(el){ const s=el.closest('.slide'); return s?slides.indexOf(s):
 function pump(){ const c=Math.max(0,cur); imgQueue.sort((a,b)=>Math.abs(slideIdx(a.el)-c)-Math.abs(slideIdx(b.el)-c));
   while(imgActive<6&&imgQueue.length){ const j=imgQueue.shift(); imgActive++; j.run(()=>{ imgActive--; pump(); }); } }
 function srcFor(title,hd){ const d=IMG[title]; if(!d) return null; return (!hd&&d.small)?d.small:d.src; }
-function applyImg(el,urgent){
+function applyImg(el,urgent,defer){
   const title=el.dataset.wiki; if(!title) return; const d=IMG[title];
   if(!d){ el.classList.add('noimg'); return; }
   const old=el.querySelector('img'); if(old&&old.dataset.t===title) return; if(old) old.remove(); el.classList.remove('loaded','noimg');
@@ -880,12 +880,12 @@ function applyImg(el,urgent){
     img.onload=()=>{ el.classList.add('loaded'); done(); };
     img.onerror=()=>{ tries++; if(tries<3) setTimeout(()=>img.src=src+(src.includes('?')?'&':'?')+'r='+tries,1500*tries); else { el.classList.add('noimg'); done(); } };
     img.src=src; }};
-  if(urgent){ imgActive++; job.run(()=>{ imgActive--; pump(); }); } else { imgQueue.push(job); pump(); }
+  if(urgent){ imgActive++; job.run(()=>{ imgActive--; pump(); }); } else { imgQueue.push(job); if(!defer) pump(); }
 }
 function pic(id,cls='',hd=false){ const o=ORG[id]; return `<figure class="pic ${cls}" data-wiki="${o.w}" data-emoji="${o.e}"${hd?' data-hd':''}></figure>`; }
-function hydrate(root,urgent){ $$('.pic[data-wiki]',root).forEach(p=>applyImg(p,urgent)); $$('image[data-wiki]',root).forEach(im=>{ const s=srcFor(im.dataset.wiki,false); if(s){ im.setAttribute('href',s); im.nextElementSibling&&im.nextElementSibling.classList.contains('emo')&&(im.nextElementSibling.style.display='none'); } }); }
+function hydrate(root,urgent){ $$('.pic[data-wiki]',root).forEach(p=>applyImg(p,urgent,true)); pump(); $$('image[data-wiki]',root).forEach(im=>{ const s=srcFor(im.dataset.wiki,false); if(s){ im.setAttribute('href',s); im.nextElementSibling&&im.nextElementSibling.classList.contains('emo')&&(im.nextElementSibling.style.display='none'); } }); }
 async function loadImages(){
-  try{ const man=await (await fetch('img/manifest.json',{cache:'no-cache'})).json(); Object.entries(man).forEach(([t,m])=>IMG[t]={src:'img/1920/'+m.slug+'.jpg',small:'img/960/'+m.slug+'.jpg'}); }catch(e){}
+  try{ const man=await (await fetch('img/manifest.json',{cache:'no-cache'})).json(); Object.entries(man).forEach(([t,m])=>IMG[t]={src:'img/960/'+m.slug+'.jpg',small:'img/480/'+m.slug+'.jpg'}); }catch(e){}
   const all=new Set($$('[data-wiki]').map(e=>e.dataset.wiki)); Object.values(ORG).forEach(o=>o.w&&all.add(o.w)); ECOS.forEach(e=>all.add(e.hero));
   const miss=[...all].filter(t=>!IMG[t]);
   for(let i=0;i<miss.length;i+=40){ const ch=miss.slice(i,i+40);
@@ -1019,7 +1019,7 @@ $$('.cflip').forEach(set=>$$('button',set).forEach(b=>b.onclick=()=>{ $$('button
 (function(){ const R=[['fox','rabbit','The fox hunts the rabbit.'],['frog','grasshopper','The frog snaps up the grasshopper with its sticky tongue.'],['owl','mouse','Owls hunt mice silently at night.'],['lion','zebra','Lions hunt zebras on the savanna.'],['snake','frog','Twist! The frog was a predator… now it\'s PREY. Many animals are both!'],['shark','seal','Great white sharks hunt seals.'],['hawk','snake','Another twist! The snake is prey for the hawk.'],['orca','seal','Orcas are apex predators of the ocean.']];
   let r=0, done=false;
   function show(){ done=false; const [p,q]=R[r]; const left=Math.random()<.5; const A=left?p:q, Bq=left?q:p;
-    ['fA','fB'].forEach((id,k)=>{ const who=k===0?A:Bq; const f=$('#'+id); f.className='fighter'; f.dataset.id=who; f.innerHTML=pic(who)+`<div class="nm">${ORG[who].e} ${ORG[who].n}</div>`; hydrate(f,true); f.animate([{opacity:0,transform:`translateX(${k?80:-80}px) scale(.8)`},{opacity:1,transform:'none'}],{duration:500,easing:'cubic-bezier(.2,.9,.25,1.3)'}); });
+    ['fA','fB'].forEach((id,k)=>{ const who=k===0?A:Bq; const f=$('#'+id); f.className='fighter'; f.dataset.id=who; f.innerHTML=pic(who,'',true)+`<div class="nm">${ORG[who].e} ${ORG[who].n}</div>`; hydrate(f,true); f.animate([{opacity:0,transform:`translateX(${k?80:-80}px) scale(.8)`},{opacity:1,transform:'none'}],{duration:500,easing:'cubic-bezier(.2,.9,.25,1.3)'}); });
     $('#ppRound').textContent=`Round ${r+1} / ${R.length}`; $('#ppfb').textContent=''; $('#ppNext').style.display='none'; }
   ['fA','fB'].forEach(id=>$('#'+id).onclick=()=>{ if(done) return; done=true; const f=$('#'+id); const ok=f.dataset.id===R[r][0];
     if(ok){ f.classList.add('right'); sfx.ok(); award(1); $('#ppfb').innerHTML='✅ '+R[r][2]; } else { f.classList.add('wrong'); sfx.bad(); $('#'+(id==='fA'?'fB':'fA')).classList.add('right'); $('#ppfb').innerHTML='❌ Not this time! '+R[r][2]; }
@@ -1171,7 +1171,7 @@ const WEB={ grass:[180,560,[]], oak:[500,560,[]], berries:[820,560,[]],
    key:'🔑 Sea otter ➜ sea urchin ➜ kelp. Protect the <b>top</b> of the chain and the <b>bottom</b> grows back. That\'s the power of a keystone species!'}];
   let s=0, timers=[];
   function show(k){ s=k; timers.forEach(clearTimeout); $$('.stabs [data-s]').forEach(b=>b.className='btn '+(+b.dataset.s===k?'alt':'ghost')); const S=ST[k];
-    $('#story').innerHTML=S.steps.map(([id,b,p],i)=>`<div class="sstep"><span class="n">${i+1}</span>${pic(id)}<b>${b}</b><p>${p}</p></div>`).join(''); $('#keyst').innerHTML=S.key; hydrate($('#story'),true); WORLD.theme=k?'ocean':'forest'; }
+    $('#story').innerHTML=S.steps.map(([id,b,p],i)=>`<div class="sstep"><span class="n">${i+1}</span>${pic(id,'',true)}<b>${b}</b><p>${p}</p></div>`).join(''); $('#keyst').innerHTML=S.key; hydrate($('#story'),true); WORLD.theme=k?'ocean':'forest'; }
   function play(){ timers.forEach(clearTimeout); const st=$$('#story .sstep'); st.forEach(x=>x.classList.remove('show')); st.forEach((x,i)=>timers.push(setTimeout(()=>{ x.classList.add('show'); sfx.pop(); if(i===st.length-1) sfx.win(); },i*1600))); }
   $$('.stabs [data-s]').forEach(b=>b.onclick=()=>{ show(+b.dataset.s); play(); }); $('#stPlay').onclick=play;
   hooks['s-story']=()=>{ show(s); setTimeout(play,800); }; show(0);

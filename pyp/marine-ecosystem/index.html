@@ -1023,7 +1023,7 @@ async function loadWiki(){
   const els=$$('[data-wiki]'); let titles=[...new Set(els.map(e=>e.dataset.wiki))]; const map={};
   // 1) photos cached on this site (fast, reliable) — see tools/fetch_images.py
   try{ const man=await (await fetch('img/manifest.json',{cache:'no-cache'})).json();
-    Object.entries(man).forEach(([t,m])=>{ map[t]={src:'img/1920/'+m.slug+'.jpg',small:'img/960/'+m.slug+'.jpg',file:m.file,page:m.page}; });
+    Object.entries(man).forEach(([t,m])=>{ map[t]={src:'img/1920/'+m.slug+'.jpg',small:'img/480/'+m.slug+'.jpg',file:m.file,page:m.page}; });
   }catch(err){ /* no local cache yet → use Wikipedia directly */ }
   titles=titles.filter(t=>!map[t]);
   // 2) anything missing: ask Wikipedia for its lead image
@@ -1037,7 +1037,7 @@ async function loadWiki(){
         if(p&&(p.thumbnail||p.original)) map[t]={src:(p.thumbnail||p.original).source,orig:p.original&&p.original.source,file:p.pageimage,page:p.title}; });
     }catch(err){ console.warn('image batch failed',err); }
   }
-  els.filter(el=>el.closest('.slide')).forEach(el=>applyImg(el,map[el.dataset.wiki]));
+  els.filter(el=>el.closest('.slide')).forEach(el=>applyImg(el,map[el.dataset.wiki],false,true)); pump();
   window.__wikiMap=map;
 }
 /* priority loading queue: current slide first, max 4 at once, retry on failure */
@@ -1049,7 +1049,7 @@ function pump(){
   imgQueue.sort((a,b)=>Math.abs(slideIdx(a.el)-c)+(slideIdx(a.el)<c?.5:0) - (Math.abs(slideIdx(b.el)-c)+(slideIdx(b.el)<c?.5:0)));
   while(imgActive<6 && imgQueue.length){ const job=imgQueue.shift(); imgActive++; job.run(()=>{ imgActive--; pump(); }); }
 }
-function applyImg(el,d,urgent){
+function applyImg(el,d,urgent,defer){
   if(!d){ el.classList.add('noimg'); return; }
   if(el.querySelector('img')) return;
   el.dataset.file=d.file||''; el.dataset.page=d.page||'';
@@ -1060,7 +1060,7 @@ function applyImg(el,d,urgent){
     img.onload=()=>{ el.classList.add('loaded'); done(); };
     img.onerror=()=>{ tries++; if(tries<3) setTimeout(()=>{ img.src=src+(src.includes('?')?'&':'?')+'r='+tries; },1500*tries); else { el.classList.add('noimg'); done(); } };
     img.src=src; }};
-  if(urgent){ imgActive++; job.run(()=>{ imgActive--; pump(); }); } else { imgQueue.push(job); pump(); }
+  if(urgent){ imgActive++; job.run(()=>{ imgActive--; pump(); }); } else { imgQueue.push(job); if(!defer) pump(); }
 }
 
 /* ---------- modal ---------- */

@@ -16,7 +16,7 @@ slug = lambda t: re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 titles = json.load(open(os.path.join(ROOT, 'titles.json')))
 man_path = os.path.join(ROOT, 'manifest.json')
 manifest = json.load(open(man_path)) if os.path.exists(man_path) else {}
-os.makedirs(os.path.join(ROOT, '1920'), exist_ok=True); os.makedirs(os.path.join(ROOT, '960'), exist_ok=True)
+os.makedirs(os.path.join(ROOT, '1920'), exist_ok=True); os.makedirs(os.path.join(ROOT, '960'), exist_ok=True); os.makedirs(os.path.join(ROOT, '480'), exist_ok=True)
 todo = [t for t in titles if t not in manifest or not os.path.exists(os.path.join(ROOT, '1920', manifest[t]['slug'] + '.jpg'))]
 for i in range(0, len(todo), 40):
     chunk = todo[i:i + 40]
@@ -39,6 +39,7 @@ for i in range(0, len(todo), 40):
             im = im.convert('RGB'); sl = slug(t)
             big = im.copy(); big.thumbnail((1920, 1920)); big.save(os.path.join(ROOT, '1920', sl + '.jpg'), quality=84, optimize=True, progressive=True)
             sm = im.copy(); sm.thumbnail((960, 960)); sm.save(os.path.join(ROOT, '960', sl + '.jpg'), quality=80, optimize=True, progressive=True)
+            th = im.copy(); th.thumbnail((480, 480)); th.save(os.path.join(ROOT, '480', sl + '.jpg'), quality=76, optimize=True, progressive=True)
             manifest[t] = {'slug': sl, 'file': p.get('pageimage', ''), 'page': p['title'], 'w': big.width, 'h': big.height}
             print('ok', t, big.size)
         except Exception as e:
