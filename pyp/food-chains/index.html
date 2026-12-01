@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Eats Whom? Food Chains &amp; Food Webs · Grade 4 PYP</title>
+<meta name="description" content="A highly interactive, team-based 3D lesson on food chains for Grade 4 PYP: producers, consumers, decomposers, ecosystems, food webs, what happens when a link is removed, and a levelled quiz battle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fffdf5;--muted:#e3f1d8;--leaf:#7ee06a;--teal:#2de2c9;--sky:#46c6ff;--sun:#ffd166;--coral:#ff7b5c;--berry:#c77dff;--soil:#8a5a35;
+  --ok:#3ee08f;--bad:#ff5d73;--line:rgba(255,255,240,.28);--hf:'Fredoka',system-ui,sans-serif;--bf:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#2f6f3a;color:var(--ink);font-family:var(--bf);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;background:linear-gradient(#8fd3ff,#3f8f3a)}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 40%,rgba(5,20,10,.6) 100%)}
+#viewport{position:fixed;inset:0;z-index:2;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%);perspective:2200px;perspective-origin:50% 45%}
+/* slides */
+.slide{position:absolute;inset:0;padding:70px 92px 118px;transform-style:preserve-3d;opacity:0;visibility:hidden;
+  transform:translate3d(420px,0,-700px) rotateY(-38deg);transition:transform 1.1s cubic-bezier(.7,0,.25,1),opacity .7s ease,visibility 0s linear 1.1s}
+.slide.past{transform:translate3d(-420px,0,-700px) rotateY(38deg)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:transform 1.1s cubic-bezier(.2,.85,.25,1),opacity .9s ease .1s,visibility 0s}
+.rv{opacity:0}
+.slide.active .rv{animation:rise .9s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--i,0) * 110ms + 350ms)}
+.slide.active .rv-z{animation-name:zoomIn}.slide.active .rv-l{animation-name:fromLeft}.slide.active .rv-r{animation-name:fromRight}.slide.active .rv-f{animation-name:flipIn}
+@keyframes rise{from{opacity:0;transform:translate3d(0,60px,-120px) rotateX(18deg)}to{opacity:1;transform:none}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.6) translateZ(-200px)}to{opacity:1;transform:none}}
+@keyframes fromLeft{from{opacity:0;transform:translate3d(-120px,0,-150px) rotateY(25deg)}to{opacity:1;transform:none}}
+@keyframes fromRight{from{opacity:0;transform:translate3d(120px,0,-150px) rotateY(-25deg)}to{opacity:1;transform:none}}
+@keyframes flipIn{from{opacity:0;transform:perspective(900px) rotateY(-90deg)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-30px) scale(1.06,.95)}60%{transform:translateY(0) scale(.96,1.05)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-3deg)}40%{transform:rotate(2.5deg)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(1deg)}}
+@keyframes shimmer{to{background-position:200% 0}}
+@keyframes popIn{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dash{to{stroke-dashoffset:-26}}
+/* type */
+.kicker{font-family:var(--hf);font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:18px;color:var(--sun);display:flex;align-items:center;gap:12px;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.kicker::before{content:"";width:38px;height:3px;border-radius:3px;background:currentColor}
+h2.t{font-family:var(--hf);font-weight:700;font-size:58px;line-height:1.05;margin:6px 0 16px;color:#fff;text-shadow:0 1px 0 #e9ffd9,0 3px 0 #9bd36b,0 5px 0 #4f8f2f,0 8px 0 #2b5a19,0 14px 22px rgba(0,0,0,.45)}
+p,li{font-size:21px;line-height:1.5}
+b,strong{color:#fff}
+.hl{color:var(--sun)}.hl2{color:var(--leaf)}.hl3{color:var(--coral)}
+.small{font-size:16px;color:var(--muted)}
+.glass{background:linear-gradient(160deg,rgba(20,45,25,.62),rgba(10,30,18,.5));border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 30px 60px -24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:999px;font-family:var(--hf);font-weight:600;font-size:21px;white-space:nowrap;
+  background:linear-gradient(180deg,#9cf27f,#4fbf3a);color:#123d0a;box-shadow:0 6px 0 #2f7a20,0 14px 24px -8px rgba(0,0,0,.5);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #2f7a20}
+.btn.alt{background:linear-gradient(180deg,#ffe08a,#ffb238);color:#4a2a00;box-shadow:0 6px 0 #b9760f,0 14px 24px -8px rgba(0,0,0,.5)}
+.btn.red{background:linear-gradient(180deg,#ff9a8a,#ff5d4a);color:#4a0a00;box-shadow:0 6px 0 #a8321f,0 14px 24px -8px rgba(0,0,0,.5)}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.big{font-size:28px;padding:17px 36px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid var(--line);font-weight:800;font-size:18px}
+.pic{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(110deg,#2c5a2c 30%,#41803d 50%,#2c5a2c 70%);background-size:200% 100%;animation:shimmer 2.4s linear infinite;margin:0}
+.pic::before{content:attr(data-emoji);position:absolute;inset:0;display:grid;place-items:center;font-size:60px;transition:opacity .5s}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .8s,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.pic.loaded{animation:none}.pic.loaded img{opacity:1;transform:none}.pic.loaded::before{opacity:0}
+.pic.noimg{animation:none;background:radial-gradient(circle at 30% 25%,#5aa84a,#24502a)}
+.grid{display:grid;gap:20px}
+.drop{transition:transform .25s,background .25s}
+.drop.over{transform:scale(1.03);background:rgba(255,255,255,.18)!important}
+.dragi{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dragi.dragging{visibility:hidden}
+.ghost{cursor:grabbing;transition:none!important;animation:none!important;opacity:1!important;box-shadow:0 30px 40px -10px rgba(0,0,0,.6)!important}
+.turn{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:var(--tc,#fff);color:#111;font-family:var(--hf);font-weight:600;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.flip{perspective:1200px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,1.45,.5,1)}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.back{transform:rotateY(180deg);background:linear-gradient(160deg,#2d6b2a,#163a18);padding:16px 18px}
+
+/* chrome */
+#brand{position:fixed;left:22px;top:16px;z-index:6;font-family:var(--hf);font-weight:600;font-size:18px;display:flex;align-items:center;gap:8px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#brand span{font-size:26px;animation:floaty 3s ease-in-out infinite}
+#scorebar{position:fixed;right:16px;top:12px;z-index:8;display:flex;gap:8px;align-items:center}
+.tchip{position:relative;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:999px;background:rgba(10,25,12,.7);border:2px solid transparent;backdrop-filter:blur(8px);font-family:var(--hf);font-weight:600;font-size:17px;transition:all .3s}
+.tchip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 35%,rgba(10,25,12,.8));transform:translateY(2px) scale(1.06);box-shadow:0 0 20px color-mix(in srgb,var(--c) 70%,transparent)}
+.tchip .sc{min-width:34px;text-align:center;padding:2px 8px;border-radius:999px;background:var(--c);color:#111;font-weight:700}
+.tchip .pm{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.15);font-size:15px;line-height:24px;text-align:center}
+.tchip .pm:hover{background:rgba(255,255,255,.35)}
+.plusfx{position:fixed;z-index:50;font-family:var(--hf);font-weight:700;font-size:34px;pointer-events:none;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);animation:plusUp 1.4s ease-out forwards}
+@keyframes plusUp{0%{opacity:0;transform:translateY(20px) scale(.5)}20%{opacity:1;transform:translateY(0) scale(1.3)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;padding:9px 13px;border-radius:999px}
+#nav .nb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:rgba(255,255,255,.14);transition:background .2s,transform .2s}
+#nav .nb:hover{background:rgba(255,255,255,.28);transform:scale(1.08)}
+#dots{display:flex;gap:6px;align-items:center}
+#dots button{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .3s}
+#dots button.on{width:28px;border-radius:8px;background:var(--sun)}
+#count{font-family:var(--hf);font-weight:600;min-width:60px;text-align:center}
+#progress{position:fixed;left:0;top:0;height:5px;z-index:9;background:linear-gradient(90deg,var(--leaf),var(--sun),var(--coral));transition:width .8s}
+#menu{position:fixed;inset:0;z-index:20;background:rgba(8,25,12,.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:40px}
+#menu.open{display:flex}
+#mgrid{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:12px;max-width:1100px;width:100%}
+.mi{text-align:left;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:17px;transition:transform .2s,background .2s}
+.mi:hover{transform:translateY(-3px);background:rgba(126,224,106,.25)}
+.mi small{display:block;color:var(--sun);font-family:var(--hf);font-size:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+#overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:var(--hf);font-weight:700;color:#fff;text-align:center;pointer-events:none}
+#overlay.on{display:flex}
+#overlay div{font-size:220px;line-height:1;text-shadow:0 10px 0 rgba(0,0,0,.3);animation:popIn .6s cubic-bezier(.2,.9,.25,1.4)}
+#overlay small{display:block;font-size:44px;margin-top:10px}
+
+/* S1 title */
+#s-title{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.mega{font-family:var(--hf);font-weight:700;font-size:118px;line-height:.95;margin:12px 0 18px}
+.mega .ch{display:inline-block;color:#fff;text-shadow:0 1px 0 #e9ffd9,0 3px 0 #b5e690,0 5px 0 #7cc04e,0 7px 0 #4f8f2f,0 9px 0 #2b5a19,0 16px 24px rgba(0,0,0,.45);animation:bob 3.2s ease-in-out infinite;animation-delay:calc(var(--k) * .1s)}
+.mega .y .ch{color:var(--sun)}
+.mega .w{white-space:nowrap}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-2deg)}}
+.chainline{display:flex;align-items:center;gap:10px;font-size:54px;margin:16px 0 26px}
+.chainline span{display:inline-block;animation:bounce 2.2s ease-in-out infinite}
+.chainline i{font-style:normal;font-size:30px;color:var(--sun);animation:pulse 1.2s infinite}
+.setup{padding:24px 26px}
+.setup h3{font-family:var(--hf);font-size:30px;margin-bottom:6px}
+.tcount{display:flex;gap:8px;margin:10px 0 16px}
+.tcount button{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.12);font-family:var(--hf);font-size:22px;font-weight:600}
+.tcount button.on{background:var(--sun);color:#4a2a00}
+.tnames{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tname{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid var(--c)}
+.tname span{font-size:28px}
+.tname input{flex:1;min-width:0;background:transparent;border:0;color:#fff;font-family:var(--hf);font-size:21px;outline:none}
+
+/* S2 idea */
+.idea{padding:26px 34px;margin:6px 0 20px;font-family:var(--hf);font-size:33px;line-height:1.3;position:relative}
+.idea::before{content:"💡";position:absolute;left:-24px;top:-24px;font-size:50px;animation:pulse 2s infinite}
+.loi{grid-template-columns:repeat(3,1fr)}
+.loi .glass{padding:20px 24px}
+.loi .ico{font-size:46px;display:block;animation:floaty 4s ease-in-out infinite}
+.loi h4{font-family:var(--hf);font-size:24px;color:var(--sun);margin:4px 0}
+.loi p{font-size:18px;color:var(--muted)}
+.concepts{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.concepts .glass{padding:16px 20px}
+.concepts h5{font-family:var(--hf);font-size:20px;color:var(--leaf);margin-bottom:8px}
+.cflip{display:flex;flex-wrap:wrap;gap:8px}
+.cflip button{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line);font-weight:800;font-size:16.5px;transition:all .3s}
+.cflip button.on{background:var(--sun);color:#3a2300}
+.cdef{min-height:28px;margin-top:10px;font-size:17px;color:#fff}
+
+/* S3 move */
+.move{display:grid;grid-template-columns:1fr 380px;gap:30px;align-items:center;height:580px}
+.mcard{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.memo{font-size:200px;line-height:1;animation:bounce 1.4s ease-in-out infinite}
+.mtxt{font-family:var(--hf);font-size:52px;line-height:1.15;margin:20px 0 10px}
+.mwhy{font-size:22px;color:var(--muted);min-height:34px}
+.ring{position:relative;width:230px;height:230px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--hf);font-size:84px}
+.mctrl{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+
+/* S4 breakfast */
+.bfast{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 22px}
+.bfast button{font-size:48px;width:110px;height:110px;border-radius:26px;background:rgba(255,255,255,.12);border:2px solid var(--line);transition:all .25s;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bfast button small{font-size:15px;font-weight:800;margin-top:2px}
+.bfast button:hover,.bfast button.on{background:var(--sun);color:#3a2300;transform:translateY(-6px) rotate(-3deg)}
+.trace{display:flex;align-items:center;justify-content:center;gap:10px;min-height:250px;padding:20px}
+.tnode{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:scale(.4)}
+.tnode.show{animation:popIn .6s cubic-bezier(.2,.9,.25,1.4) forwards}
+.tnode .e{font-size:100px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.tnode b{font-family:var(--hf);font-size:22px}
+.tarrow{font-size:46px;color:var(--sun);opacity:0;transition:opacity .4s}
+.tarrow.show{opacity:1;animation:pulse 1s infinite}
+.tcap{text-align:center;font-family:var(--hf);font-size:28px;min-height:44px;margin-top:10px}
+
+/* S5 producers */
+.prodgame{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:200px;gap:16px;margin-top:6px}
+.pcard{position:relative;border-radius:20px;overflow:hidden;border:3px solid rgba(255,255,255,.4);cursor:pointer;transition:transform .3s,border-color .3s;box-shadow:0 14px 24px -12px rgba(0,0,0,.7)}
+.pcard:hover{transform:translateY(-6px) rotate(-1deg)}
+.pcard .pic{position:absolute;inset:0;border-radius:0}
+.pcard .nm{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 8px;text-align:center;font-family:var(--hf);font-weight:600;font-size:19px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.pcard .verdict{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--hf);font-size:21px;font-weight:600;padding:10px;opacity:0;transition:opacity .4s}
+.pcard.yes{border-color:var(--ok)}.pcard.yes .verdict{opacity:1;background:rgba(30,140,60,.72)}
+.pcard.no{border-color:var(--bad);animation:shake .45s}.pcard.no .verdict{opacity:1;background:rgba(170,40,40,.72)}
+.photo{display:flex;align-items:center;gap:16px;padding:14px 22px;margin-top:18px;font-family:var(--hf);font-size:24px}
+
+/* S6 consumer sort */
+.ctray{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:16px;min-height:120px;margin-bottom:16px}
+.cchip{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:18px;background:linear-gradient(180deg,#fff,#e6f6da);color:#173d10;font-weight:900;font-size:21px;box-shadow:0 5px 0 #8bbf6a,0 10px 18px -6px rgba(0,0,0,.5)}
+.cchip .e{font-size:32px}
+.cchip.bad{animation:shake .45s}
+.cbins{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cbin{min-height:330px;padding:16px;border-radius:26px;border:3px dashed rgba(255,255,255,.4)}
+.cbin h4{font-family:var(--hf);font-size:30px}
+.cbin .in{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cbin .in .cchip{cursor:default;box-shadow:0 0 0 3px var(--ok)}
+.cbin.h{background:rgba(126,224,106,.14)}.cbin.c{background:rgba(255,123,92,.14)}.cbin.o{background:rgba(199,125,255,.14)}
+
+/* S7 predator */
+.pp{display:grid;grid-template-columns:380px 1fr;gap:30px}
+.defs{display:flex;flex-direction:column;gap:12px}
+.def{padding:14px 18px}
+.def b{font-family:var(--hf);font-size:22px;display:block;color:var(--sun)}
+.def p{font-size:17px}
+.arena{padding:22px 26px;text-align:center}
+.vs{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:10px;margin:16px 0}
+.fighter{height:330px;border-radius:24px;overflow:hidden;position:relative;cursor:pointer;border:4px solid rgba(255,255,255,.5);transition:transform .3s,border-color .3s;box-shadow:0 20px 30px -14px rgba(0,0,0,.7)}
+.fighter:hover{transform:scale(1.03) rotate(-1deg)}
+.fighter .pic{position:absolute;inset:0;border-radius:0}
+.fighter .nm{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 12px;font-family:var(--hf);font-size:30px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.fighter.right{border-color:var(--ok);box-shadow:0 0 40px rgba(62,224,143,.7)}
+.fighter.wrong{border-color:var(--bad);animation:shake .45s}
+.vsb{font-family:var(--hf);font-size:58px;color:var(--coral);text-shadow:0 4px 0 #6b1b0c;animation:pulse 1s infinite}
+.ppq{font-family:var(--hf);font-size:32px}
+.ppfb{min-height:56px;font-size:20px;font-weight:700}
+
+/* S8 decomposers */
+.deco{display:grid;grid-template-columns:1.15fr 1fr;gap:28px}
+.deco svg{width:100%;display:block;border-radius:24px;border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.dctrl{display:flex;align-items:center;gap:14px;margin-top:12px}
+.dday{font-family:var(--hf);font-size:28px;min-width:150px}
+input[type=range]{flex:1;accent-color:var(--sun);height:30px}
+.dcap{font-size:20px;min-height:60px;margin-top:8px;font-weight:700}
+.fbi{display:grid;grid-template-rows:repeat(3,1fr);gap:14px}
+.fbi .glass{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:12px}
+.fbi .pic{height:130px}
+.fbi b{font-family:var(--hf);font-size:26px;color:var(--sun)}
+.fbi .L{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--sun);color:#3a2300;font-family:var(--hf);font-size:26px;margin-right:8px}
+.fbi p{font-size:17px}
+
+/* S9 cycle */
+.cyc{display:grid;grid-template-columns:640px 1fr;gap:34px;align-items:center}
+.cyc svg{width:100%;display:block}
+.cnode{cursor:pointer}
+.cnode circle{transition:all .3s}
+.cnode:hover circle,.cnode.on circle{stroke:#ffd166;stroke-width:8}
+.cpanel{padding:26px 30px;min-height:300px}
+.cpanel h3{font-family:var(--hf);font-size:40px;color:var(--sun)}
+.cpanel .e{font-size:70px}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.rule .glass{padding:16px 18px;font-size:18px}
+
+/* S10 pyramid */
+.pyr{display:grid;grid-template-columns:760px 1fr;gap:34px;align-items:center}
+.levels{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lvl{height:118px;display:flex;align-items:center;justify-content:center;gap:16px;font-family:var(--hf);font-size:24px;font-weight:600;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);opacity:.18;filter:grayscale(1);transition:all .7s cubic-bezier(.2,.9,.25,1.3);transform:scale(.92)}
+.lvl.on{opacity:1;filter:none;transform:none}
+.lvl .e{font-size:44px}
+.lvl .en{background:rgba(0,0,0,.3);padding:4px 14px;border-radius:999px;font-size:26px}
+.l4{width:260px;background:linear-gradient(#ff9a8a,#e0553f)}
+.l3{width:420px;background:linear-gradient(#ffc06b,#e5892b)}
+.l2{width:580px;background:linear-gradient(#ffe48a,#d8b13a);color:#3a2300}
+.l1{width:740px;background:linear-gradient(#9cf27f,#3f9f2f);color:#123d0a}
+.lost{display:flex;gap:16px;margin-top:16px}
+.lost .glass{flex:1;padding:14px;text-align:center;font-size:17px}
+.lost .e{font-size:44px;display:block}
+
+/* S11 ecosystems */
+.etabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.etabs button{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line);font-family:var(--hf);font-weight:600;font-size:20px;transition:all .3s}
+.etabs button.on{background:var(--sun);color:#3a2300;transform:translateY(-3px)}
+.eco{display:grid;grid-template-columns:480px 1fr;gap:26px}
+.ehero{height:520px;position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.ehero .pic{position:absolute;inset:0;border-radius:0}
+.ehero .cap{position:absolute;left:0;right:0;bottom:0;padding:50px 24px 18px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.ehero .cap b{font-family:var(--hf);font-size:40px;display:block}
+.echain{display:flex;align-items:center;gap:8px;padding:18px}
+.enode{flex:1;text-align:center}
+.enode .pic{height:150px;border-radius:16px}
+.enode b{display:block;font-family:var(--hf);font-size:18px;margin-top:6px;line-height:1.1}
+.enode small{display:block;font-size:13px;font-weight:800;color:var(--sun);text-transform:uppercase}
+.earr{font-size:30px;color:var(--sun)}
+.edec{display:flex;gap:14px;align-items:center;padding:14px 18px;margin-top:14px}
+.edec .pic{width:110px;height:80px;flex:none;border-radius:12px}
+.efact{padding:16px 20px;margin-top:14px;font-size:19px}
+
+/* S12 race */
+.race-top{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.timer{font-family:var(--hf);font-size:34px;min-width:110px;padding:4px 16px;border-radius:16px;background:rgba(0,0,0,.35);text-align:center}
+.rslots{display:flex;gap:30px;justify-content:center;margin:8px 0 22px}
+.rslot{width:196px;height:214px;border-radius:22px;border:3px dashed rgba(255,255,255,.45);position:relative;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);transition:all .3s}
+.rslot:not(:last-child)::after{content:"➜";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--sun)}
+.rslot::before{content:attr(data-n);position:absolute;top:6px;left:12px;font-family:var(--hf);opacity:.6}
+.rslot.right{border:3px solid var(--ok);box-shadow:0 0 24px rgba(62,224,143,.6)}
+.rslot.wrong{border:3px solid var(--bad);animation:shake .45s}
+.rtray{display:flex;gap:16px;justify-content:center;min-height:200px;flex-wrap:wrap}
+.rcard{width:176px;height:196px;border-radius:20px;overflow:hidden;position:relative;border:2px solid rgba(255,255,255,.7);box-shadow:0 12px 24px -10px rgba(0,0,0,.7);background:#244a24;flex:none}
+.rcard .pic{position:absolute;inset:0;border-radius:0;pointer-events:none}
+.rcard .nm{position:absolute;left:0;right:0;bottom:0;padding:26px 6px 8px;text-align:center;font-family:var(--hf);font-weight:600;font-size:18px;background:linear-gradient(transparent,rgba(0,0,0,.88));pointer-events:none}
+.rmsg{font-family:var(--hf);font-size:24px;min-height:36px;text-align:center;margin-top:8px}
+
+/* S13 web */
+.webw{display:grid;grid-template-columns:1fr 380px;gap:24px}
+.websvg{width:100%;height:600px;display:block;border-radius:26px;background:rgba(10,30,15,.45);border:1px solid var(--line)}
+.wn{cursor:pointer}
+.wn .ring2{fill:none;stroke:#fff;stroke-width:4;transition:all .3s}
+.wn.sel .ring2{stroke:#ffd166;stroke-width:9}
+.wn.food .ring2{stroke:#7ee06a;stroke-width:8}
+.wn.pred .ring2{stroke:#ff7b5c;stroke-width:8}
+.wn.dim{opacity:.25}
+.wn text{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;fill:#fff;paint-order:stroke;stroke:#0b2410;stroke-width:5px}
+.wa{stroke:rgba(255,255,255,.55);stroke-width:3;fill:none;transition:all .3s}
+.wa.food{stroke:#7ee06a;stroke-width:6}
+.wa.pred{stroke:#ff7b5c;stroke-width:6}
+.wa.dim{opacity:.08}
+.wa.path{stroke:#ffd166;stroke-width:8;stroke-dasharray:14 10;animation:dash .8s linear infinite}
+.wpanel{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.wpanel h3{font-family:var(--hf);font-size:32px}
+.wchain{font-family:var(--hf);font-size:22px;line-height:1.5;min-height:70px;padding:12px;border-radius:16px;background:rgba(0,0,0,.25)}
+
+/* S14 what-if */
+.wi{display:grid;grid-template-columns:330px 1fr;gap:26px}
+.scen{display:flex;flex-direction:column;gap:12px}
+.scen button{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.1);border:2px solid var(--line);text-align:left;font-family:var(--hf);font-size:22px;font-weight:600;transition:all .3s}
+.scen button .e{font-size:40px}
+.scen button small{display:block;font-family:var(--bf);font-size:14px;font-weight:700;color:var(--muted)}
+.scen button.on{background:rgba(255,123,92,.3);border-color:var(--coral);transform:translateX(8px)}
+.wibox{padding:20px 26px}
+.bars{display:grid;grid-template-columns:repeat(10,1fr);gap:12px;height:290px;align-items:end;margin:12px 0 6px;padding:0 6px;border-bottom:3px solid rgba(255,255,255,.4)}
+.bar{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bar i{display:block;width:100%;border-radius:12px 12px 4px 4px;background:var(--bc,#7ee06a);transition:height 1.4s cubic-bezier(.4,1.4,.5,1);box-shadow:inset 0 -10px 20px rgba(0,0,0,.2)}
+.bar .v{font-family:var(--hf);font-size:17px;font-weight:600;margin-bottom:4px;transition:all .5s}
+.bar.gone i{background:repeating-linear-gradient(45deg,#555,#555 6px,#333 6px,#333 12px)}
+.bar.up .v{color:var(--leaf)}.bar.down .v{color:var(--coral)}
+.blabels{display:grid;grid-template-columns:repeat(10,1fr);gap:12px;text-align:center;padding:0 6px}
+.blabels div{font-size:15px;font-weight:800}
+.blabels .e{font-size:32px;display:block}
+.blabels .x{filter:grayscale(1);opacity:.4;text-decoration:line-through}
+.wiq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.wiq .q{font-family:var(--hf);font-size:25px}
+.wistage{font-family:var(--hf);font-size:24px;color:var(--sun);min-height:34px;margin-top:10px}
+.witext{font-size:19px;min-height:54px}
+
+/* S15 stories */
+.stabs{display:flex;gap:12px;margin-bottom:16px}
+.story{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.sstep{position:relative;opacity:.15;filter:grayscale(1) blur(1px);transform:translateY(30px) scale(.95);transition:all .8s cubic-bezier(.2,.9,.25,1.2)}
+.sstep.show{opacity:1;filter:none;transform:none}
+.sstep:not(:last-child)::after{content:"➜";position:absolute;right:-22px;top:120px;font-size:26px;color:var(--sun)}
+.sstep .pic{height:250px;border-radius:22px}
+.sstep .n{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:50%;background:var(--sun);color:#3a2300;display:grid;place-items:center;font-family:var(--hf);font-size:22px;font-weight:700;z-index:2}
+.sstep b{display:block;font-family:var(--hf);font-size:23px;margin-top:10px}
+.sstep p{font-size:17px;color:var(--muted)}
+.keyst{padding:14px 22px;margin-top:18px;font-size:19px}
+
+/* S16 jenga */
+.jg{display:grid;grid-template-columns:1fr 520px;gap:30px;align-items:center}
+.towerwrap{height:590px;display:flex;align-items:flex-end;justify-content:center;perspective:1400px}
+.tower{display:flex;flex-direction:column-reverse;align-items:center;gap:6px;transform:rotateX(10deg) rotateY(-14deg);transform-style:preserve-3d;transform-origin:50% 100%}
+.tower.wob{animation:wobble .9s ease}
+.jrow{display:flex;gap:6px}
+.jb{position:relative;height:72px;min-width:150px;padding:0 14px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--hf);font-weight:600;font-size:19px;color:#3a1e05;
+  background:linear-gradient(180deg,#f3cf8f,#d9a55a);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.5),0 8px 0 #9b6a2c,0 14px 18px -6px rgba(0,0,0,.6);cursor:pointer;transition:transform .5s cubic-bezier(.5,0,.3,1),opacity .5s}
+.jb .e{font-size:32px}
+.jb:hover{transform:translateZ(30px) translateY(-4px)}
+.jb.pulled{transform:translateX(420px) translateZ(80px) rotate(12deg);opacity:0;pointer-events:none}
+.jb.base{background:linear-gradient(180deg,#a5764a,#6e4a2a);color:#fff;min-width:560px}
+.jb.fall{transition:transform 1.4s cubic-bezier(.5,0,.8,.5),opacity 1.4s;opacity:0}
+.jpanel{padding:24px 26px}
+.meter{height:26px;border-radius:14px;background:rgba(0,0,0,.35);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ff5d4a,#ffd166 50%,#3ee08f);transition:width .8s}
+.jmsg{font-size:20px;min-height:120px;margin:12px 0;font-weight:700}
+
+/* S17 quiz */
+.qwrap{display:grid;grid-template-columns:1fr 300px;gap:24px}
+.qbox{padding:24px 30px;min-height:600px;display:flex;flex-direction:column}
+.qhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.badge{padding:6px 16px;border-radius:999px;font-family:var(--hf);font-weight:700;font-size:19px;color:#2a1600}
+.b1{background:linear-gradient(#f0b27a,#c47a3a)}.b2{background:linear-gradient(#f2f2f2,#b9c3cc)}.b3{background:linear-gradient(#ffe48a,#e0a800)}.b4{background:linear-gradient(#bff7ff,#6fd0ff)}
+.qtimer{height:14px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;margin:14px 0 18px}
+.qtimer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3ee08f,#ffd166,#ff5d4a);transform-origin:left;transition:transform .25s linear}
+.qq{font-family:var(--hf);font-size:38px;line-height:1.2;margin-bottom:20px;min-height:92px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.qo{position:relative;display:flex;align-items:center;gap:14px;padding:20px 20px;border-radius:20px;text-align:left;font-weight:900;font-size:24px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3);transition:transform .2s,opacity .3s,filter .3s;min-height:92px}
+.qo:hover:not([disabled]){transform:translateY(-4px)}
+.qo .sh{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:24px;flex:none;line-height:1}
+.qo .sh small{display:block;font-size:13px}
+.o0{background:#e2453c}.o1{background:#2f7de1}.o2{background:#e0a400}.o3{background:#2e9d4a}
+.qo.right{outline:6px solid #fff;filter:none!important;opacity:1!important;animation:pulse .8s 2}
+.qo.wrong{opacity:.35;filter:grayscale(.8)}
+.qo.fade{opacity:.35}
+.qfb{min-height:70px;margin-top:16px;font-size:21px;font-weight:700}
+.qact{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:10px;align-items:center}
+.steal{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lb{padding:18px 20px}
+.lb h4{font-family:var(--hf);font-size:26px;margin-bottom:10px}
+.lbrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;margin-bottom:8px;background:rgba(255,255,255,.08);transition:all .5s;border:2px solid transparent}
+.lbrow.on{border-color:var(--c)}
+.lbrow .e{font-size:30px}
+.lbrow b{flex:1;font-family:var(--hf);font-size:20px}
+.lbrow .s{font-family:var(--hf);font-size:26px;font-weight:700;color:var(--c)}
+.lbrow .st{font-size:15px}
+.lvlup{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.lvlup .medal{font-size:150px;line-height:1;animation:popIn .8s cubic-bezier(.2,.9,.25,1.4),floaty 3s 1s ease-in-out infinite}
+.lvlup h3{font-family:var(--hf);font-size:58px}
+.lvlup ul{list-style:none}
+.lvlup li{font-size:22px;margin:4px 0}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:16px;height:330px;margin:10px 0}
+.pod{width:170px;border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12px;font-family:var(--hf);font-weight:700;color:#2a1600;animation:growUp 1s cubic-bezier(.2,.9,.25,1.2) both}
+@keyframes growUp{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.pod .e{font-size:58px;margin-top:-80px}
+.pod .crown{font-size:44px;margin-top:-118px;animation:floaty 2s infinite}
+.pod b{font-size:22px;margin-top:6px}
+.pod .s{font-size:36px}
+
+/* S18 reflect */
+.refl{display:grid;grid-template-columns:1.1fr 1fr;gap:26px}
+.rbox{padding:14px 20px;margin-bottom:12px}
+.rbox label{font-family:var(--hf);font-size:23px;color:var(--sun);display:block;margin-bottom:6px}
+.rbox textarea{width:100%;height:70px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:#fff;font:600 18px var(--bf);padding:10px 14px;resize:none}
+.pledges{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pledge{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:17px;text-align:left;transition:all .3s}
+.pledge .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--leaf);display:grid;place-items:center;flex:none}
+.pledge.on{background:rgba(62,224,143,.22);border-color:var(--ok)}
+.pledge.on .bx::after{content:"✓";color:var(--ok);font-weight:900}
+.credits{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
+.credits a{color:var(--sun)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.2s!important}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="vignette"></div>
+<div id="progress"></div>
+<div id="brand"><span>🌿</span> Who Eats Whom? · Grade 4</div>
+<div id="scorebar"></div>
+
+<div id="viewport"><div id="stage">
+
+<!-- 1 TITLE + TEAMS -->
+<section class="slide" id="s-title" data-theme="meadow" data-name="Who Eats Whom?">
+  <div>
+    <div class="kicker rv">Grade 4 · PYP · Sharing the Planet</div>
+    <h1 class="mega rv" style="--i:1" id="mega"><span class="w">Who Eats</span><br><span class="w y">Whom?</span></h1>
+    <div class="chainline rv" style="--i:2"><span>☀️</span><i>➜</i><span style="animation-delay:.2s">🌾</span><i>➜</i><span style="animation-delay:.4s">🐇</span><i>➜</i><span style="animation-delay:.6s">🦊</span><i>➜</i><span style="animation-delay:.8s">🍄</span></div>
+    <p class="rv" style="--i:3;font-size:24px;color:var(--muted);max-width:720px">Food chains, food webs and the living things that keep our planet in balance. Today you play in <b>teams</b> — every game wins points!</p>
+    <div class="rv" style="--i:4;margin-top:26px"><button class="btn big" data-go="next">Let's play! 🎮</button></div>
+  </div>
+  <div class="glass setup rv rv-r" style="--i:3">
+    <h3>🏆 Set up your teams</h3>
+    <p class="small">How many teams?</p>
+    <div class="tcount" id="tcount"></div>
+    <div class="tnames" id="tnames"></div>
+    <p class="small" style="margin-top:14px">Tap a team at the top of the screen to make it the <b>active team</b>. Use ＋ and − to give or take points any time.</p>
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn ghost" id="resetScores">↺ Reset scores</button></div>
+  </div>
+</section>
+
+<!-- 2 BIG IDEA -->
+<section class="slide" id="s-idea" data-theme="meadow" data-name="Our Big Idea">
+  <div class="kicker rv">Our inquiry</div>
+  <h2 class="t rv" style="--i:1">The Big Idea</h2>
+  <div class="glass idea rv rv-z" style="--i:2">“Living things <span class="hl2">depend on each other</span> for <span class="hl">energy</span>. When one link in a food web changes, the <span class="hl3">whole ecosystem</span> feels it.”</div>
+  <div class="grid loi">
+    <div class="glass rv" style="--i:3"><span class="ico">⚡</span><h4>How do living things get energy?</h4><p>Producers, consumers and decomposers — and the job each one does.</p></div>
+    <div class="glass rv" style="--i:4"><span class="ico" style="animation-delay:-1s">🕸️</span><h4>How are they connected?</h4><p>Food chains and food webs in different ecosystems around the world.</p></div>
+    <div class="glass rv" style="--i:5"><span class="ico" style="animation-delay:-2s">🤝</span><h4>What if a link is lost?</h4><p>What happens when one living thing disappears — and how we can help.</p></div>
+  </div>
+  <div class="concepts">
+    <div class="glass rv" style="--i:6"><h5>🔑 Key concepts — tap one!</h5><div class="cflip" data-set="key"><button>🔗 Connection</button><button>⚙️ Function</button><button>🌱 Responsibility</button></div><div class="cdef"></div></div>
+    <div class="glass rv" style="--i:7"><h5>🧩 Related concepts — tap one!</h5><div class="cflip" data-set="rel"><button>🤝 Interdependence</button><button>⚡ Energy</button><button>⚖️ Balance</button><button>🦎 Adaptation</button><button>♻️ Cycles</button></div><div class="cdef"></div></div>
+  </div>
+</section>
+
+<!-- 3 MOVE WARM-UP -->
+<section class="slide" id="s-move" data-theme="meadow" data-name="Warm-up: Move Like Nature!">
+  <div class="kicker rv">Brain break · everybody up!</div>
+  <h2 class="t rv" style="--i:1">Warm-up: Move like nature! 🕺</h2>
+  <div class="move">
+    <div class="glass mcard rv rv-z" style="--i:2"><div class="memo" id="memo">🧍</div><div class="mtxt" id="mtxt">Stand up if you are a CONSUMER!</div><div class="mwhy" id="mwhy">Press START and do the action before time runs out!</div></div>
+    <div class="mctrl rv rv-r" style="--i:3">
+      <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.2)" stroke-width="9" fill="none"/><circle id="ringC" cx="50" cy="50" r="44" stroke="#ffd166" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="ringN">10</b></div>
+      <button class="btn big" id="mStart">▶ START</button>
+      <button class="btn alt" id="mNext">Next move ⏭</button>
+      <p class="small" style="text-align:center" id="mCount">Move 1 of 8</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 BREAKFAST TRACE -->
+<section class="slide" id="s-sun" data-theme="meadow" data-name="Where Does Energy Come From?">
+  <div class="kicker rv">Energy detectives 🔎</div>
+  <h2 class="t rv" style="--i:1">Trace your breakfast back to… the Sun!</h2>
+  <p class="rv" style="--i:2">What did you eat today? <b>Tap a food</b> and follow its energy all the way back.</p>
+  <div class="bfast rv" style="--i:3" id="bfast"></div>
+  <div class="glass rv rv-z" style="--i:4"><div class="trace" id="trace"><span class="small" style="font-size:24px">👆 Choose a breakfast food above!</span></div></div>
+  <div class="tcap" id="tcap"></div>
+</section>
+
+<!-- 5 PRODUCERS -->
+<section class="slide" id="s-prod" data-theme="meadow" data-name="Producers: Food Makers">
+  <div class="kicker rv">Producers 🌱</div>
+  <h2 class="t rv" style="--i:1">Find the 6 producers! <span class="turn" id="prodTurn"></span></h2>
+  <p class="rv" style="--i:2"><b>Producers</b> make their own food from sunlight. Tap the cards — can your team find all 6 without a mistake?</p>
+  <div class="prodgame" id="prodgame"></div>
+  <div class="glass photo rv" style="--i:5"><span style="font-size:46px">🧪</span><div><b class="hl">Photosynthesis:</b> ☀️ sunlight + 💧 water + 💨 carbon dioxide ➜ 🍬 sugar (food) + 🫧 oxygen <span class="small" id="prodScore" style="margin-left:14px">Found: 0 / 6</span></div></div>
+</section>
+
+<!-- 6 CONSUMERS -->
+<section class="slide" id="s-cons" data-theme="savanna" data-name="Consumers: Herbivores, Carnivores, Omnivores">
+  <div class="kicker rv">Consumers 🍽️</div>
+  <h2 class="t rv" style="--i:1">Plant-eater, meat-eater or both? <span class="turn" id="consTurn"></span></h2>
+  <div class="glass ctray rv" style="--i:2" id="ctray"></div>
+  <div class="cbins rv" style="--i:3">
+    <div class="cbin h drop" data-k="h"><h4>🌿 Herbivores</h4><span class="small">eat only plants</span><div class="in"></div></div>
+    <div class="cbin c drop" data-k="c"><h4>🥩 Carnivores</h4><span class="small">eat other animals</span><div class="in"></div></div>
+    <div class="cbin o drop" data-k="o"><h4>🍽️ Omnivores</h4><span class="small">eat plants AND animals</span><div class="in"></div></div>
+  </div>
+  <p id="consMsg" style="font-family:var(--hf);font-size:22px;margin-top:10px;min-height:32px"></p>
+</section>
+
+<!-- 7 PREDATOR / PREY -->
+<section class="slide" id="s-pred" data-theme="savanna" data-name="Predator vs Prey">
+  <div class="kicker rv">Predator &amp; prey ⚔️</div>
+  <h2 class="t rv" style="--i:1">Predator showdown!</h2>
+  <div class="pp">
+    <div class="defs rv rv-l" style="--i:2">
+      <div class="glass def"><b>🐺 Predator</b><p>An animal that hunts and eats other animals.</p></div>
+      <div class="glass def"><b>🐇 Prey</b><p>An animal that is hunted and eaten.</p></div>
+      <div class="glass def"><b>👑 Apex predator</b><p>At the very top — no animal hunts it (like an adult lion or orca).</p></div>
+      <div class="glass def"><b>🦅 Scavenger</b><p>Eats animals that are already dead, like vultures and hyenas.</p></div>
+    </div>
+    <div class="glass arena rv rv-r" style="--i:3">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="turn" id="ppTurn"></span><b id="ppRound" style="font-family:var(--hf);font-size:22px">Round 1 / 8</b></div>
+      <div class="ppq" style="margin-top:10px">Tap the <span class="hl3">PREDATOR</span>!</div>
+      <div class="vs"><div class="fighter" id="fA"></div><div class="vsb">VS</div><div class="fighter" id="fB"></div></div>
+      <div class="ppfb" id="ppfb"></div>
+      <button class="btn alt" id="ppNext" style="display:none">Next round ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- 8 DECOMPOSERS -->
+<section class="slide" id="s-deco" data-theme="soil" data-name="Decomposers: Nature's Recyclers">
+  <div class="kicker rv">Decomposers 🍄</div>
+  <h2 class="t rv" style="--i:1">The clean-up crew: decomposers</h2>
+  <div class="deco">
+    <div class="rv rv-l" style="--i:2">
+      <svg viewBox="0 0 700 430" id="decoSvg">
+        <defs><linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4424"/><stop offset="1" stop-color="#2e1b0c"/></linearGradient>
+          <linearGradient id="skyG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#e7f7ff"/></linearGradient>
+          <radialGradient id="appleG" cx=".35" cy=".35"><stop offset="0" id="ap1" stop-color="#ff7a6b"/><stop offset="1" id="ap2" stop-color="#c3261b"/></radialGradient></defs>
+        <rect width="700" height="230" fill="url(#skyG2)"/>
+        <rect y="230" width="700" height="200" fill="url(#soilG)" id="soilRect"/>
+        <g fill="#8a5a2b" opacity=".9"><ellipse cx="90" cy="232" rx="40" ry="8"/><ellipse cx="610" cy="234" rx="50" ry="9"/><ellipse cx="230" cy="236" rx="26" ry="6"/></g>
+        <g id="apple"><circle cx="350" cy="178" r="56" fill="url(#appleG)"/><path d="M350 124 q4 -20 14 -26" stroke="#5a3a1a" stroke-width="6" fill="none"/><path d="M362 112 q26 -14 40 4 q-24 12 -40 -4z" fill="#4caf50" id="appleLeaf"/>
+          <g id="mold" opacity="0"><circle cx="330" cy="160" r="10" fill="#e9f5e0"/><circle cx="372" cy="190" r="14" fill="#cfe8c0"/><circle cx="345" cy="205" r="8" fill="#b7d79e"/><circle cx="380" cy="152" r="7" fill="#e9f5e0"/></g></g>
+        <g id="flies" opacity="0" font-size="22"><text x="300" y="110">🪰</text><text x="400" y="95">🪰</text></g>
+        <text id="beetle" x="250" y="232" font-size="40" opacity="0">🪲</text>
+        <text id="slug" x="420" y="232" font-size="36" opacity="0">🐌</text>
+        <g id="worms" opacity="0" stroke="#e48aa0" stroke-width="10" stroke-linecap="round" fill="none">
+          <path id="w1" d="M150 320 q20 -15 40 0 t40 0 t40 0"/><path id="w2" d="M450 370 q20 -15 40 0 t40 0"/></g>
+        <g id="nutr" opacity="0" fill="#ffd166"><circle cx="300" cy="300" r="5"><animate attributeName="cy" values="330;250" dur="2s" repeatCount="indefinite"/></circle><circle cx="360" cy="320" r="5"><animate attributeName="cy" values="350;250" dur="2.5s" repeatCount="indefinite"/></circle><circle cx="420" cy="300" r="5"><animate attributeName="cy" values="340;250" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="330" cy="360" r="4"><animate attributeName="cy" values="380;250" dur="2.2s" repeatCount="indefinite"/></circle></g>
+        <g id="sprout" transform="translate(350 230) scale(0)"><path d="M0 0 V-70" stroke="#3f9f2f" stroke-width="8"/><path d="M0 -40 q-40 -10 -50 -40 q35 0 50 40z" fill="#5fcf45"/><path d="M0 -62 q40 -14 52 -46 q-38 2 -52 46z" fill="#7ee06a"/></g>
+        <text x="20" y="415" font-size="18" fill="#ffe7c2" font-family="Nunito" font-weight="800">SOIL 🟤</text>
+      </svg>
+      <div class="dctrl"><button class="btn alt" id="dPlay">▶ Play</button><input type="range" id="dSlider" min="0" max="120" value="0"><span class="dday" id="dDay">Day 0</span></div>
+      <div class="dcap" id="dCap">A juicy apple falls to the ground… what happens next? Drag the slider or press Play!</div>
+    </div>
+    <div class="fbi rv rv-r" style="--i:3">
+      <div class="glass"><figure class="pic" data-wiki="Mushroom" data-emoji="🍄"></figure><div><b><span class="L">F</span>Fungi</b><p>Mushrooms and mould grow on dead things and break them down.</p></div></div>
+      <div class="glass"><figure class="pic" data-wiki="Bacteria" data-emoji="🦠"></figure><div><b><span class="L">B</span>Bacteria</b><p>Too tiny to see, but there are billions in a spoonful of soil!</p></div></div>
+      <div class="glass"><figure class="pic" data-wiki="Earthworm" data-emoji="🪱"></figure><div><b><span class="L">I</span>Invertebrates</b><p>Worms, woodlice and millipedes munch dead leaves into soil.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 CYCLE -->
+<section class="slide" id="s-cycle" data-theme="meadow" data-name="Nature's Recycling Loop">
+  <div class="kicker rv">Putting it together ♻️</div>
+  <h2 class="t rv" style="--i:1">Nature's recycling loop</h2>
+  <div class="cyc">
+    <svg viewBox="0 0 640 600" class="rv rv-z" style="--i:2" id="cycSvg">
+      <defs><marker id="ca" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd166"/></marker></defs>
+      <circle cx="320" cy="330" r="200" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="14"/>
+      <path id="loopPath" d="M320 130 A200 200 0 1 1 319.9 130" fill="none"/>
+      <circle cx="320" cy="330" r="200" fill="none" stroke="#ffd166" stroke-width="5" stroke-dasharray="20 14" style="animation:dash 1.2s linear infinite reverse" opacity=".8"/>
+      <circle r="13" fill="#8a5a35" stroke="#fff" stroke-width="3"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#loopPath"/></animateMotion></circle>
+      <path d="M90 60 L200 165" stroke="#ffd166" stroke-width="8" marker-end="url(#ca)" style="stroke-dasharray:16 10;animation:dash 1s linear infinite"/>
+      <g class="cnode" data-c="0"><circle cx="70" cy="45" r="44" fill="#ffd166" stroke="#fff" stroke-width="4"/><text x="70" y="62" font-size="46" text-anchor="middle">☀️</text></g>
+      <g class="cnode" data-c="1"><circle cx="179" cy="189" r="62" fill="#4fbf3a" stroke="#fff" stroke-width="4"/><text x="179" y="210" font-size="56" text-anchor="middle">🌱</text></g>
+      <g class="cnode" data-c="2"><circle cx="520" cy="300" r="62" fill="#e5892b" stroke="#fff" stroke-width="4"/><text x="520" y="321" font-size="56" text-anchor="middle">🐇</text></g>
+      <g class="cnode" data-c="3"><circle cx="400" cy="514" r="62" fill="#a463d8" stroke="#fff" stroke-width="4"/><text x="400" y="535" font-size="56" text-anchor="middle">🍄</text></g>
+      <g class="cnode" data-c="4"><circle cx="150" cy="450" r="62" fill="#8a5a35" stroke="#fff" stroke-width="4"/><text x="150" y="471" font-size="56" text-anchor="middle">🟤</text></g>
+      <g font-family="Fredoka" font-weight="600" font-size="20" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:#123;stroke-width:5px">
+        <text x="179" y="276">Producers</text><text x="520" y="387">Consumers</text><text x="400" y="601">Decomposers</text><text x="150" y="537">Nutrients</text><text x="70" y="112">Sun</text></g>
+      <g font-size="30"><text x="590" y="230">🔥</text><text x="470" y="600" opacity=".8">🔥</text><text x="95" y="250">🔥</text></g>
+    </svg>
+    <div>
+      <div class="glass cpanel rv rv-r" style="--i:3" id="cpanel"></div>
+      <div class="rule rv" style="--i:4">
+        <div class="glass">⚡ <b>Energy</b> flows <b>one way</b>: from the Sun, through living things, and out as heat 🔥.</div>
+        <div class="glass">♻️ <b>Nutrients</b> go <b>round and round</b> — decomposers return them to the soil for new plants.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 PYRAMID -->
+<section class="slide" id="s-pyr" data-theme="meadow" data-name="The Energy Pyramid">
+  <div class="kicker rv">Energy pyramid ⚡</div>
+  <h2 class="t rv" style="--i:1">Why are there so few lions?</h2>
+  <div class="pyr">
+    <div class="levels rv rv-z" style="--i:2">
+      <div class="lvl l4" data-l="3"><span class="e">🦁</span>Top carnivores <span class="en">⚡ 1</span></div>
+      <div class="lvl l3" data-l="2"><span class="e">🐍🦊</span>Carnivores <span class="en">⚡ 10</span></div>
+      <div class="lvl l2" data-l="1"><span class="e">🐇🦓🦗</span>Herbivores <span class="en">⚡ 100</span></div>
+      <div class="lvl l1 on" data-l="0"><span class="e">🌾🌳🌻</span>Producers <span class="en">⚡ 1,000</span></div>
+    </div>
+    <div class="rv rv-r" style="--i:3">
+      <p style="font-size:22px">Plants catch energy from the Sun. When an animal eats, it only keeps about <b class="hl">one tenth</b> of the energy to pass on. So each level up has much <b>less energy</b> — and room for <b>fewer animals</b>.</p>
+      <div style="display:flex;gap:12px;margin:18px 0"><button class="btn alt" id="pyrGo">⚡ Pass the energy up!</button><button class="btn ghost" id="pyrReset">↺</button></div>
+      <p style="font-family:var(--hf);font-size:24px;min-height:36px" id="pyrMsg"></p>
+      <p style="font-weight:800;margin-top:6px">Where did the rest of the energy go?</p>
+      <div class="lost"><div class="glass"><span class="e">🏃</span>Moving &amp; hunting</div><div class="glass"><span class="e">🔥</span>Keeping warm (heat)</div><div class="glass"><span class="e">💩</span>Waste that isn't digested</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ECOSYSTEMS -->
+<section class="slide" id="s-eco" data-theme="ocean" data-name="Food Chains Around the World">
+  <div class="kicker rv">World tour 🌍</div>
+  <h2 class="t rv" style="--i:1">Food chains around the world</h2>
+  <div class="etabs rv" style="--i:2" id="etabs"></div>
+  <div class="eco rv" style="--i:3">
+    <div class="ehero"><figure class="pic" id="eHero" data-emoji="🌍"></figure><div class="cap"><b id="eName"></b><span id="eDesc"></span></div></div>
+    <div><div class="glass echain" id="eChain"></div>
+      <div class="glass edec" id="eDec"></div>
+      <div class="glass efact" id="eFact"></div></div>
+  </div>
+</section>
+
+<!-- 12 CHAIN RACE -->
+<section class="slide" id="s-race" data-theme="desert" data-name="Game: Food Chain Race">
+  <div class="kicker rv">Team game 🏁</div>
+  <h2 class="t rv" style="--i:1">Food Chain Race!</h2>
+  <div class="race-top rv" style="--i:2"><span class="turn" id="raceTurn"></span><b style="font-family:var(--hf);font-size:24px" id="raceEco"></b><span class="timer" id="raceTimer">0.0s</span><span class="small">⚠️ One card is a trick — it doesn't belong!</span></div>
+  <div class="rslots rv" style="--i:3" id="rslots"></div>
+  <div class="rtray drop" id="rtray"></div>
+  <div style="display:flex;gap:12px;justify-content:center;margin-top:14px"><button class="btn alt" id="raceCheck">✔ Check chain</button><button class="btn" id="raceNext">Next team ▶</button></div>
+  <div class="rmsg" id="raceMsg"></div>
+</section>
+
+<!-- 13 FOOD WEB -->
+<section class="slide" id="s-web" data-theme="forest" data-name="Food Webs">
+  <div class="kicker rv">Food webs 🕸️</div>
+  <h2 class="t rv" style="--i:1">A food web: many chains linked together</h2>
+  <div class="webw">
+    <svg viewBox="0 0 1000 640" class="websvg rv rv-z" style="--i:2" id="webSvg"></svg>
+    <div class="glass wpanel rv rv-r" style="--i:3">
+      <div class="seg" style="display:flex;gap:8px"><button class="btn ghost" id="wExplore" style="font-size:18px;padding:9px 16px">🔍 Explore</button><button class="btn alt" id="wBuild" style="font-size:18px;padding:9px 16px">🧗 Longest chain</button></div>
+      <h3 id="wTitle">Tap any living thing!</h3>
+      <p id="wText" style="font-size:18.5px"><span style="color:#7ee06a;font-weight:900">Green arrows</span> = what it eats. <span style="color:#ff7b5c;font-weight:900">Red arrows</span> = who eats it. Arrows point the way <b>energy</b> flows.</p>
+      <div class="wchain" id="wChain"></div>
+      <p class="small">🍄🪱 <b>Decomposers</b> (mushrooms &amp; worms) break down every one of these living things when it dies.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 WHAT IF -->
+<section class="slide" id="s-whatif" data-theme="forest" data-name="What If a Link Disappears?">
+  <div class="kicker rv">Simulator 🧪</div>
+  <h2 class="t rv" style="--i:1">What if a link disappears?</h2>
+  <div class="wi">
+    <div class="scen rv rv-l" style="--i:2" id="scen"></div>
+    <div class="glass wibox rv rv-r" style="--i:3">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="turn" id="wiTurn"></span><span class="small">Populations in the forest</span></div>
+      <div class="bars" id="bars"></div>
+      <div class="blabels" id="blabels"></div>
+      <div class="wiq" id="wiq"></div>
+      <div class="wistage" id="wiStage"></div>
+      <div class="witext" id="wiText">👈 Choose something to remove from the forest. First, PREDICT what will happen!</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 REAL STORIES -->
+<section class="slide" id="s-story" data-theme="forest" data-name="True Stories: Keystone Species">
+  <div class="kicker rv">It really happened! 📰</div>
+  <h2 class="t rv" style="--i:1">True stories: one animal changed everything</h2>
+  <div class="stabs rv" style="--i:2"><button class="btn alt" data-s="0">🐺 Wolves of Yellowstone</button><button class="btn ghost" data-s="1">🦦 Sea otters &amp; kelp</button><button class="btn" id="stPlay">▶ Tell the story</button></div>
+  <div class="story rv" style="--i:3" id="story"></div>
+  <div class="glass keyst rv" style="--i:4" id="keyst"></div>
+</section>
+
+<!-- 16 JENGA -->
+<section class="slide" id="s-jenga" data-theme="meadow" data-name="Game: Ecosystem Jenga">
+  <div class="kicker rv">Team game 🧱</div>
+  <h2 class="t rv" style="--i:1">Ecosystem Jenga!</h2>
+  <div class="jg">
+    <div class="towerwrap rv rv-z" style="--i:2"><div class="tower" id="tower"></div></div>
+    <div class="glass jpanel rv rv-r" style="--i:3">
+      <span class="turn" id="jTurn"></span>
+      <p style="margin-top:12px">Take turns pulling one block out. A safe pull wins <b>+1</b>. But some living things hold up the <b>whole ecosystem</b>… pull the wrong one and it collapses!</p>
+      <p style="font-weight:800;margin-top:12px">Ecosystem stability</p>
+      <div class="meter"><i id="jMeter" style="width:100%"></i></div>
+      <div class="jmsg" id="jMsg">👆 Which block will your team pull?</div>
+      <button class="btn alt" id="jReset">↺ Rebuild the tower</button>
+    </div>
+  </div>
+</section>
+
+<!-- 17 QUIZ BATTLE -->
+<section class="slide" id="s-quiz" data-theme="sunset" data-name="Quiz Battle!">
+  <div class="kicker rv">The final challenge 🏆</div>
+  <h2 class="t rv" style="--i:1">Food Web Quiz Battle!</h2>
+  <div class="qwrap">
+    <div class="glass qbox rv rv-z" style="--i:2" id="qbox"></div>
+    <div class="glass lb rv rv-r" style="--i:3"><h4>📊 Leaderboard</h4><div id="lb"></div>
+      <button class="btn ghost" id="qVote" style="width:100%;justify-content:center;margin-top:8px">✋ Whole class: 3-2-1 SHOW!</button>
+      <p class="small" style="margin-top:8px">Everyone shows the answer with fingers: 1 ▲ · 2 ◆ · 3 ● · 4 ■</p></div>
+  </div>
+</section>
+
+<!-- 18 REFLECT -->
+<section class="slide" id="s-reflect" data-theme="meadow" data-name="Reflect: 3-2-1">
+  <div class="kicker rv">Reflection &amp; action</div>
+  <h2 class="t rv" style="--i:1">3 · 2 · 1 Reflection 💭</h2>
+  <div class="refl">
+    <div>
+      <div class="glass rbox rv" style="--i:2"><label>3️⃣ things I learned…</label><textarea placeholder="Producers make food from sunlight…"></textarea></div>
+      <div class="glass rbox rv" style="--i:3"><label>2️⃣ connections I made…</label><textarea placeholder="If the snakes disappear, the mice…"></textarea></div>
+      <div class="glass rbox rv" style="--i:4"><label>1️⃣ question I still have…</label><textarea placeholder="What would happen if all the bees…"></textarea></div>
+    </div>
+    <div class="rv rv-r" style="--i:3">
+      <div class="glass" style="padding:16px 20px"><b style="font-family:var(--hf);font-size:24px">🏆 Our champions</b><div class="podium" id="finalPodium" style="height:250px"></div></div>
+      <p style="font-weight:800;margin-top:14px">💚 Our class promise to protect food chains:</p>
+      <div class="pledges" id="pledges">
+        <button class="pledge"><span class="bx"></span>Plant flowers for bees 🌸</button>
+        <button class="pledge"><span class="bx"></span>Don't waste food 🍎</button>
+        <button class="pledge"><span class="bx"></span>Compost food scraps 🪱</button>
+        <button class="pledge"><span class="bx"></span>Never litter in nature 🌳</button>
+      </div>
+      <p class="credits">Photos from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> / Wikipedia (free licences). 3D world made with three.js. Grade 4 PYP · Sharing the Planet.</p>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<div id="nav" class="glass">
+  <button class="nb" id="prevB" aria-label="Previous">◀</button>
+  <div id="dots"></div><span id="count">1 / 18</span>
+  <button class="nb" id="nextB" aria-label="Next">▶</button>
+  <button class="nb" id="menuB" title="All slides (M)">☰</button>
+  <button class="nb" id="soundB" title="Sound on/off">🔊</button>
+  <button class="nb" id="fsB" title="Full screen (F)">⛶</button>
+</div>
+<div id="menu"><div id="mgrid"></div></div>
+<div id="overlay"><div><span id="ovN">3</span><small id="ovT"></small></div></div>
+<canvas id="confetti"></canvas>
+
+<!-- ============ 3D WORLD ============ -->
+<script type="module">
+import * as THREE from '../marine-ecosystem/js/three.module.min.js';
+const W = window.__world = window.__world || {theme:'meadow',mx:0,my:0};
+const T = {
+  meadow:   {sky:'#8fd3ff',fog:'#bfe6ff',low:'#3f8f3a',high:'#a6d85f',fol:'#3fa34a',water:'#3fa9d8',wl:-3.2,dens:.55,shape:1,  part:'#ffe27a',mode:'energy',sun:2.4,hemi:1.3,fd:.010},
+  forest:   {sky:'#78bfd8',fog:'#a9d7cf',low:'#2c6b2a',high:'#6aa84f',fol:'#2e7d32',water:'#2f8fb8',wl:-3.6,dens:.95,shape:1.15,part:'#fff3a0',mode:'energy',sun:2.0,hemi:1.2,fd:.012},
+  savanna:  {sky:'#f8cf8e',fog:'#f6dcb0',low:'#a9853d',high:'#e1c06a',fol:'#6f8f2f',water:'#4a9fc0',wl:-6,dens:.16,shape:.45,part:'#ffd166',mode:'energy',sun:2.8,hemi:1.2,fd:.009},
+  desert:   {sky:'#ffd9a0',fog:'#ffe6c2',low:'#d39a52',high:'#f2d08f',fol:'#6a8f3a',water:'#4aa0c8',wl:-9,dens:.0,shape:1,part:'#fff0c0',mode:'energy',sun:3.0,hemi:1.3,fd:.008},
+  arctic:   {sky:'#cfe6f5',fog:'#e6f2fa',low:'#b9cfdf',high:'#ffffff',fol:'#5d7f6a',water:'#5ab0d8',wl:-3,dens:.08,shape:1.2,part:'#ffffff',mode:'snow',sun:2.0,hemi:1.5,fd:.014},
+  ocean:    {sky:'#2aa3dc',fog:'#3fb0e0',low:'#1d5f7a',high:'#2b8aa8',fol:'#2e7d32',water:'#0f72b8',wl:7,dens:0,shape:1,part:'#c8f4ff',mode:'bubbles',sun:2.2,hemi:1.4,fd:.012},
+  rainforest:{sky:'#6fb09a',fog:'#8fc7b0',low:'#1e5a26',high:'#3f9a3a',fol:'#1f7a2e',water:'#3a8f8a',wl:-3,dens:1,shape:1.5,part:'#c8ff9a',mode:'energy',sun:1.8,hemi:1.2,fd:.017},
+  pond:     {sky:'#9fd8f0',fog:'#c9ecf5',low:'#3d7d3a',high:'#8cc45a',fol:'#3a8f40',water:'#3b9fc8',wl:-.6,dens:.5,shape:1,part:'#b8ffcf',mode:'energy',sun:2.2,hemi:1.3,fd:.011},
+  soil:     {sky:'#5a3e2a',fog:'#6e4e34',low:'#4a2e18',high:'#86603a',fol:'#4f7a2f',water:'#4a3a2a',wl:-9,dens:.35,shape:1,part:'#d9ffb0',mode:'spores',sun:1.4,hemi:.9,fd:.016},
+  sunset:   {sky:'#ff9a6b',fog:'#d77fa8',low:'#4a3a6a',high:'#a76aa0',fol:'#3a5a4a',water:'#6a5ab8',wl:-3,dens:.5,shape:1,part:'#ffd6f0',mode:'energy',sun:2.0,hemi:1.0,fd:.011}
+};
+const canvas=document.getElementById('world'); let R;
+try{ R=new THREE.WebGLRenderer({canvas,antialias:true}); }catch(e){ console.warn('no webgl'); }
+if(R){
+R.setPixelRatio(Math.min(devicePixelRatio,1.6));
+const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.5,600);
+const cur={}, tgt={}; const COLS=['sky','fog','low','high','fol','water','part']; const NUMS=['wl','dens','shape','sun','hemi','fd'];
+function setT(name){ const t=T[name]||T.meadow; COLS.forEach(k=>tgt[k]=new THREE.Color(t[k])); NUMS.forEach(k=>tgt[k]=t[k]); tgt.mode=t.mode; }
+setT(W.theme); COLS.forEach(k=>cur[k]=tgt[k].clone()); NUMS.forEach(k=>cur[k]=tgt[k]);
+scene.background=cur.sky.clone(); scene.fog=new THREE.FogExp2(cur.fog.clone(),cur.fd);
+const hemi=new THREE.HemisphereLight(0xffffff,0x334422,1.3); scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff2d0,2.4); sun.position.set(-60,90,40); scene.add(sun);
+// sun glow
+const gc=document.createElement('canvas'); gc.width=gc.height=128; const gx=gc.getContext('2d'); const gg=gx.createRadialGradient(64,64,0,64,64,64);
+gg.addColorStop(0,'rgba(255,250,220,1)'); gg.addColorStop(.25,'rgba(255,230,150,.9)'); gg.addColorStop(1,'rgba(255,200,100,0)'); gx.fillStyle=gg; gx.fillRect(0,0,128,128);
+const sunSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,fog:false})); sunSpr.scale.set(60,60,1); sunSpr.position.set(-150,110,-220); scene.add(sunSpr);
+// terrain
+const SIZE=240,SEG=96; const geo=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG); geo.rotateX(-Math.PI/2);
+const P=geo.attributes.position; const n=P.count; const Hh=new Float32Array(n), Rn=new Float32Array(n);
+const hf=(x,z)=>{ let h=5*Math.sin(x*.045)*Math.cos(z*.05)+2.6*Math.sin(x*.11+1)*Math.sin(z*.09)+1.1*Math.sin((x-z)*.2)+.6*Math.cos(x*.31+z*.17); const d=Math.hypot(x,z); h+=Math.max(0,d-75)*.32; return h; };
+for(let i=0;i<n;i++){ const h=hf(P.getX(i),P.getZ(i)); P.setY(i,h); Hh[i]=h; Rn[i]=Math.random(); }
+geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3)); geo.computeVertexNormals();
+const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95})); scene.add(ground);
+const tmp=new THREE.Color();
+function paint(){ const C=geo.attributes.color.array; for(let i=0;i<n;i++){ const t=Math.min(1,Math.max(0,(Hh[i]+6)/16)); tmp.copy(cur.low).lerp(cur.high,t).multiplyScalar(.88+Rn[i]*.22); C[i*3]=tmp.r;C[i*3+1]=tmp.g;C[i*3+2]=tmp.b; } geo.attributes.color.needsUpdate=true; }
+paint();
+const water=new THREE.Mesh(new THREE.PlaneGeometry(SIZE*1.5,SIZE*1.5,40,40),new THREE.MeshStandardMaterial({color:cur.water,transparent:true,opacity:.82,roughness:.15,metalness:.2,flatShading:true}));
+water.rotation.x=-Math.PI/2; scene.add(water); const wBase=water.geometry.attributes.position.array.slice();
+// trees
+const NT=280; const fol=new THREE.ConeGeometry(1.7,4.2,6); fol.translate(0,3.8,0); const trk=new THREE.CylinderGeometry(.28,.42,1.8,5); trk.translate(0,.9,0);
+const folM=new THREE.MeshStandardMaterial({color:cur.fol,flatShading:true,roughness:.8}); const trkM=new THREE.MeshStandardMaterial({color:0x6b4423,flatShading:true});
+const folI=new THREE.InstancedMesh(fol,folM,NT), trkI=new THREE.InstancedMesh(trk,trkM,NT); folI.frustumCulled=trkI.frustumCulled=false; scene.add(folI,trkI);
+const trees=[]; while(trees.length<NT){ const a=Math.random()*6.283, r=12+Math.random()*90, x=Math.cos(a)*r, z=Math.sin(a)*r; trees.push({x,z,y:hf(x,z),r:Math.random(),s:0,k:.7+Math.random()*.8,rot:Math.random()*6}); }
+const dm=new THREE.Object3D();
+// particles
+const NP=700, pp=new Float32Array(NP*3), pv=new Float32Array(NP);
+for(let i=0;i<NP;i++){ pp[i*3]=(Math.random()-.5)*160; pp[i*3+1]=Math.random()*60; pp[i*3+2]=(Math.random()-.5)*160; pv[i]=Math.random(); }
+const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const dc=document.createElement('canvas'); dc.width=dc.height=64; const dx=dc.getContext('2d'); const dg=dx.createRadialGradient(32,32,0,32,32,32); dg.addColorStop(0,'rgba(255,255,255,1)'); dg.addColorStop(.4,'rgba(255,255,255,.5)'); dg.addColorStop(1,'rgba(255,255,255,0)'); dx.fillStyle=dg; dx.fillRect(0,0,64,64);
+const pm=new THREE.PointsMaterial({size:.9,map:new THREE.CanvasTexture(dc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:cur.part}); scene.add(new THREE.Points(pg,pm));
+function resize(){ R.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
+addEventListener('pointermove',e=>{ W.mx=(e.clientX/innerWidth-.5)*2; W.my=(e.clientY/innerHeight-.5)*2; });
+let lastTheme=W.theme, dirty=240; const clock=new THREE.Clock(); let px=0,py=0;
+function frame(){
+  const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+  if(W.theme!==lastTheme){ setT(W.theme); lastTheme=W.theme; dirty=200; }
+  if(dirty>0){ dirty--; const k=Math.min(1,dt*2.2);
+    COLS.forEach(c=>cur[c].lerp(tgt[c],k)); NUMS.forEach(c=>cur[c]+= (tgt[c]-cur[c])*k);
+    scene.background.copy(cur.sky); scene.fog.color.copy(cur.fog); scene.fog.density=cur.fd; folM.color.copy(cur.fol); water.material.color.copy(cur.water); pm.color.copy(cur.part);
+    hemi.intensity=cur.hemi; sun.intensity=cur.sun; hemi.color.copy(cur.sky); paint(); }
+  water.position.y=cur.wl; const wa=water.geometry.attributes.position.array; for(let i=0;i<wa.length;i+=3) wa[i+2]=wBase[i+2]+Math.sin(wa[i]*.15+t*1.3)*.25+Math.cos(wa[i+1]*.12+t)*.25; water.geometry.attributes.position.needsUpdate=true; water.geometry.computeVertexNormals();
+  for(let i=0;i<NT;i++){ const tr=trees[i]; const want=(tr.r<cur.dens && tr.y>cur.wl+.5)?1:0; tr.s+=(want-tr.s)*Math.min(1,dt*1.8);
+    const sw=Math.sin(t*1.3+tr.rot)*.03; dm.position.set(tr.x,tr.y,tr.z); dm.rotation.set(sw,tr.rot,sw*.5); dm.scale.set(tr.s*tr.k,tr.s*tr.k*cur.shape,tr.s*tr.k); dm.updateMatrix(); folI.setMatrixAt(i,dm.matrix);
+    dm.scale.set(tr.s*tr.k,tr.s*tr.k*(.6+cur.shape*.4),tr.s*tr.k); dm.updateMatrix(); trkI.setMatrixAt(i,dm.matrix); }
+  folI.instanceMatrix.needsUpdate=true; trkI.instanceMatrix.needsUpdate=true;
+  const mode=tgt.mode;
+  for(let i=0;i<NP;i++){ const v=pv[i];
+    if(mode==='snow'){ pp[i*3+1]-=dt*(3+v*3); pp[i*3]+=Math.sin(t+v*9)*dt*2; if(pp[i*3+1]<-2) pp[i*3+1]=60; }
+    else { pp[i*3+1]+=dt*(mode==='bubbles'?4+v*4:mode==='spores'?.6+v:1.2+v*2); pp[i*3]+=Math.sin(t*.7+v*12)*dt*1.2; if(pp[i*3+1]>60) pp[i*3+1]=-2; } }
+  pg.attributes.position.needsUpdate=true; pm.size=mode==='snow'?1.1:mode==='bubbles'?1.3:.85+.2*Math.sin(t*3);
+  px+=(W.mx*8-px)*.03; py+=(W.my*4-py)*.03; const a=t*.025; const Rr=76;
+  cam.position.set(Math.sin(a)*Rr+px,30-py+Math.sin(t*.2)*2,Math.cos(a)*Rr); cam.lookAt(0,cur.wl>3?cur.wl-2:2,0);
+  R.render(scene,cam); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+
+<!-- ============ LESSON LOGIC ============ -->
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const WORLD=window.__world=window.__world||{theme:'meadow',mx:0,my:0};
+const stage=$('#stage'); let scale=1;
+function fit(){ scale=Math.min(innerWidth/1600,innerHeight/900); stage.style.transform=`translate(-50%,-50%) scale(${scale})`; } addEventListener('resize',fit); fit();
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const store={ get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+
+/* ---------- living things ---------- */
+const ORG={
+ sun:{n:'Sun',w:'Sun',e:'☀️'}, grass:{n:'Grass',w:'Poaceae',e:'🌾'}, oak:{n:'Oak tree',w:'Quercus robur',e:'🌳'}, berries:{n:'Berry bush',w:'Blackberry',e:'🫐'},
+ algae:{n:'Algae',w:'Algae',e:'🟢'}, phyto:{n:'Phytoplankton',w:'Phytoplankton',e:'🦠'}, seaweed:{n:'Seaweed',w:'Seaweed',e:'🌿'}, cactus:{n:'Cactus',w:'Saguaro',e:'🌵'},
+ sunflower:{n:'Sunflower',w:'Helianthus annuus',e:'🌻'}, lichen:{n:'Lichen',w:'Lichen',e:'🍃'}, brazil:{n:'Brazil nut tree',w:'Brazil nut',e:'🌰'},
+ mushroom:{n:'Mushroom',w:'Mushroom',e:'🍄'}, bacteria:{n:'Bacteria',w:'Bacteria',e:'🦠'}, worm:{n:'Earthworm',w:'Earthworm',e:'🪱'}, dung:{n:'Dung beetle',w:'Dung beetle',e:'🪲'}, termite:{n:'Termites',w:'Termite',e:'🐜'},
+ grasshopper:{n:'Grasshopper',w:'Grasshopper',e:'🦗'}, rabbit:{n:'Rabbit',w:'European rabbit',e:'🐇'}, mouse:{n:'Mouse',w:'House mouse',e:'🐁'}, deer:{n:'Deer',w:'White-tailed deer',e:'🦌'},
+ squirrel:{n:'Squirrel',w:'Eastern gray squirrel',e:'🐿️'}, frog:{n:'Frog',w:'Common frog',e:'🐸'}, snake:{n:'Snake',w:'Common garter snake',e:'🐍'}, owl:{n:'Owl',w:'Barn owl',e:'🦉'},
+ hawk:{n:'Hawk',w:'Red-tailed hawk',e:'🦅'}, fox:{n:'Fox',w:'Red fox',e:'🦊'}, wolf:{n:'Wolf',w:'Wolf',e:'🐺'}, bear:{n:'Bear',w:'Brown bear',e:'🐻'}, raccoon:{n:'Raccoon',w:'Raccoon',e:'🦝'},
+ cow:{n:'Cow',w:'Cattle',e:'🐄'}, giraffe:{n:'Giraffe',w:'Giraffe',e:'🦒'}, caterpillar:{n:'Caterpillar',w:'Caterpillar',e:'🐛'}, lion:{n:'Lion',w:'Lion',e:'🦁'}, shark:{n:'Shark',w:'Great white shark',e:'🦈'},
+ eagle:{n:'Eagle',w:'Bald eagle',e:'🦅'}, chicken:{n:'Chicken',w:'Chicken',e:'🐔'}, zebra:{n:'Zebra',w:'Plains zebra',e:'🦓'}, vulture:{n:'Vulture',w:'Vulture',e:'🦅'}, hyena:{n:'Hyena',w:'Spotted hyena',e:'🐕'},
+ krill:{n:'Krill',w:'Antarctic krill',e:'🦐'}, herring:{n:'Herring',w:'Atlantic herring',e:'🐟'}, seal:{n:'Seal',w:'Harbor seal',e:'🦭'}, orca:{n:'Orca',w:'Orca',e:'🐋'},
+ agouti:{n:'Agouti',w:'Agouti',e:'🐀'}, jaguar:{n:'Jaguar',w:'Jaguar',e:'🐆'}, krat:{n:'Kangaroo rat',w:'Kangaroo rat',e:'🐀'}, rattler:{n:'Rattlesnake',w:'Western diamondback rattlesnake',e:'🐍'},
+ caribou:{n:'Caribou',w:'Reindeer',e:'🦌'}, mayfly:{n:'Mayfly',w:'Mayfly',e:'🪰'}, heron:{n:'Heron',w:'Grey heron',e:'🪶'}, bee:{n:'Bee',w:'Western honey bee',e:'🐝'},
+ elk:{n:'Elk',w:'Elk',e:'🦌'}, willow:{n:'Willow trees',w:'Willow',e:'🌳'}, beaver:{n:'Beaver',w:'North American beaver',e:'🦫'}, otter:{n:'Sea otter',w:'Sea otter',e:'🦦'},
+ urchin:{n:'Sea urchin',w:'Strongylocentrotus purpuratus',e:'🟣'}, kelp:{n:'Kelp forest',w:'Kelp forest',e:'🌿'}, human:{n:'Human',w:'',e:'🧒'}
+};
+const ECOS=[
+ {id:'ocean',n:'Ocean',e:'🌊',hero:'Coral reef',theme:'ocean',desc:'Salty seas cover most of our planet.',chain:['phyto','krill','herring','seal','orca'],dec:['bacteria'],decT:'Bacteria break down dead sea creatures that sink to the sea floor.',fact:'Tiny <b>phytoplankton</b> feed almost the whole ocean — and make about half of the oxygen we breathe!',decoy:'grass'},
+ {id:'rain',n:'Rainforest',e:'🌴',hero:'Amazon rainforest',theme:'rainforest',desc:'Hot, wet and full of life.',chain:['brazil','agouti','jaguar'],dec:['termite','mushroom'],decT:'Termites and fungi break down fallen leaves and wood very quickly in the warm, wet air.',fact:'Agoutis bury Brazil nuts to eat later — the ones they forget grow into new trees! 🌱',decoy:'seal'},
+ {id:'desert',n:'Desert',e:'🌵',hero:'Sonoran Desert',theme:'desert',desc:'Very dry, hot days and cold nights.',chain:['cactus','krat','rattler','hawk'],dec:['bacteria'],decT:'With so little water, decomposers work slowly in the desert.',fact:'Kangaroo rats can live without drinking — they get water from the seeds they eat!',decoy:'krill'},
+ {id:'savanna',n:'Savanna',e:'🦓',hero:'Serengeti',theme:'savanna',desc:'Wide grasslands with a few trees.',chain:['grass','zebra','lion'],dec:['dung'],decT:'Dung beetles roll animal poo into balls and bury it — feeding the soil!',fact:'Vultures and hyenas are <b>scavengers</b>: they clean up the leftovers of a lion\'s meal.',decoy:'orca'},
+ {id:'arctic',n:'Arctic tundra',e:'❄️',hero:'Tundra',theme:'arctic',desc:'Freezing cold with frozen ground.',chain:['lichen','caribou','wolf'],dec:['bacteria'],decT:'In the cold, decomposers work very slowly, so dead plants rot slowly.',fact:'Caribou dig through the snow with their hooves to find lichen to eat.',decoy:'jaguar'},
+ {id:'pond',n:'Pond',e:'🐸',hero:'Pond',theme:'pond',desc:'Fresh water, still and full of tiny life.',chain:['algae','mayfly','frog','heron'],dec:['bacteria','worm'],decT:'Bacteria and worms break down dead leaves at the bottom of the pond.',fact:'Young mayflies live underwater for up to a year or more, but adult mayflies live only about a day!',decoy:'zebra'}
+];
+
+/* ---------- images: local cache first, Wikipedia as backup ---------- */
+const IMG={}; let imgReady; const imgQueue=[]; let imgActive=0; let cur=-1; let slides=[];
+function slideIdx(el){ const s=el.closest('.slide'); return s?slides.indexOf(s):99; }
+function pump(){ const c=Math.max(0,cur); imgQueue.sort((a,b)=>Math.abs(slideIdx(a.el)-c)-Math.abs(slideIdx(b.el)-c));
+  while(imgActive<6&&imgQueue.length){ const j=imgQueue.shift(); imgActive++; j.run(()=>{ imgActive--; pump(); }); } }
+function srcFor(title,hd){ const d=IMG[title]; if(!d) return null; return (!hd&&d.small)?d.small:d.src; }
+function applyImg(el,urgent){
+  const title=el.dataset.wiki; if(!title) return; const d=IMG[title];
+  if(!d){ el.classList.add('noimg'); return; }
+  const old=el.querySelector('img'); if(old&&old.dataset.t===title) return; if(old) old.remove(); el.classList.remove('loaded','noimg');
+  const img=new Image(); img.alt=title; img.dataset.t=title; img.decoding='async'; el.appendChild(img);
+  const job={el,run(done){ let tries=0; const src=srcFor(title,el.hasAttribute('data-hd'));
+    img.onload=()=>{ el.classList.add('loaded'); done(); };
+    img.onerror=()=>{ tries++; if(tries<3) setTimeout(()=>img.src=src+(src.includes('?')?'&':'?')+'r='+tries,1500*tries); else { el.classList.add('noimg'); done(); } };
+    img.src=src; }};
+  if(urgent){ imgActive++; job.run(()=>{ imgActive--; pump(); }); } else { imgQueue.push(job); pump(); }
+}
+function pic(id,cls='',hd=false){ const o=ORG[id]; return `<figure class="pic ${cls}" data-wiki="${o.w}" data-emoji="${o.e}"${hd?' data-hd':''}></figure>`; }
+function hydrate(root,urgent){ $$('.pic[data-wiki]',root).forEach(p=>applyImg(p,urgent)); $$('image[data-wiki]',root).forEach(im=>{ const s=srcFor(im.dataset.wiki,false); if(s){ im.setAttribute('href',s); im.nextElementSibling&&im.nextElementSibling.classList.contains('emo')&&(im.nextElementSibling.style.display='none'); } }); }
+async function loadImages(){
+  try{ const man=await (await fetch('img/manifest.json',{cache:'no-cache'})).json(); Object.entries(man).forEach(([t,m])=>IMG[t]={src:'img/1920/'+m.slug+'.jpg',small:'img/960/'+m.slug+'.jpg'}); }catch(e){}
+  const all=new Set($$('[data-wiki]').map(e=>e.dataset.wiki)); Object.values(ORG).forEach(o=>o.w&&all.add(o.w)); ECOS.forEach(e=>all.add(e.hero));
+  const miss=[...all].filter(t=>!IMG[t]);
+  for(let i=0;i<miss.length;i+=40){ const ch=miss.slice(i,i+40);
+    try{ const j=await (await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=1920&titles='+encodeURIComponent(ch.join('|')))).json();
+      const al={}; (j.query.normalized||[]).concat(j.query.redirects||[]).forEach(x=>al[x.from]=x.to); const pg={}; (j.query.pages||[]).forEach(p=>pg[p.title]=p);
+      ch.forEach(t=>{ let k=t; for(let g=0;g<3&&al[k];g++) k=al[k]; const p=pg[k]; if(p&&p.thumbnail){ const s=p.thumbnail.source; IMG[t]={src:s,small:/\/1920px-/.test(s)?s.replace('/1920px-','/960px-'):s}; } });
+    }catch(e){} }
+  hydrate(document);
+}
+
+/* ---------- sound ---------- */
+let AC=null, soundOn=store.get('fc-sound')!==false; $('#soundB').textContent=soundOn?'🔊':'🔇';
+function beep(f=660,d=.12,type='sine',v=.15,when=0){ if(!soundOn) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; const t=AC.currentTime+when; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }catch(e){} }
+const sfx={ ok(){ beep(660,.12,'triangle'); beep(880,.16,'triangle',.15,.1); beep(1175,.22,'triangle',.15,.2); }, bad(){ beep(200,.3,'sawtooth',.08); }, tick(){ beep(1000,.05,'square',.05); }, win(){ [523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.15,i*.12)); }, pop(){ beep(500,.08,'sine',.12); } };
+$('#soundB').onclick=()=>{ soundOn=!soundOn; store.set('fc-sound',soundOn); $('#soundB').textContent=soundOn?'🔊':'🔇'; };
+
+/* ---------- teams & scoreboard ---------- */
+const PRESET=[['🦁','Lions','#ffb238'],['🦅','Eagles','#46c6ff'],['🐺','Wolves','#c79bff'],['🐝','Bees','#ffe14d'],['🐬','Dolphins','#2de2c9'],['🦊','Foxes','#ff7b5c']];
+let teams=store.get('fc-teams')||PRESET.slice(0,4).map(([e,n,c])=>({e,n,c,s:0,streak:0})); let active=0;
+function saveTeams(){ store.set('fc-teams',teams); }
+function renderScore(){ const sb=$('#scorebar'); sb.innerHTML=teams.map((t,i)=>`<div class="tchip ${i===active?'on':''}" style="--c:${t.c}" data-i="${i}"><span>${t.e}</span>${t.n}<span class="sc">${t.s}</span><button class="pm" data-d="-1">−</button><button class="pm" data-d="1">＋</button></div>`).join('');
+  $$('.tchip',sb).forEach(ch=>{ ch.onclick=e=>{ const i=+ch.dataset.i; const b=e.target.closest('.pm'); if(b){ give(i,+b.dataset.d); } else { active=i; renderScore(); } }; });
+  $$('.turn').forEach(el=>{ const t=teams[active]; el.style.setProperty('--tc',t.c); el.textContent=`${t.e} ${t.n}'s turn`; });
+  if(window.__lb) window.__lb(); }
+function give(i,p,silent){ teams[i].s=Math.max(0,teams[i].s+p); saveTeams(); renderScore(); const ch=$(`.tchip[data-i="${i}"]`); if(ch&&p){ const r=ch.getBoundingClientRect(); const f=document.createElement('div'); f.className='plusfx'; f.textContent=(p>0?'+':'')+p; f.style.left=(r.left+r.width/2-20)+'px'; f.style.top=(r.bottom+4)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1500); if(p>0&&!silent) sfx.pop(); } }
+function award(p){ give(active,p); }
+function nextTeam(){ active=(active+1)%teams.length; renderScore(); }
+function setupTeams(){
+  $('#tcount').innerHTML=[2,3,4,5,6].map(k=>`<button class="${k===teams.length?'on':''}">${k}</button>`).join('');
+  $$('#tcount button').forEach(b=>b.onclick=()=>{ const k=+b.textContent; while(teams.length<k){ const [e,n,c]=PRESET[teams.length]; teams.push({e,n,c,s:0,streak:0}); } teams=teams.slice(0,k); active=Math.min(active,k-1); saveTeams(); setupTeams(); renderScore(); });
+  $('#tnames').innerHTML=teams.map((t,i)=>`<label class="tname" style="--c:${t.c}"><span>${t.e}</span><input value="${t.n}" maxlength="14" data-i="${i}"></label>`).join('');
+  $$('#tnames input').forEach(inp=>inp.oninput=()=>{ teams[+inp.dataset.i].n=inp.value||'Team'; saveTeams(); renderScore(); });
+}
+$('#resetScores').onclick=()=>{ teams.forEach(t=>{t.s=0;t.streak=0;}); active=0; saveTeams(); renderScore(); };
+setupTeams(); renderScore();
+
+/* ---------- confetti & overlay ---------- */
+const cv=$('#confetti'), cg=cv.getContext('2d'); let parts=[], running=false;
+function confetti(n=140){ cv.width=innerWidth; cv.height=innerHeight; const cols=['#7ee06a','#ffd166','#ff7b5c','#46c6ff','#c79bff','#3ee08f'];
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*400,y:innerHeight*.45,vx:(Math.random()-.5)*17,vy:-Math.random()*17-4,s:6+Math.random()*8,c:cols[i%6],r:Math.random()*6,vr:(Math.random()-.5)*.4,life:1,e:Math.random()<.25?['🌿','⭐','🐞','🌻'][i%4]:null});
+  if(!running){ running=true; requestAnimationFrame(tick); } }
+function tick(){ cg.clearRect(0,0,cv.width,cv.height); parts.forEach(p=>{ p.vy+=.45; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life-=.008; cg.save(); cg.globalAlpha=Math.max(0,p.life); cg.translate(p.x,p.y); cg.rotate(p.r); if(p.e){ cg.font='26px serif'; cg.fillText(p.e,0,0); } else { cg.fillStyle=p.c; cg.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); } cg.restore(); });
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+60); if(parts.length) requestAnimationFrame(tick); else { running=false; cg.clearRect(0,0,cv.width,cv.height); } }
+function countdown(label,cb){ const ov=$('#overlay'); ov.classList.add('on'); let k=3; const st=()=>{ if(k<0){ ov.classList.remove('on'); cb&&cb(); return; } $('#ovN').textContent=k>0?k:'✋'; $('#ovT').textContent=k>0?label:'SHOW!'; $('#ovN').parentElement.style.animation='none'; void ov.offsetWidth; $('#ovN').parentElement.style.animation=''; k>0?sfx.tick():sfx.win(); k--; setTimeout(st,k<0?1400:900); }; st(); }
+
+/* ---------- drag engine ---------- */
+function draggable(el,onDrop){ el.classList.add('dragi');
+  el.addEventListener('pointerdown',e=>{ if(el.dataset.locked||e.button>0) return; e.preventDefault();
+    const sl=el.closest('.slide'), sr=sl.getBoundingClientRect(), r=el.getBoundingClientRect(); const g=el.cloneNode(true); g.classList.add('ghost');
+    Object.assign(g.style,{position:'absolute',left:(r.left-sr.left)/scale+'px',top:(r.top-sr.top)/scale+'px',width:r.width/scale+'px',height:r.height/scale+'px',margin:0,zIndex:999,pointerEvents:'none',transform:'translateZ(80px) scale(1.08)'});
+    sl.appendChild(g); el.classList.add('dragging'); const x0=e.clientX,y0=e.clientY; let lo=null;
+    const find=ev=>{ const o=document.elementFromPoint(ev.clientX,ev.clientY); return o&&o.closest('.drop'); };
+    const mv=ev=>{ const dx=(ev.clientX-x0)/scale,dy=(ev.clientY-y0)/scale; g.style.transform=`translate(${dx}px,${dy}px) translateZ(80px) scale(1.08) rotate(${dx*.03}deg)`; const d=find(ev); if(d!==lo){ lo&&lo.classList.remove('over'); d&&d.classList.add('over'); lo=d; } };
+    const up=ev=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); lo&&lo.classList.remove('over'); const d=ev.type==='pointercancel'?null:find(ev); g.remove(); el.classList.remove('dragging'); onDrop(d,el); };
+    addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up); }); }
+
+/* ---------- navigation ---------- */
+slides=$$('.slide'); const hooks={};
+slides.forEach((s,i)=>{ const b=document.createElement('button'); b.title=s.dataset.name; b.onclick=()=>go(i); $('#dots').appendChild(b);
+  const m=document.createElement('button'); m.className='mi'; m.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small>${s.dataset.name}`; m.onclick=()=>{ go(i); $('#menu').classList.remove('open'); }; $('#mgrid').appendChild(m); });
+function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); if(i===cur) return;
+  slides.forEach((s,k)=>{ s.classList.toggle('active',k===i); s.classList.toggle('past',k<i); }); cur=i;
+  WORLD.theme=slides[i].dataset.theme||'meadow';
+  $$('#dots button').forEach((d,k)=>d.classList.toggle('on',k===i)); $('#count').textContent=`${i+1} / ${slides.length}`; $('#progress').style.width=((i+1)/slides.length*100)+'%';
+  history.replaceState(null,'','#'+(i+1)); const h=hooks[slides[i].id]; if(h) setTimeout(h,60); pump(); }
+const next=()=>go(cur+1), prev=()=>go(cur-1);
+$('#prevB').onclick=prev; $('#nextB').onclick=next; $('#menuB').onclick=()=>$('#menu').classList.toggle('open');
+$('#menu').addEventListener('click',e=>{ if(e.target.id==='menu') e.currentTarget.classList.remove('open'); });
+function fs(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen(); } $('#fsB').onclick=fs;
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g) next(); });
+document.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if(['ArrowRight','PageDown'].includes(e.key)){ e.preventDefault(); next(); } else if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if(e.key==='Home') go(0); else if(e.key==='End') go(slides.length-1); else if(/^[fF]$/.test(e.key)) fs(); else if(/^[mM]$/.test(e.key)) $('#menu').classList.toggle('open'); else if(e.key==='Escape') $('#menu').classList.remove('open');
+  else if(/^[1-6]$/.test(e.key)&&+e.key<=teams.length&&!e.ctrlKey){ active=+e.key-1; renderScore(); } });
+let sx=null,sy=0,sOk=false;
+addEventListener('touchstart',e=>{ sOk=!e.target.closest('.dragi,.no-swipe,input,textarea,svg,.tower,.qbox'); sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+addEventListener('touchend',e=>{ if(sx===null||!sOk) return; const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5) dx<0?next():prev(); sx=null; },{passive:true});
+(function(){ let k=0; (function wrap(node){ [...node.childNodes].forEach(n=>{ if(n.nodeType===3){ const f=document.createDocumentFragment(); [...n.textContent].forEach(c=>{ if(c===' '){ f.appendChild(document.createTextNode(' ')); return; } const s=document.createElement('span'); s.className='ch'; s.style.setProperty('--k',k++); s.textContent=c; f.appendChild(s); }); n.replaceWith(f); } else if(n.tagName!=='BR') wrap(n); }); })($('#mega')); })();
+
+/* ---------- S2 concepts ---------- */
+const CDEF={'Connection':'Everything in an ecosystem is linked — a change in one place spreads to others.','Function':'Each living thing has a job: producers make food, consumers eat, decomposers recycle.','Responsibility':'People can harm or protect food chains — we can choose to help.',
+ 'Interdependence':'Living things need each other to survive.','Energy':'The power living things need to grow and move — it starts with the Sun.','Balance':'When numbers of plants and animals stay steady, the ecosystem is healthy.','Adaptation':'Special features that help a living thing get food or avoid being eaten.','Cycles':'Things that go round and round — like nutrients returning to the soil.'};
+$$('.cflip').forEach(set=>$$('button',set).forEach(b=>b.onclick=()=>{ $$('button',set).forEach(x=>x.classList.toggle('on',x===b)); const k=b.textContent.replace(/^\S+\s/,''); const d=set.nextElementSibling; d.textContent='👉 '+CDEF[k]; d.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:400}); sfx.pop(); }));
+
+/* ---------- S3 movement ---------- */
+(function(){ const M=[['🧍','Stand up if you are a CONSUMER!','Every person is a consumer — we can\'t make food from sunlight!'],['🌻','Stretch up tall like a PRODUCER reaching for the Sun!','Plants grow towards the light to make their food.'],['🐇','Hop like a HERBIVORE looking for grass!','Herbivores eat only plants.'],['🦁','Show your claws and ROAR like a CARNIVORE!','Carnivores eat other animals.'],['🐻','Pat your tummy if you are an OMNIVORE!','Omnivores eat plants AND animals — like bears and most people.'],['🪱','Wiggle like a worm — a DECOMPOSER!','Worms turn dead leaves into rich soil.'],['🦅','Spread your wings like an APEX PREDATOR!','Apex predators are at the very top of the food chain.'],['🧊','FREEZE! Like prey hiding from a predator!','Many prey animals keep very still so they are not seen.']];
+  let i=0, t=null, left=10; const C=276.5;
+  function show(){ const [e,tx,why]=M[i]; $('#memo').textContent=e; $('#mtxt').textContent=tx; $('#mwhy').textContent='Ready…'; $('#mCount').textContent=`Move ${i+1} of ${M.length}`; left=10; $('#ringN').textContent=left; $('#ringC').style.strokeDashoffset=0; $('#mtxt').animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'none'}],{duration:400}); }
+  function start(){ clearInterval(t); left=10; $('#mwhy').textContent='GO GO GO! 🏃'; sfx.tick(); t=setInterval(()=>{ left--; $('#ringN').textContent=left; $('#ringC').style.strokeDashoffset=C*(1-left/10); if(left<=3&&left>0) sfx.tick(); if(left<=0){ clearInterval(t); $('#mwhy').textContent='✅ '+M[i][2]; sfx.win(); } },1000); }
+  $('#mStart').onclick=start; $('#mNext').onclick=()=>{ clearInterval(t); i=(i+1)%M.length; show(); };
+  hooks['s-move']=()=>{ clearInterval(t); show(); }; show();
+})();
+
+/* ---------- S4 breakfast ---------- */
+(function(){ const B={milk:['🥛','Milk',[['☀️','Sun'],['🌾','Grass'],['🐄','Cow'],['🥛','Milk']]], egg:['🥚','Egg',[['☀️','Sun'],['🌽','Corn & seeds'],['🐔','Chicken'],['🥚','Egg']]], bread:['🍞','Bread',[['☀️','Sun'],['🌾','Wheat'],['🍞','Bread']]],
+   banana:['🍌','Banana',[['☀️','Sun'],['🌴','Banana plant'],['🍌','Banana']]], cheese:['🧀','Cheese',[['☀️','Sun'],['🌾','Grass'],['🐄','Cow'],['🥛','Milk'],['🧀','Cheese']]], honey:['🍯','Honey',[['☀️','Sun'],['🌸','Flowers'],['🐝','Bee'],['🍯','Honey']]]};
+  $('#bfast').innerHTML=Object.entries(B).map(([k,[e,n]])=>`<button data-k="${k}">${e}<small>${n}</small></button>`).join('');
+  let timers=[];
+  $$('#bfast button').forEach(b=>b.onclick=()=>{ timers.forEach(clearTimeout); timers=[]; $$('#bfast button').forEach(x=>x.classList.toggle('on',x===b));
+    const steps=B[b.dataset.k][2].concat([['🧒','You!']]); const tr=$('#trace');
+    tr.innerHTML=steps.map((s,i)=>(i?'<span class="tarrow">➜</span>':'')+`<div class="tnode"><span class="e">${s[0]}</span><b>${s[1]}</b></div>`).join('');
+    const nodes=$$('.tnode',tr), arrows=$$('.tarrow',tr); const caps=['Who gave <b>you</b> energy?','Where did <b>that</b> come from?','And before that…?','Keep going back…','Almost there…'];
+    for(let k=nodes.length-1, step=0;k>=0;k--,step++){ const kk=k, st=step; timers.push(setTimeout(()=>{ nodes[kk].classList.add('show'); if(arrows[kk]) arrows[kk].classList.add('show'); sfx.pop();
+      $('#tcap').innerHTML= kk===0?'☀️ It all started with <b class="hl">the SUN!</b> Every food chain begins with sunlight.':caps[Math.min(st,caps.length-1)]; if(kk===0){ sfx.win(); confetti(60); } },st*900)); } });
+})();
+
+/* ---------- S5 producers ---------- */
+(function(){ const items=[['grass',1],['mushroom',0,'Decomposer — it can\'t make food from sunlight'],['oak',1],['rabbit',0,'Consumer — it eats plants'],['cactus',1],['worm',0,'Decomposer'],['sunflower',1],['cow',0,'Consumer'],['seaweed',1],['bee',0,'Consumer — it drinks nectar'],['phyto',1],['frog',0,'Consumer']];
+  let found=0, mistakes=0; const g=$('#prodgame');
+  function build(){ found=0; mistakes=0; $('#prodScore').textContent='Found: 0 / 6';
+    g.innerHTML=shuffle(items).map(([id,y,why])=>`<div class="pcard" data-y="${y}" data-why="${why||''}">${pic(id)}<div class="nm">${ORG[id].e} ${ORG[id].n}</div><div class="verdict"></div></div>`).join('');
+    $$('.pcard',g).forEach((c,i)=>{ c.style.animation=`popIn .5s ${i*60}ms both`; c.onclick=()=>{ if(c.classList.contains('yes')) return;
+      if(c.dataset.y==='1'){ c.classList.add('yes'); $('.verdict',c).textContent='✅ Producer!'; found++; sfx.ok(); $('#prodScore').textContent=`Found: ${found} / 6`; if(found===6){ const pts=mistakes===0?3:1; award(pts); confetti(); $('#prodScore').innerHTML=`🎉 All 6 found! <b>+${pts}</b> for ${teams[active].n}`; } }
+      else { c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); $('.verdict',c).textContent='❌ '+c.dataset.why; mistakes++; sfx.bad(); } }; });
+    hydrate(g); }
+  build(); hooks['s-prod']=()=>{ if(found===6) build(); };
+})();
+
+/* ---------- S6 consumers ---------- */
+(function(){ const items=[['rabbit','h'],['giraffe','h'],['caterpillar','h'],['cow','h'],['lion','c'],['shark','c'],['eagle','c'],['frog','c'],['bear','o'],['raccoon','o'],['human','o'],['chicken','o']];
+  let done=0, miss=0;
+  function build(){ done=0; miss=0; $('#consMsg').textContent=''; $$('#s-cons .cbin .in').forEach(b=>b.innerHTML=''); const tr=$('#ctray'); tr.innerHTML='';
+    shuffle(items).forEach(([id,k])=>{ const c=document.createElement('div'); c.className='cchip'; c.innerHTML=`<span class="e">${ORG[id].e}</span>${ORG[id].n}`; tr.appendChild(c);
+      draggable(c,(d,el)=>{ if(!d||!d.dataset.k) return; if(d.dataset.k===k){ el.dataset.locked=1; $('.in',d).appendChild(el); done++; sfx.ok(); $('#consMsg').textContent=['Yes! 🎉','Correct! ✨','You got it! 🌟'][done%3];
+          if(done===12){ const pts=miss<=1?3:2; award(pts); confetti(); $('#consMsg').innerHTML=`🏆 All sorted! <b>+${pts}</b> points for ${teams[active].n}! (Frogs are carnivores — they eat insects!)`; } }
+        else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); miss++; sfx.bad(); $('#consMsg').textContent='🤔 Think: what does it eat?'; } }); }); }
+  build(); hooks['s-cons']=()=>{ if(done===12) build(); };
+})();
+
+/* ---------- S7 predator vs prey ---------- */
+(function(){ const R=[['fox','rabbit','The fox hunts the rabbit.'],['frog','grasshopper','The frog snaps up the grasshopper with its sticky tongue.'],['owl','mouse','Owls hunt mice silently at night.'],['lion','zebra','Lions hunt zebras on the savanna.'],['snake','frog','Twist! The frog was a predator… now it\'s PREY. Many animals are both!'],['shark','seal','Great white sharks hunt seals.'],['hawk','snake','Another twist! The snake is prey for the hawk.'],['orca','seal','Orcas are apex predators of the ocean.']];
+  let r=0, done=false;
+  function show(){ done=false; const [p,q]=R[r]; const left=Math.random()<.5; const A=left?p:q, Bq=left?q:p;
+    ['fA','fB'].forEach((id,k)=>{ const who=k===0?A:Bq; const f=$('#'+id); f.className='fighter'; f.dataset.id=who; f.innerHTML=pic(who)+`<div class="nm">${ORG[who].e} ${ORG[who].n}</div>`; hydrate(f,true); f.animate([{opacity:0,transform:`translateX(${k?80:-80}px) scale(.8)`},{opacity:1,transform:'none'}],{duration:500,easing:'cubic-bezier(.2,.9,.25,1.3)'}); });
+    $('#ppRound').textContent=`Round ${r+1} / ${R.length}`; $('#ppfb').textContent=''; $('#ppNext').style.display='none'; }
+  ['fA','fB'].forEach(id=>$('#'+id).onclick=()=>{ if(done) return; done=true; const f=$('#'+id); const ok=f.dataset.id===R[r][0];
+    if(ok){ f.classList.add('right'); sfx.ok(); award(1); $('#ppfb').innerHTML='✅ '+R[r][2]; } else { f.classList.add('wrong'); sfx.bad(); $('#'+(id==='fA'?'fB':'fA')).classList.add('right'); $('#ppfb').innerHTML='❌ Not this time! '+R[r][2]; }
+    $('#ppNext').style.display=''; $('#ppNext').textContent=r===R.length-1?'🏁 Play again':'Next team ▶'; });
+  $('#ppNext').onclick=()=>{ nextTeam(); r=(r+1)%R.length; show(); };
+  hooks['s-pred']=()=>{ if(r===0) show(); }; show();
+})();
+
+/* ---------- S8 decomposers ---------- */
+(function(){ const sl=$('#dSlider'); let playing=null;
+  const caps=[[0,'🍎 A juicy apple falls to the ground… what happens next?'],[12,'🪰 Day 12: Fruit flies and tiny bacteria arrive. The apple starts to go soft and brown.'],[30,'🍄 Day 30: Fluffy mould (a fungus) grows. Beetles and slugs come to munch.'],[55,'🪱 Day 55: Worms pull pieces underground. The apple is shrinking fast!'],[85,'✨ Day 85: The apple is almost gone — it has become NUTRIENTS in the soil.'],[105,'🌱 Day 105: A new plant uses those nutrients to grow. Nothing is wasted!']];
+  function upd(){ const d=+sl.value, t=d/120; $('#dDay').textContent='Day '+d;
+    const r=Math.max(0,56*(1-Math.max(0,(t-.1)/.62))); const ap=$('#apple'); ap.setAttribute('transform',`translate(${350*(1-r/56)} ${178*(1-r/56)+ (1-r/56)*50}) scale(${r/56})`); ap.style.opacity=r<4?0:1;
+    const brown=Math.min(1,t*2.2); $('#ap1').setAttribute('stop-color',mix('#ff7a6b','#8a6a3a',brown)); $('#ap2').setAttribute('stop-color',mix('#c3261b','#4a3216',brown)); $('#appleLeaf').setAttribute('fill',mix('#4caf50','#6b5a2a',brown));
+    $('#mold').setAttribute('opacity',Math.min(1,Math.max(0,(t-.2)*5))); $('#flies').setAttribute('opacity',t>.08&&t<.5?1:0);
+    $('#beetle').setAttribute('opacity',t>.25&&t<.75?1:0); $('#slug').setAttribute('opacity',t>.3&&t<.7?1:0); $('#worms').setAttribute('opacity',t>.4?1:0);
+    $('#beetle').setAttribute('x',250+Math.sin(d*.3)*12); $('#w1').setAttribute('transform',`translate(${Math.sin(d*.2)*20} 0)`); $('#w2').setAttribute('transform',`translate(${Math.cos(d*.2)*20} 0)`);
+    $('#nutr').setAttribute('opacity',t>.6?1:0); const sp=Math.max(0,Math.min(1,(t-.78)*4.5)); $('#sprout').setAttribute('transform',`translate(350 232) scale(${sp})`);
+    $('#soilRect').style.filter=`saturate(${1+Math.min(1,t)*.4}) brightness(${1+Math.max(0,t-.6)*.3})`;
+    let c=caps[0][1]; caps.forEach(([k,s])=>{ if(d>=k) c=s; }); $('#dCap').textContent=c; }
+  function mix(a,b,k){ const p=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)); const A=p(a),B=p(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join(''); }
+  sl.oninput=upd; $('#dPlay').onclick=()=>{ if(playing){ clearInterval(playing); playing=null; $('#dPlay').textContent='▶ Play'; return; } if(+sl.value>=120) sl.value=0; $('#dPlay').textContent='⏸ Pause';
+    playing=setInterval(()=>{ sl.value=+sl.value+1; upd(); if(+sl.value>=120){ clearInterval(playing); playing=null; $('#dPlay').textContent='↺ Replay'; sfx.win(); } },80); };
+  hooks['s-deco']=()=>{ clearInterval(playing); playing=null; sl.value=0; $('#dPlay').textContent='▶ Play'; upd(); }; upd();
+})();
+
+/* ---------- S9 cycle ---------- */
+(function(){ const C=[['☀️','The Sun','The Sun gives out light energy. It is where ALL the energy in a food chain begins.'],['🌱','Producers','Plants and algae use sunlight, water and air to make their own food. They are the start of every food chain.'],['🐇','Consumers','Animals can\'t make food, so they eat plants or other animals to get energy.'],['🍄','Decomposers','When plants and animals die, fungi, bacteria and worms break them down.'],['🟤','Nutrients in soil','Decomposers turn dead things into nutrients. Plants suck them up through their roots — and the loop starts again!']];
+  function show(i){ $$('.cnode').forEach(n=>n.classList.toggle('on',+n.dataset.c===i)); const [e,n,t]=C[i]; $('#cpanel').innerHTML=`<span class="e">${e}</span><h3>${n}</h3><p>${t}</p>`; $('#cpanel').animate([{opacity:.3,transform:'rotateY(-15deg)'},{opacity:1,transform:'none'}],{duration:450}); sfx.pop(); }
+  $$('.cnode').forEach(n=>n.onclick=()=>show(+n.dataset.c)); let auto=null;
+  hooks['s-cycle']=()=>{ clearInterval(auto); let i=0; show(0); auto=setInterval(()=>{ if(slides[cur].id!=='s-cycle'){ clearInterval(auto); return; } i=(i+1)%5; show(i); },4500); };
+  $('#cycSvg').addEventListener('pointerdown',()=>clearInterval(auto)); show(0);
+})();
+
+/* ---------- S10 pyramid ---------- */
+(function(){ let lv=0; const msgs=['🌾 Producers catch 1,000 units of energy from the Sun.','🐇 Herbivores get only 100 — the rest is used up or lost as heat.','🦊 Carnivores get just 10…','🦁 The top predator gets only 1! That\'s why there are so few lions.'];
+  function upd(){ $$('.lvl').forEach(l=>l.classList.toggle('on',+l.dataset.l<=lv)); $('#pyrMsg').textContent=msgs[lv]; $('#pyrGo').disabled=lv>=3; }
+  $('#pyrGo').onclick=()=>{ if(lv<3){ lv++; upd(); sfx.ok(); if(lv===3) confetti(50); } }; $('#pyrReset').onclick=()=>{ lv=0; upd(); }; hooks['s-pyr']=()=>{ lv=0; upd(); }; upd();
+})();
+
+/* ---------- S11 ecosystems ---------- */
+(function(){ $('#etabs').innerHTML=ECOS.map((e,i)=>`<button data-i="${i}">${e.e} ${e.n}</button>`).join('');
+  function show(i){ const E=ECOS[i]; $$('#etabs button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i)); WORLD.theme=E.theme;
+    const h=$('#eHero'); h.dataset.wiki=E.hero; h.dataset.emoji=E.e; h.setAttribute('data-hd',''); applyImg(h,true); $('#eName').textContent=E.e+' '+E.n; $('#eDesc').textContent=E.desc;
+    const roles=['Producer','Primary consumer','Secondary consumer','Tertiary consumer','Apex predator']; const L=E.chain.length;
+    $('#eChain').innerHTML=E.chain.map((id,k)=>(k?'<span class="earr">➜</span>':'')+`<div class="enode">${pic(id)}<small>${k===0?'Producer':k===L-1?'Top predator':roles[k]}</small><b>${ORG[id].e} ${ORG[id].n}</b></div>`).join('');
+    $('#eDec').innerHTML=E.dec.map(id=>pic(id)).join('')+`<div><b class="hl">🍄 Decomposers:</b> ${E.dec.map(d=>ORG[d].n).join(' & ')}<br><span style="font-size:17px">${E.decT}</span></div>`;
+    $('#eFact').innerHTML='🤩 <b>Wow fact:</b> '+E.fact; hydrate($('#s-eco .eco'),true);
+    $$('#eChain .enode').forEach((n,k)=>n.animate([{opacity:0,transform:'translateY(30px) rotateX(40deg)'},{opacity:1,transform:'none'}],{duration:500,delay:k*120,fill:'backwards'})); }
+  $$('#etabs button').forEach(b=>b.onclick=()=>{ show(+b.dataset.i); sfx.pop(); }); let sel=0; hooks['s-eco']=()=>show(sel); $('#etabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) sel=+b.dataset.i; }); show(0);
+})();
+
+/* ---------- S12 chain race ---------- */
+(function(){ let E=null, t0=0, tm=null, won=false, order=shuffle(ECOS.map((_,i)=>i)), oi=0;
+  function round(){ won=false; E=ECOS[order[oi%order.length]]; oi++; WORLD.theme=E.theme; $('#raceEco').textContent=`${E.e} ${E.n} food chain`; $('#raceMsg').textContent='';
+    const n=E.chain.length+1; const slots=$('#rslots'); slots.innerHTML=''; for(let i=0;i<n;i++){ const s=document.createElement('div'); s.className='rslot drop'; s.dataset.n=i===0?'☀️ start':i; s.dataset.i=i; slots.appendChild(s); }
+    const ids=['sun'].concat(E.chain); const tray=$('#rtray'); tray.innerHTML='';
+    shuffle(ids.map((id,i)=>[id,i]).concat([[E.decoy,-1]])).forEach(([id,i])=>{ const c=document.createElement('div'); c.className='rcard'; c.dataset.i=i; c.innerHTML=pic(id)+`<span class="nm">${ORG[id].e} ${ORG[id].n}</span>`; tray.appendChild(c);
+      draggable(c,(d,el)=>{ if(won) return; if(d&&d.classList.contains('rslot')){ const occ=d.querySelector('.rcard'); const from=el.parentElement; if(occ&&occ!==el){ (from.classList.contains('rslot')?from:tray).appendChild(occ); } d.appendChild(el); } else tray.appendChild(el); $$('.rslot').forEach(s=>s.classList.remove('right','wrong')); sfx.pop(); }); });
+    hydrate(tray); clearInterval(tm); t0=performance.now(); tm=setInterval(()=>{ if(!won) $('#raceTimer').textContent=((performance.now()-t0)/1000).toFixed(1)+'s'; },100); }
+  $('#raceCheck').onclick=()=>{ if(won) return; let ok=0, filled=0; const S=$$('.rslot'); S.forEach(s=>{ s.classList.remove('right','wrong'); void s.offsetWidth; const c=s.querySelector('.rcard'); if(!c) return; filled++; if(c.dataset.i===s.dataset.i){ s.classList.add('right'); ok++; } else s.classList.add('wrong'); });
+    if(ok===S.length){ won=true; const sec=(performance.now()-t0)/1000; const pts=sec<25?3:sec<45?2:1; award(pts); sfx.win(); confetti(); $('#raceMsg').innerHTML=`🏁 ${sec.toFixed(1)} seconds! <b>+${pts}</b> for ${teams[active].e} ${teams[active].n}. The trick card was <b>${ORG[E.decoy].e} ${ORG[E.decoy].n}</b> — it doesn't live here!`; }
+    else { sfx.bad(); $('#raceMsg').textContent= filled<S.length?`Fill every box first (${filled}/${S.length}).`:`${ok} of ${S.length} correct — keep trying! ⏱️`; } };
+  $('#raceNext').onclick=()=>{ nextTeam(); round(); };
+  hooks['s-race']=()=>{ if(won||!E) round(); else WORLD.theme=E.theme; }; round();
+})();
+
+/* ---------- food web data (S13 + S14) ---------- */
+const WEB={ grass:[180,560,[]], oak:[500,560,[]], berries:[820,560,[]],
+  grasshopper:[80,410,['grass']], rabbit:[270,410,['grass','berries']], mouse:[460,410,['grass','oak','berries']], squirrel:[650,410,['oak','berries']], deer:[880,410,['grass','oak','berries']],
+  frog:[150,250,['grasshopper']], snake:[380,250,['frog','mouse']], fox:[650,250,['rabbit','mouse','squirrel','berries']],
+  owl:[230,90,['mouse','frog']], hawk:[500,90,['snake','mouse','squirrel','rabbit']], wolf:[820,90,['deer','rabbit']] };
+
+/* ---------- S13 web ---------- */
+(function(){ const svg=$('#webSvg'); const r=44; let html='<defs><marker id="wh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>';
+  Object.keys(WEB).forEach(k=>html+=`<clipPath id="cp-${k}"><circle cx="${WEB[k][0]}" cy="${WEB[k][1]}" r="${r}"/></clipPath>`); html+='</defs>';
+    Object.entries(WEB).forEach(([k,[x,y,eats]])=>eats.forEach(f=>{ const [fx,fy]=WEB[f]; const dx=x-fx, dy=y-fy, L=Math.hypot(dx,dy); const sx=fx+dx/L*r, sy=fy+dy/L*r, ex=x-dx/L*(r+6), ey=y-dy/L*(r+6);
+    html+=`<path class="wa" data-f="${f}" data-t="${k}" d="M${sx} ${sy} L${ex} ${ey}" marker-end="url(#wh)"/>`; }));
+  Object.entries(WEB).forEach(([k,[x,y]])=>{ const o=ORG[k]; html+=`<g class="wn" data-k="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="#2f6b2a"/><image data-wiki="${o.w}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp-${k})"/><text class="emo" x="${x}" y="${y+14}" text-anchor="middle" font-size="40" style="stroke:none">${o.e}</text><circle class="ring2" cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y+r+24}" text-anchor="middle">${o.n}</text></g>`; });
+  svg.innerHTML=html;
+  let mode='explore', path=[];
+  const eatenBy=k=>Object.keys(WEB).filter(p=>WEB[p][2].includes(k));
+  function clear(){ $$('.wn',svg).forEach(n=>n.classList.remove('sel','food','pred','dim')); $$('.wa',svg).forEach(a=>a.classList.remove('food','pred','dim','path')); }
+  function explore(k){ clear(); const eats=WEB[k][2], by=eatenBy(k); $$('.wn',svg).forEach(n=>{ const q=n.dataset.k; if(q===k) n.classList.add('sel'); else if(eats.includes(q)) n.classList.add('food'); else if(by.includes(q)) n.classList.add('pred'); else n.classList.add('dim'); });
+    $$('.wa',svg).forEach(a=>{ if(a.dataset.t===k) a.classList.add('food'); else if(a.dataset.f===k) a.classList.add('pred'); else a.classList.add('dim'); });
+    const o=ORG[k]; $('#wTitle').textContent=o.e+' '+o.n; $('#wChain').innerHTML=`🍽️ <b>Eats:</b> ${eats.length?eats.map(e=>ORG[e].e+' '+ORG[e].n).join(', '):'sunlight! (it\'s a producer)'}<br>⚠️ <b>Eaten by:</b> ${by.length?by.map(e=>ORG[e].e+' '+ORG[e].n).join(', '):'nobody — top predator! 👑'}`; sfx.pop(); }
+  function build(k){ if(!path.length){ if(WEB[k][2].length){ $('#wChain').innerHTML='🌱 Start with a <b>producer</b> (bottom row)!'; sfx.bad(); return; } path=[k]; }
+    else { const last=path[path.length-1]; if(!WEB[k][2].includes(last)){ $('#wChain').innerHTML=`❌ ${ORG[k].n} doesn't eat ${ORG[last].n}! Try another.<br>`+chainTxt(); sfx.bad(); return; } path.push(k); }
+    clear(); $$('.wn',svg).forEach(n=>{ if(!path.includes(n.dataset.k)) n.classList.add('dim'); else n.classList.add('sel'); });
+    $$('.wa',svg).forEach(a=>{ const i=path.indexOf(a.dataset.f); if(i>=0&&path[i+1]===a.dataset.t) a.classList.add('path'); else a.classList.add('dim'); });
+    sfx.ok(); const top=!eatenBy(k).length;
+    $('#wChain').innerHTML=chainTxt()+(top?`<br>👑 Top reached! Chain of <b>${path.length}</b> → <b>+${path.length-1}</b> points!`:'<br>👆 Who eats it? Tap the next one!');
+    if(top){ award(path.length-1); confetti(path.length*25); path=[]; } }
+  const chainTxt=()=>'☀️ ➜ '+path.map(p=>ORG[p].e+' '+ORG[p].n).join(' ➜ ');
+  $$('.wn',svg).forEach(n=>n.onclick=()=>mode==='explore'?explore(n.dataset.k):build(n.dataset.k));
+  $('#wExplore').onclick=()=>{ mode='explore'; path=[]; clear(); $('#wTitle').textContent='Tap any living thing!'; $('#wChain').textContent=''; };
+  $('#wBuild').onclick=()=>{ mode='build'; path=[]; clear(); $('#wTitle').textContent='🧗 Build the longest chain!'; $('#wChain').innerHTML=`${teams[active].e} ${teams[active].n}: start with a producer, then tap who eats it, up to the top!`; };
+})();
+
+/* ---------- S14 what-if ---------- */
+(function(){ const SP=[['grass','Grass','#7ee06a'],['oak','Trees','#3f9f2f'],['rabbit','Rabbits','#ffd166'],['deer','Deer','#e5b45a'],['mouse','Mice','#d9c3a0'],['frog','Frogs','#5fcf45'],['snake','Snakes','#c9a227'],['hawk','Hawks','#ff9a6b'],['wolf','Wolves','#a9a9c9'],['soil','Soil nutrients','#a0703a']];
+  const BASE={grass:60,oak:60,rabbit:50,deer:50,mouse:50,frog:50,snake:40,hawk:35,wolf:30,soil:60};
+  const S=[
+   {id:'wolf',e:'🐺',n:'Remove the wolves',sub:'Hunters disappear',q:'What will happen to the DEER?',ans:'up',stages:[
+     ['Month 1',{wolf:0,deer:65,rabbit:58},'No wolves are hunting… the deer and rabbits are safe!'],
+     ['Year 1',{deer:92,rabbit:72,oak:35,grass:38},'So many deer! They eat young trees and grass faster than they can grow.'],
+     ['Year 3',{deer:35,rabbit:40,oak:22,grass:30,soil:40},'Now there isn\'t enough food. Many deer go hungry and get sick. Bare ground washes away in the rain.']],
+     moral:'⚖️ Predators keep the BALANCE. Too many plant-eaters can destroy their own food.'},
+   {id:'grass',e:'🌾',n:'A drought kills the grass',sub:'Producers disappear',q:'What will happen to the HAWKS at the top?',ans:'down',stages:[
+     ['Month 1',{grass:5,rabbit:45,mouse:45,deer:45},'No rain… the grass dries up and dies.'],
+     ['Month 6',{rabbit:18,mouse:22,deer:28,frog:38,snake:32},'The plant-eaters can\'t find enough food. Their numbers fall fast.'],
+     ['Year 1',{snake:15,hawk:14,wolf:14,frog:28},'With fewer plant-eaters, the predators go hungry too — all the way up to the top!']],
+     moral:'🌱 Producers are the BASE. Without them, the whole food web falls down.'},
+   {id:'soil',e:'🍄',n:'Remove the decomposers',sub:'No more recycling',q:'What will happen to the PLANTS?',ans:'down',stages:[
+     ['Month 1',{soil:45},'Dead leaves and dead animals pile up… nothing breaks them down.'],
+     ['Year 1',{soil:18,grass:45,oak:50},'The soil runs out of nutrients. Plants grow small and weak.'],
+     ['Year 3',{grass:28,oak:38,rabbit:32,deer:35,mouse:35,hawk:28},'Weak plants mean less food for everyone. The whole forest suffers.']],
+     moral:'♻️ Decomposers RECYCLE nutrients. They are the clean-up crew every ecosystem needs.'},
+   {id:'snake',e:'🐍',n:'Remove the snakes',sub:'A middle link disappears',q:'What will happen to the MICE?',ans:'up',stages:[
+     ['Month 1',{snake:0,mouse:66,frog:62},'No snakes… mice and frogs are much safer.'],
+     ['Month 6',{mouse:92,frog:80,grass:42,hawk:30},'Mice multiply quickly and eat lots of seeds. Hawks lose one of their foods.'],
+     ['Year 1',{mouse:62,hawk:44,grass:46},'Hawks and owls catch more of the extra mice. The web finds a NEW balance — but it has changed.']],
+     moral:'🔗 Every link matters. Other animals can partly fill a gap, but the whole web changes.'}];
+  const bars=$('#bars'), lab=$('#blabels'); let vals={}, sc=null, st=-1, predicted=false;
+  bars.innerHTML=SP.map(([k,,c])=>`<div class="bar" data-k="${k}" style="--bc:${c}"><span class="v"></span><i></i></div>`).join('');
+  lab.innerHTML=SP.map(([k,n])=>`<div data-k="${k}"><span class="e">${k==='soil'?'🟤':ORG[k].e}</span>${n}</div>`).join('');
+  function draw(prev){ SP.forEach(([k])=>{ const b=$(`.bar[data-k="${k}"]`,bars); const v=vals[k]; $('i',b).style.height=(v*.86)+'%'; const d=prev?v-prev[k]:0; b.classList.toggle('up',d>0); b.classList.toggle('down',d<0); b.classList.toggle('gone',v===0);
+      $('.v',b).textContent=v===0?'❌':(d>0?'⬆':d<0?'⬇':'')+v; $(`[data-k="${k}"]`,lab).classList.toggle('x',v===0); }); }
+  function reset(){ vals={...BASE}; draw(); }
+  $('#scen').innerHTML=S.map((s,i)=>`<button data-i="${i}"><span class="e">${s.e}</span><span>${s.n}<small>${s.sub}</small></span></button>`).join('')+'<button id="wiReset"><span class="e">↺</span><span>Reset the forest<small>Everything back to normal</small></span></button>';
+  $$('#scen button[data-i]').forEach(b=>b.onclick=()=>{ sc=S[+b.dataset.i]; st=-1; predicted=false; reset(); $$('#scen button').forEach(x=>x.classList.toggle('on',x===b));
+    $('#wiStage').textContent=''; $('#wiText').innerHTML='🗳️ Everyone vote: 👍 more, 👎 fewer or ✊ same? Then the team taps its answer!';
+    $('#wiq').innerHTML=`<span class="q">🔮 ${sc.q}</span><button class="btn" data-a="up">⬆ More</button><button class="btn red" data-a="down">⬇ Fewer</button><button class="btn ghost" data-a="same">➡ Same</button>`;
+    $$('#wiq [data-a]').forEach(a=>a.onclick=()=>{ if(predicted) return; predicted=true; const ok=a.dataset.a===sc.ans; if(ok){ award(2); sfx.ok(); } else sfx.bad();
+      $('#wiq').innerHTML=`<span class="q">${ok?'✅ Great prediction! +2':'❌ Let\'s see what really happens…'}</span><button class="btn alt" id="wiRun">▶ Fast-forward time</button>`; $('#wiRun').onclick=run; }); sfx.pop(); });
+  function run(){ st++; if(st>=sc.stages.length) return; const prev={...vals}; const [when,ch,txt]=sc.stages[st]; Object.assign(vals,ch); draw(prev);
+    $('#wiStage').textContent=`⏩ ${when}`; $('#wiText').textContent=txt; sfx.tick();
+    if(st===sc.stages.length-1){ $('#wiq').innerHTML=`<span class="q" style="color:var(--sun)">${sc.moral}</span>`; setTimeout(()=>{ $('#wiq').innerHTML+=` <button class="btn ghost" id="wiNext">Next team ▶</button>`; $('#wiNext').onclick=()=>{ nextTeam(); reset(); $$('#scen button').forEach(x=>x.classList.remove('on')); $('#wiq').innerHTML=''; $('#wiStage').textContent=''; $('#wiText').textContent='👈 Choose another link to remove. PREDICT first!'; }; },300); }
+    else $('#wiRun').textContent='▶ Fast-forward more'; }
+  $('#wiReset').onclick=()=>{ reset(); sc=null; $$('#scen button').forEach(x=>x.classList.remove('on')); $('#wiq').innerHTML=''; $('#wiStage').textContent=''; $('#wiText').textContent='👈 Choose something to remove from the forest. First, PREDICT what will happen!'; };
+  reset();
+})();
+
+/* ---------- S15 stories ---------- */
+(function(){ const ST=[
+  {steps:[['wolf','Wolves disappear','By 1926, people had hunted all the wolves in Yellowstone Park, USA.'],['elk','Elk everywhere','With no wolves, elk ate young willow trees along the rivers.'],['wolf','1995: Wolves return!','Scientists brought 31 wolves back to the park in 1995 and 1996.'],['beaver','Nature bounces back','Elk moved around more. In many places willows grew back, and beavers returned to build dams.']],
+   key:'🔑 The wolf is a <b>keystone species</b> — one animal that holds the whole ecosystem together, like the keystone in an arch. (Scientists are still studying how big the change was — nature is complicated!)'},
+  {steps:[['otter','Otters hunted','People hunted sea otters for their thick fur until very few were left (by the early 1900s).'],['urchin','Urchin explosion','Sea otters eat sea urchins. With no otters, urchins multiplied.'],['urchin','Kelp eaten away','Hungry urchins chewed through kelp forests, leaving bare "urchin barrens".'],['kelp','Otters protected','Where otters came back, they ate the urchins and the kelp forests — and their fish — returned!']],
+   key:'🔑 Sea otter ➜ sea urchin ➜ kelp. Protect the <b>top</b> of the chain and the <b>bottom</b> grows back. That\'s the power of a keystone species!'}];
+  let s=0, timers=[];
+  function show(k){ s=k; timers.forEach(clearTimeout); $$('.stabs [data-s]').forEach(b=>b.className='btn '+(+b.dataset.s===k?'alt':'ghost')); const S=ST[k];
+    $('#story').innerHTML=S.steps.map(([id,b,p],i)=>`<div class="sstep"><span class="n">${i+1}</span>${pic(id)}<b>${b}</b><p>${p}</p></div>`).join(''); $('#keyst').innerHTML=S.key; hydrate($('#story'),true); WORLD.theme=k?'ocean':'forest'; }
+  function play(){ timers.forEach(clearTimeout); const st=$$('#story .sstep'); st.forEach(x=>x.classList.remove('show')); st.forEach((x,i)=>timers.push(setTimeout(()=>{ x.classList.add('show'); sfx.pop(); if(i===st.length-1) sfx.win(); },i*1600))); }
+  $$('.stabs [data-s]').forEach(b=>b.onclick=()=>{ show(+b.dataset.s); play(); }); $('#stPlay').onclick=play;
+  hooks['s-story']=()=>{ show(s); setTimeout(play,800); }; show(0);
+})();
+
+/* ---------- S16 jenga ---------- */
+(function(){ const ROWS=[
+  [['🍄🪱','Decomposers',4,'💥 Without decomposers, dead things pile up and the soil has no nutrients. The ecosystem COLLAPSES!',true]],
+  [['🌾','Grass',2,'Wobble! Grass is a producer — plant-eaters lost lots of food.'],['🌳','Trees',2,'Wobble! Trees are producers and homes for many animals.'],['🌸','Flowers',2,'Wobble! Flowers feed insects and make seeds.']],
+  [['🐝','Bees',4,'💥 Bees pollinate flowers so they can make seeds and fruit. Without bees, many plants can\'t grow — COLLAPSE!'],['🐇','Rabbits',1,'Safe… for now. Foxes and hawks can eat other things.'],['🦌','Deer',1,'Safe… but wolves will be hungrier.'],['🦗','Insects',2,'Wobble! Frogs and birds lost a big food source.']],
+  [['🐸','Frogs',1,'Safe… insects may increase a little.'],['🐁','Mice',1,'Safe… owls and snakes will hunt other prey.'],['🐍','Snakes',1,'Safe… but the mice will multiply!']],
+  [['🦊','Foxes',1,'Safe… but rabbits will increase.'],['🦅','Hawks',1,'Safe… for now.']],
+  [['🐺','Wolves',2,'Wobble! Deer numbers will grow out of control.']]];
+  let damage=0, over=false; const tw=$('#tower');
+  function build(){ damage=0; over=false; tw.className='tower'; tw.innerHTML=ROWS.map(r=>`<div class="jrow">${r.map(([e,n,imp,msg,base])=>`<button class="jb ${base?'base':''}" data-imp="${imp}" data-msg="${msg}"><span class="e">${e}</span>${n}</button>`).join('')}</div>`).join('');
+    $('#jMeter').style.width='100%'; $('#jMsg').textContent='👆 Which block will your team pull?';
+    $$('.jb',tw).forEach(b=>b.onclick=()=>pull(b)); }
+  function pull(b){ if(over) return; b.classList.add('pulled'); damage+=+b.dataset.imp; const stab=Math.max(0,100-damage*25); $('#jMeter').style.width=stab+'%';
+    if(damage>=4){ over=true; sfx.bad(); setTimeout(()=>{ $$('.jb:not(.pulled)',tw).forEach(x=>{ x.classList.add('fall'); x.style.transform=`translate(${(Math.random()-.5)*700}px,${300+Math.random()*300}px) rotate(${(Math.random()-.5)*160}deg)`; }); },250);
+      $('#jMsg').innerHTML=`${b.dataset.msg}<br><br>😱 <b>${teams[active].e} ${teams[active].n}</b> toppled the tower! Press rebuild and try again.`; }
+    else { tw.classList.remove('wob'); void tw.offsetWidth; tw.classList.add('wob'); award(1); sfx.ok(); $('#jMsg').innerHTML=`${b.dataset.msg}<br><br>✅ Safe pull! <b>+1</b> for ${teams[active].n}. Next team's turn!`; nextTeam(); } }
+  $('#jReset').onclick=build; build();
+})();
+
+/* ---------- S17 quiz battle ---------- */
+(function(){ const LV=[
+  {n:'Bronze',c:'b1',icon:'🥉',pts:1,time:30,rules:['1 point per question','30 seconds to answer','Wrong answer? Another team can STEAL!']},
+  {n:'Silver',c:'b2',icon:'🥈',pts:2,time:25,rules:['2 points per question','25 seconds','3 right in a row = 🔥 bonus point!']},
+  {n:'Gold',c:'b3',icon:'🥇',pts:3,time:20,rules:['3 points per question','20 seconds — think fast!','Steals are worth 2 points']},
+  {n:'Diamond',c:'b4',icon:'💎',pts:5,time:15,rules:['5 points per question!','Only 15 seconds','The hardest questions — everything can change!']}];
+  const Q=[
+   [0,'Where does ALL the energy in a food chain start?',['The soil','The Sun','Water','The Moon'],1,'Plants catch the Sun\'s energy — that\'s where every chain begins.'],
+   [0,'A living thing that makes its own food is a…',['Producer','Consumer','Decomposer','Predator'],0,'Producers like plants make food using sunlight.'],
+   [0,'Which of these is a decomposer?',['Rabbit','Grass','Mushroom','Eagle'],2,'Mushrooms (fungi) break down dead things.'],
+   [0,'An animal that eats ONLY plants is a…',['Carnivore','Herbivore','Omnivore','Scavenger'],1,'Herbivores, like rabbits and cows, eat only plants.'],
+   [1,'In a food chain, the arrows point…',['From the eater to the food','From the food to the eater','Up to the Sun','In a circle'],1,'Arrows show which way the ENERGY flows — from the food into the eater.'],
+   [1,'Grass ➜ Rabbit ➜ Fox. Which one is the predator?',['Grass','Rabbit','Fox','The Sun'],2,'The fox hunts the rabbit.'],
+   [1,'Which animal is an OMNIVORE?',['Lion','Bear','Deer','Caterpillar'],1,'Bears eat berries, fish, insects and more.'],
+   [1,'Odd one out: which is NOT a producer?',['Oak tree','Seaweed','Mushroom','Cactus'],2,'A mushroom can\'t make food from sunlight — it\'s a decomposer.'],
+   [2,'What do decomposers give back to the soil?',['Sunlight','Nutrients','Plastic','Bones'],1,'They turn dead things into nutrients that plants need.'],
+   [2,'If all the grass disappeared, what would happen to the rabbits FIRST?',['They would increase','They would decrease','Nothing','They\'d eat rocks'],1,'No food means fewer rabbits.'],
+   [2,'Why are there fewer lions than zebras?',['Lions are lazy','Energy is lost at each step of the chain','Zebras are faster','Lions live longer'],1,'Only about a tenth of the energy passes up each level.'],
+   [2,'A food web is…',['One single food chain','Many food chains linked together','A spider\'s home','A list of plants'],1,'Most animals eat more than one thing, so chains link into a web.'],
+   [3,'Grass ➜ Grasshopper ➜ Frog ➜ Snake ➜ Hawk. If the snakes vanish, the frogs will at first…',['Increase','Decrease','Turn into snakes','Stay exactly the same'],0,'Nothing is eating the frogs, so their numbers go up.'],
+   [3,'When wolves came back to Yellowstone, what happened to many willow trees?',['They disappeared','They grew back','They turned yellow','Nothing at all'],1,'Elk ate fewer young willows, so many grew back.'],
+   [3,'Sea otters eat sea urchins. Urchins eat kelp. With NO otters, kelp forests…',['Grow bigger','Shrink','Turn into otters','Stay the same'],1,'More urchins eat more kelp!'],
+   [3,'Which sentence is TRUE?',['Energy is recycled by decomposers','Energy flows one way, but nutrients are recycled','Nutrients come from the Moon','Both energy and nutrients go round and round'],1,'Energy leaves as heat; nutrients go round and round.']];
+  const box=$('#qbox'); let qi=0, phase='intro', lvShown=-1, timer=null, tLeft=0, stealer=null, wrongPick=null;
+  window.__lb=()=>{ const sorted=teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s); $('#lb').innerHTML=sorted.map((t,r)=>`<div class="lbrow ${t.i===active?'on':''}" style="--c:${t.c}"><span class="e">${['🥇','🥈','🥉'][r]||t.e}</span><b>${t.e} ${t.n}</b><span class="st">${t.streak>=2?'🔥'+t.streak:''}</span><span class="s">${t.s}</span></div>`).join(''); };
+  window.__lb();
+  function stopT(){ clearInterval(timer); timer=null; }
+  function render(){ stopT(); if(qi>=Q.length) return finale(); const [lv,q,opts,ans,why]=Q[qi]; const L=LV[lv];
+    if(lv!==lvShown){ lvShown=lv; phase='level';
+      box.innerHTML=`<div class="lvlup"><div class="medal">${L.icon}</div><h3>Level ${lv+1}: ${L.n}!</h3><ul>${L.rules.map(r=>`<li>⭐ ${r}</li>`).join('')}</ul><button class="btn big alt" id="qGo">Let's go! ▶</button></div>`;
+      $('#qGo').onclick=()=>render(); sfx.win(); if(lv) confetti(80); return; }
+    phase='answer'; stealer=null; wrongPick=null; const t=teams[active];
+    box.innerHTML=`<div class="qhead"><span class="badge ${L.c}">${L.icon} ${L.n} · ${L.pts} pt${L.pts>1?'s':''}</span><span class="turn" style="--tc:${t.c}">${t.e} ${t.n}'s question</span><span class="small" style="margin-left:auto">Question ${qi+1} of ${Q.length}</span></div>
+      <div class="qtimer"><i id="qT"></i></div><div class="qq">${q}</div>
+      <div class="qopts">${opts.map((o,k)=>`<button class="qo o${k}" data-k="${k}"><span class="sh">${'▲◆●■'[k]}<small>${k+1}</small></span>${o}</button>`).join('')}</div>
+      <div class="qfb" id="qfb"></div><div class="qact" id="qact"><button class="btn ghost" id="qSkipT">⏸ Pause timer</button></div>`;
+    box.animate([{opacity:0,transform:'rotateX(-25deg) translateY(20px)'},{opacity:1,transform:'none'}],{duration:450});
+    $$('.qo',box).forEach(b=>b.onclick=()=>pick(+b.dataset.k)); $('#qSkipT').onclick=()=>{ if(timer){ stopT(); $('#qSkipT').textContent='▶ Resume timer'; } else { startT(); $('#qSkipT').textContent='⏸ Pause timer'; } };
+    tLeft=L.time; startT(); }
+  function startT(){ const L=LV[Q[qi][0]]; stopT(); timer=setInterval(()=>{ if(slides[cur].id!=='s-quiz') return; tLeft-=.25; const el=$('#qT'); if(el) el.style.transform=`scaleX(${Math.max(0,tLeft/L.time)})`; if(tLeft<=5&&Math.abs(tLeft-Math.round(tLeft))<.01&&tLeft>0) sfx.tick(); if(tLeft<=0){ stopT(); timeUp(); } },250); }
+  function timeUp(){ if(phase!=='answer') return; sfx.bad(); teams[active].streak=0; $('#qfb').innerHTML='⏰ Time\'s up!'; stealMode(); }
+  function pick(k){ const [lv,,,ans,why]=Q[qi]; const L=LV[lv];
+    if(phase==='answer'){ stopT(); if(k===ans){ correct(active,L.pts,k); } else { sfx.bad(); teams[active].streak=0; wrongPick=k; $(`.qo[data-k="${k}"]`,box).classList.add('wrong'); $('#qfb').innerHTML='❌ Not quite…'; stealMode(); } }
+    else if(phase==='steal'&&stealer!==null){ if(k===wrongPick) return; if(k===ans){ correct(stealer,Math.max(1,Math.ceil(L.pts/2)),k,true); } else { sfx.bad(); $(`.qo[data-k="${k}"]`,box).classList.add('wrong'); reveal(`❌ No steal this time!`); } } }
+  function correct(ti,pts,k,steal){ const T=teams[ti]; T.streak=(T.streak||0)+1; let bonus=(!steal&&T.streak>=3&&Q[qi][0]>=1)?1:0; give(ti,pts+bonus,true); sfx.win(); confetti(70+pts*20);
+    reveal(`✅ ${steal?'STOLEN! ':''}${T.e} ${T.n} +${pts}${bonus?' 🔥 +1 streak bonus!':''}`); }
+  function stealMode(){ phase='steal'; const others=teams.map((t,i)=>i).filter(i=>i!==active);
+    $('#qact').innerHTML=`<div class="steal"><b style="font-family:var(--hf);font-size:22px">🔥 STEAL! Who knows it?</b>${others.map(i=>`<button class="btn ghost" data-st="${i}" style="box-shadow:inset 0 0 0 3px ${teams[i].c}">${teams[i].e} ${teams[i].n}</button>`).join('')}<button class="btn red" id="qNoSteal">Reveal answer</button></div>`;
+    $$('[data-st]',box).forEach(b=>b.onclick=()=>{ stealer=+b.dataset.st; $$('[data-st]',box).forEach(x=>x.style.opacity=x===b?1:.35); $('#qfb').innerHTML=`🔥 ${teams[stealer].e} ${teams[stealer].n} — tap your answer!`; sfx.pop(); });
+    $('#qNoSteal').onclick=()=>reveal('👀 Here\'s the answer:'); }
+  function reveal(msg){ phase='done'; stopT(); const [,,,ans,why]=Q[qi]; $$('.qo',box).forEach((b,k)=>{ b.disabled=true; if(k===ans) b.classList.add('right'); else if(!b.classList.contains('wrong')) b.classList.add('fade'); });
+    $('#qfb').innerHTML=`${msg}<br><span style="color:var(--sun)">💡 ${why}</span>`; $('#qact').innerHTML=`<button class="btn alt" id="qNext">${qi===Q.length-1?'🏆 See the winners!':'Next question ▶'}</button>`; $('#qNext').onclick=()=>{ qi++; nextTeam(); render(); }; window.__lb(); }
+  function podium(el,h){ const s=teams.map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s).slice(0,3); const order=[1,0,2].filter(i=>s[i]); const H=[h,h*.72,h*.52]; const col=['#ffd166','#dfe6ee','#e0a06a'];
+    el.innerHTML=order.map(i=>`<div class="pod" style="height:${H[i]}px;background:${col[i]};animation-delay:${(2-i)*.25}s">${i===0?'<span class="crown">👑</span>':''}<span class="e">${s[i].e}</span><b>${s[i].n}</b><span class="s">${s[i].s}</span><span>${['1st','2nd','3rd'][i]}</span></div>`).join(''); }
+  window.__podium=podium;
+  function finale(){ phase='end'; box.innerHTML=`<div class="lvlup"><h3>🏆 Food Web Champions!</h3><div class="podium" id="qPod"></div><button class="btn ghost" id="qAgain">↺ Play the quiz again</button></div>`; podium($('#qPod'),260); sfx.win(); confetti(260); setTimeout(()=>confetti(200),900);
+    $('#qAgain').onclick=()=>{ qi=0; lvShown=-1; teams.forEach(t=>t.streak=0); render(); }; }
+  $('#qVote').onclick=()=>countdown('Get your fingers ready…');
+  hooks['s-quiz']=()=>{ if(phase==='intro'){ render(); } else if(phase==='answer'&&!timer){ startT(); } };
+})();
+
+/* ---------- S18 reflect ---------- */
+hooks['s-reflect']=()=>{ window.__podium($('#finalPodium'),200); };
+$$('#pledges .pledge').forEach(p=>p.onclick=()=>{ p.classList.toggle('on'); sfx.pop(); if($$('#pledges .pledge.on').length===4){ confetti(); sfx.win(); } });
+
+/* ---------- start ---------- */
+loadImages();
+const start=Math.max(1,Math.min(slides.length,parseInt(location.hash.slice(1))||1));
+slides.forEach((s,k)=>s.classList.toggle('past',k<start-1));
+requestAnimationFrame(()=>go(start-1));
+})();
+</script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 """Download the Wikipedia lead image for each title in img/titles.json.
 Saves img/1920/<slug>.jpg (Full HD) and img/960/<slug>.jpg (cards) plus img/manifest.json
 with attribution (Commons file name + Wikipedia page). Run by .github/workflows/marine-images.yml."""
-import json, os, re, time, io, urllib.request, urllib.parse
+import json, os, re, sys, time, io, urllib.request, urllib.parse
 from PIL import Image
-ROOT = os.path.join(os.path.dirname(__file__), '..', 'img')
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'img')
 UA = {'User-Agent': 'IntoTheBlue-ClassroomDeck/1.0 (https://aghozlan.github.io/pyp/marine-ecosystem/; educational use)'}
 def get(url, tries=5):
     for k in range(tries):

@@ -1,8 +1,8 @@
-name: Fetch marine deck images
+name: Fetch PYP deck images
 on:
   push:
     paths:
-      - 'pyp/marine-ecosystem/img/titles.json'
+      - 'pyp/*/img/titles.json'
       - 'pyp/marine-ecosystem/tools/fetch_images.py'
   workflow_dispatch:
 permissions:
@@ -16,10 +16,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pillow
-      - run: python pyp/marine-ecosystem/tools/fetch_images.py
+      - run: for f in pyp/*/img/titles.json; do python pyp/marine-ecosystem/tools/fetch_images.py "$(dirname "$f")"; done
       - name: Commit images
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add pyp/marine-ecosystem/img
-          git diff --cached --quiet || (git commit -m "Marine deck: cache Wikimedia images locally" && git push)
+          git add pyp/*/img
+          git diff --cached --quiet || (git commit -m "PYP decks: cache Wikimedia images locally" && git push)
