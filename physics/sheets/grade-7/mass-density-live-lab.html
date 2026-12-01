@@ -65,8 +65,8 @@ input,textarea,select{font:inherit;border:2px solid var(--line);border-radius:.5
 .notebook{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:.4rem}
 .notebook div{background:var(--blue-soft);border-radius:.8rem;padding:.6rem;text-align:center;font-size:1.35rem}
 .notebook div b{display:block;font-size:2rem;color:var(--blue)}
-table.dens{border-collapse:collapse;margin:.4rem auto;font-size:1.25rem}
-table.dens td,table.dens th{border:2px solid var(--line);padding:.3rem .9rem;text-align:center}
+table.dens{border-collapse:collapse;margin:.4rem auto;font-size:1.05rem;max-width:100%}
+table.dens td,table.dens th{border:2px solid var(--line);padding:.3rem .45rem;text-align:center}
 table.dens th{background:var(--teal-soft)}
 table.dens tr.hit td{background:#ffe9a8;font-weight:800}
 .objs{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:.3rem}
@@ -78,6 +78,18 @@ table.dens tr.hit td{background:#ffe9a8;font-weight:800}
 .machine .box{background:var(--ink);color:#fff;border-radius:1rem;padding:.8rem 1.2rem;text-align:center;min-width:9rem}
 .machine .box small{display:block;font-size:.9rem;opacity:.7}
 .machine .out{background:#e8f7ee;color:var(--green);border:3px dashed var(--green);border-radius:1rem;padding:.8rem 1.2rem;min-width:11rem;text-align:center;font-weight:800}
+.who{display:flex;flex-direction:column;align-items:center;background:var(--blue-soft);border-radius:1rem;padding:.5rem .8rem}
+.who bdi{font-size:2.1rem;font-weight:800;color:var(--blue);text-align:center;line-height:1.25}
+.who .no{font-size:.9rem;color:var(--muted);font-weight:700}
+.markrow{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.markrow button{font-size:1.1rem;font-weight:800;padding:.5rem .2rem;display:flex;flex-direction:column;align-items:center}
+.markrow button small{font-weight:500;font-size:.7rem;opacity:.75}
+.markrow .b1{border-color:var(--green);color:var(--green)}.markrow .b1.on{background:var(--green);color:#fff}
+.markrow .b05{border-color:var(--amber);color:#8a6500}.markrow .b05.on{background:var(--amber);color:#fff}
+.markrow .b0{border-color:var(--red);color:var(--red)}.markrow .b0.on{background:var(--red);color:#fff}
+.markrow .ba{border-color:var(--grey);color:var(--grey)}.markrow .ba.on{background:var(--grey);color:#fff}
+.prog{height:.55rem;background:var(--line);border-radius:1rem;overflow:hidden}.prog i{display:block;height:100%;background:var(--teal)}
+.bigex{font-size:3rem;font-weight:800;text-align:center;padding:2.5rem 1rem 1rem;color:var(--ink)}
 /* drawer */
 #drawer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:4px solid var(--teal);box-shadow:0 -10px 30px rgba(0,0,0,.15);transform:translateY(105%);transition:transform .3s;max-height:62vh;display:flex;flex-direction:column;z-index:20}
 #drawer.open{transform:none}
@@ -111,7 +123,7 @@ table.rep td:first-child{text-align:left;font-weight:600}
 .lv4{background:#d7f3e2;color:#14693b}.lv3{background:#e3eefb;color:#1f5fa8}.lv2{background:#fff1cc;color:#8a6500}.lv1{background:#fde1e1;color:#a52727}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;font-size:1.05rem}
 .keys kbd{background:var(--ink);color:#fff;border-radius:.35rem;padding:.05rem .5rem;font-family:inherit;font-weight:700;text-align:center}
-#banner{position:fixed;top:5rem;left:50%;transform:translateX(-50%) scale(.8);background:var(--green);color:#fff;font-size:2rem;font-weight:800;padding:.6rem 1.6rem;border-radius:1rem;opacity:0;transition:.3s;pointer-events:none;z-index:25}
+#banner{position:fixed;bottom:3rem;left:31%!important;left:50%;transform:translateX(-50%) scale(.8);background:var(--green);color:#fff;font-size:2rem;font-weight:800;padding:.6rem 1.6rem;border-radius:1rem;opacity:0;transition:.3s;pointer-events:none;z-index:25}
 #banner.show{opacity:1;transform:translateX(-50%) scale(1)}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
 /* printable answer slips */
@@ -162,6 +174,11 @@ const KEY = "ghozlan.massDensityLab.v1";
 let DB = { classes: {}, last: null, sound: true };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.classes) DB = Object.assign(DB, s); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+
+/* ---------------- class lists built into this copy (empty in the public copy) ---------------- */
+/*ROSTER*/const ROSTER = null;/*/ROSTER*/
+if (ROSTER) { Object.entries(ROSTER.sections).forEach(([sec, list]) => { const id = "r" + sec, c = DB.classes[id] || (DB.classes[id] = { sessions: [] });
+  c.name = sec; c.students = list.map(x => x.n); c.ids = list.map(x => x.id); c.nos = list.map(x => x.no); c.roster = true; }); save(); }
 
 /* ---------------- seeded random ---------------- */
 function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -304,7 +321,7 @@ function weightShape(w, x, y) {
     <rect x="${x + ww / 2 - 5}" y="${y - hh - 8}" width="10" height="9" rx="3" fill="#d4a017" stroke="#7d5c00" stroke-width="2"/>
     <text x="${x + ww / 2}" y="${y - hh / 2 + 6}" font-size="${w >= 10 ? 17 : 15}" font-weight="800" text-anchor="middle" fill="#3d2c00">${w}</text></g>`;
 }
-function balanceDraw(svg, ang, placed, m) {
+function balanceDraw(svg, ang, placed, m, label) {
   const px = 450, py = 135, Lr = 290, a = -ang * Math.PI / 180;
   const end = s => [px + s * Lr * Math.cos(a), py + s * Lr * Math.sin(a)];
   const pan = (ex, ey, inner) => `<line x1="${ex}" y1="${ey}" x2="${ex - 85}" y2="${ey + 150}" stroke="#555" stroke-width="2"/>
@@ -325,7 +342,7 @@ function balanceDraw(svg, ang, placed, m) {
     <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#2c3e50" stroke-width="14" stroke-linecap="round"/>
     <circle cx="${px}" cy="${py}" r="12" fill="#e07a1f" stroke="#2c3e50" stroke-width="3"/>
     ${pan(lx, ly, sample)}${pan(rx, ry, ws)}
-    <text x="${lx}" y="${ly + 232}" font-size="24" font-weight="700" text-anchor="middle" fill="#5b6b7c">mystery piece</text>
+    <text x="${lx}" y="${ly + 232}" font-size="24" font-weight="700" text-anchor="middle" fill="#5b6b7c">${label ? esc(label) : "mystery piece"}</text>
     <text x="${rx}" y="${ry + 232}" font-size="24" font-weight="700" text-anchor="middle" fill="#5b6b7c">masses</text>`;
 }
 function simBalance(el, ch) {
@@ -436,9 +453,9 @@ const restY = (t, L, surf, bot) => { const [b0, b1] = TH[t.sh]; return t.r < L.r
 function simFS(el, ch) {
   const L = LIQ[ch.liq], things = ch.things.map(i => THINGS[i]);
   const S = cur.st["fs" + ch.id] || (cur.st["fs" + ch.id] = { dropped: false, ys: things.map(() => 40) });
-  el.innerHTML = `<div class="mq" style="font-size:1.4rem;padding:.2rem">Liquid: ${L.n} · ρ = ${L.r} g/cm³</div><svg class="s" viewBox="0 20 900 450"></svg><div class="objs">${things.map((t, k) => `<div><b>${t.n}</b>m = ${t.m} g · V = ${t.V} cm³<div class="res ${S.dropped ? "show" : ""}" id="res${k}">ρ = ${fmt(t.r, 2)} g/cm³ → ${t.r < L.r ? "<span style='color:var(--green)'>FLOATS</span>" : "<span style='color:var(--red)'>SINKS</span>"}</div></div>`).join("")}</div>
+  el.innerHTML = `<div class="mq" style="font-size:1.4rem;padding:.2rem">Liquid: ${L.n} · ρ = ${L.r} g/cm³</div><svg class="s" viewBox="0 20 900 450"></svg><div class="objs" style="${things.length === 1 ? "grid-template-columns:1fr;max-width:28rem;margin:auto" : ""}">${things.map((t, k) => `<div><b>${t.n}</b>m = ${t.m} g · V = ${t.V} cm³<div class="res ${S.dropped ? "show" : ""}" id="res${k}">ρ = ${fmt(t.r, 2)} g/cm³ → ${t.r < L.r ? "<span style='color:var(--green)'>FLOATS</span>" : "<span style='color:var(--red)'>SINKS</span>"}</div></div>`).join("")}</div>
     <div class="tools"><button class="warn" id="bdrop">⬇ Drop them in!</button></div>`;
-  const svg = el.querySelector("svg"), surf = 180, bot = 440, xs = [200, 420, 640];
+  const svg = el.querySelector("svg"), surf = 180, bot = 440, xs = things.length === 1 ? [420] : [200, 420, 640];
   const draw = () => {
     let s = `<rect x="110" y="120" width="680" height="330" rx="10" fill="#f4fbff" stroke="#5b6b7c" stroke-width="4"/>
       <rect x="114" y="${surf}" width="672" height="${bot + 6 - surf}" fill="${L.c}" opacity=".85"/>
@@ -502,10 +519,10 @@ function answerHTML(ch) {
 
 /* ---------------- render ---------------- */
 function render() {
+  if (cur.mode === "turns") { renderTurn(); return; }
   const ch = cur.chs[cur.i], ses = curSes();
   ses.at = cur.i; save();
-  $("#rounds").innerHTML = ROUNDS.map(r => { const idx = cur.chs.findIndex(c => c.r === r.id), done = cur.chs.filter(c => c.r === r.id).every(c => ses.rev && ses.rev[c.id]);
-    return `<button data-i="${idx}" class="${ch.r === r.id ? "on" : ""} ${done ? "done" : ""}">${r.name}</button>`; }).join("");
+  navPills();
   const rev = !!(ses.rev && ses.rev[ch.id]);
   const sim = $("#sim"); cur.st.dropIt = null;
   ({ mcq: simMCQ, bal: simBalance, cyl: simCyl, rho: simRho, ident: simRho, kgm3: simRho, fs: simFS, gold: simGold })[ch.kind](sim, ch, rev);
@@ -587,15 +604,15 @@ function closeOv() { $("#ov").classList.remove("show"); }
 $("#ov").addEventListener("click", e => { if (e.target.id === "ov" && cur.cls) closeOv(); });
 
 function setup() {
-  const cls = Object.entries(DB.classes);
+  const cls = Object.entries(DB.classes).sort((a, b) => (b[1].roster ? 1 : 0) - (a[1].roster ? 1 : 0) || a[1].name.localeCompare(b[1].name));
   openOv(`<h2>⚗️ Mass &amp; Density Live Lab · Grade 7</h2>
-  <p class="hint" style="margin-top:0">One class session (about 45–50 min): 14 challenges in 6 rounds. Project it, play with the class, and mark every student as you go.</p>
+  <p class="hint" style="margin-top:0">Two ways to play: <b>class rounds</b> (14 challenges in 6 rounds, the whole class answers) and <b>🎯 individual turns</b> (2 exercises for each student, a mark saved for every student for your marks book).</p>
   <div class="two">
     <div><h3>Your classes</h3><div class="clist">${cls.length ? cls.map(([id, c]) => {
       const last = c.sessions[c.sessions.length - 1];
-      return `<div class="c"><span><b>${esc(c.name)}</b> · ${c.students.length} students${last ? ` · last session ${last.date}` : ""}</span>
+      return `<div class="c"><span><b>${esc(c.name)}</b>${c.roster ? " 📘" : ""} · ${c.students.length} students · ${c.students.length * 2} exercises${last ? ` · last session ${last.date}` : ""}</span>
       ${last ? `<button class="pri" onclick="startSession('${id}',false)">Continue</button>` : ""}<button onclick="startSession('${id}',true)">New session</button>
-      <button class="ghost" title="Edit" onclick="editClass('${id}')">✏️</button></div>`; }).join("") : `<p class="hint">No class yet. Add one on the right.</p>`}</div></div>
+      ${c.roster ? "" : `<button class="ghost" title="Edit" onclick="editClass('${id}')">✏️</button>`}</div>`; }).join("") : `<p class="hint">No class yet. Add one on the right.</p>`}</div></div>
     <div><h3>Add a class</h3>
       <label>Class name</label><input id="cName" placeholder="Grade 7 A">
       <label style="display:block;margin-top:.5rem">Students (one per line, first names or numbers)</label>
@@ -630,9 +647,9 @@ function startSession(id, fresh) {
   if (fresh || !s) { s = { id: "s" + Date.now().toString(36), date: new Date().toISOString().slice(0, 10), seed: Math.floor(Math.random() * 1e9), marks: {}, rev: {}, at: 0 }; c.sessions.push(s); }
   DB.last = id; save();
   const g = genSession(s.seed);
-  cur = { cls: id, ses: s.id, chs: g.chs, my: g.my, i: s.at || 0, st: {} };
+  cur = { cls: id, ses: s.id, chs: g.chs, my: g.my, i: s.at || 0, st: {}, mode: s.mode || "class" };
   $("#clsname").textContent = c.name + " · Mr. Ghozlan";
-  closeOv(); setTimer(cur.chs[cur.i].t); render();
+  closeOv(); if (cur.mode === "turns") { tState(); setTimer(45); } else setTimer(cur.chs[cur.i].t); render();
 }
 
 /* ---------------- report ---------------- */
@@ -679,7 +696,8 @@ function dl(blob, name) { const a = document.createElement("a"); a.href = URL.cr
 /* ---------------- menu ---------------- */
 function menu() {
   openOv(`<h2>☰ Menu</h2><div class="clist">
-    <div class="c"><span>📊 Report and marks of this session</span><button class="pri" onclick="report()">Open</button></div>
+    <div class="c"><span>📋 Individual marks (2 exercises per student) for the marks book</span><button class="pri" onclick="turnsReport()">Open</button></div>
+    <div class="c"><span>📊 Class rounds report (by objective)</span><button onclick="report()">Open</button></div>
     <div class="c"><span>🖨 Answer slips for students (4 per A4 page)</span><button onclick="closeOv();slips()">Print</button></div>
     <div class="c"><span>🏫 Change class or start a new session</span><button onclick="setup()">Classes</button></div>
     <div class="c"><span>💾 Save an offline copy of this lab (one file, works with no internet)</span><button onclick="dl(new Blob([PRISTINE],{type:'text/html'}),'mass-density-live-lab.html')">Save</button></div>
@@ -692,8 +710,147 @@ function keysHelp() {
   <kbd>F</kbd><span>full screen</span><kbd>Esc</kbd><span>close a window</span></div><p><button class="pri" onclick="closeOv()">OK</button></p>`);
 }
 
+
+/* ---------------- individual turns: 2 exercises per student, a mark for each ---------------- */
+const TT = { bal: "O1", conv: "O1", cyl: "O2", disp: "O2", rho: "O2", mass: "O2", unit: "O2", ident: "O3", fs: "O4" };
+const TTYPES = Object.keys(TT);
+const ITEMS = ["a bag of za'atar", "a pencil case", "a block of halloumi cheese", "a box of chalk", "a mobile phone", "a bag of lentils", "an orange", "a ceramic mug", "a pack of ka'ak", "a geometry set"];
+function sidOf(c, k) { return c.ids ? c.ids[k] : "#" + k; }
+function kOf(c, sid) { return c.ids ? c.ids.indexOf(sid) : +String(sid).slice(1); }
+function noOf(c, k) { return c.nos ? c.nos[k] : k + 1; }
+function makeTurns(ses, c) {
+  const R = rng((ses.seed ^ 0x5bd1e995) >>> 0), n = c.students.length;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const o1 = shuffle([...Array(n).keys()]), o2 = shuffle([...Array(n).keys()]);
+  if (n > 1 && o2[0] === o1[n - 1]) [o2[0], o2[1]] = [o2[1], o2[0]];
+  let ty = []; while (ty.length < 2 * n) ty = ty.concat(shuffle(TTYPES));
+  const first = {}, out = [];
+  o1.forEach((k, i) => { first[k] = ty[i]; out.push({ sid: sidOf(c, k), t: ty[i], s: Math.floor(R() * 1e9) }); });
+  o2.forEach((k, i) => { let t = ty[n + i]; if (t === first[k]) t = TTYPES[(TTYPES.indexOf(t) + 1 + Math.floor(R() * (TTYPES.length - 1))) % TTYPES.length]; out.push({ sid: sidOf(c, k), t, s: Math.floor(R() * 1e9) }); });
+  out.forEach((x, i) => x.u = "u" + i);
+  return out;
+}
+function genEx(t, seed) {
+  const R = rng(seed), pick = a => a[Math.floor(R() * a.length)], ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const SUB = TABLE.filter(x => x[0] !== "gold" && x[0] !== "silver");
+  switch (t) {
+    case "bal": { const m = ri(23, 199), o = pick(ITEMS); return { title: "Read the balance", q: `The balance is balanced. What is the mass of ${o}?`, m, label: o, ans: `${decompose(m).join(" g + ")} g = <b>${m} g</b>` }; }
+    case "conv": {
+      if (R() < .5) { const g = R() < .5 ? ri(110, 990) : ri(1050, 4950); return { title: "Grams to kilograms", q: `Hiba's school bag has a mass of <b>${g} g</b>. Write it in kilograms.`, big: `${g} g = ? kg`, ans: `${g} ÷ 1000 = <b>${fmt(g / 1000, 3)} kg</b>` }; }
+      const kg = R() < .5 ? ri(11, 49) / 10 : ri(1, 15) / 4; return { title: "Kilograms to grams", q: `A bag of Bekaa potatoes has a mass of <b>${kg} kg</b>. Write it in grams.`, big: `${kg} kg = ? g`, ans: `${kg} × 1000 = <b>${Math.round(kg * 1000)} g</b>` }; }
+    case "cyl": { let V; do V = ri(12, 96); while (V % 10 === 0); return { title: "Read the cylinder", q: "Read the volume of the water in the graduated cylinder.", V, ans: `V = <b>${V} mL</b> (read at the bottom of the meniscus)` }; }
+    case "disp": { const V1 = ri(20, 50), V = ri(6, 30); return { title: "Volume of a stone", q: `Before: V₁ = <b>${V1} mL</b>. Sami drops a stone into the cylinder. Read V₂ and find the volume of the stone in cm³.`, V1, V2: V1 + V, ans: `V₂ = ${V1 + V} mL · V = ${V1 + V} − ${V1} = <b>${V} cm³</b>` }; }
+    case "rho": case "ident": case "mass": {
+      const s = pick(SUB), V = pick([5, 10, 20, 25, 40, 50]), m = fmt(s[1] * V, 1);
+      if (t === "mass") return { title: "Find the mass", q: `A piece of <b>${s[0]}</b> (ρ = ${s[1]} g/cm³) has a volume of <b>${V} cm³</b>. Calculate its mass.`, big: `m = ρ × V = ?`, ans: `m = ${s[1]} × ${V} = <b>${m} g</b>` };
+      if (t === "rho") return { title: "Calculate the density", q: `An object has a mass m = <b>${m} g</b> and a volume V = <b>${V} cm³</b>. Calculate its density in g/cm³.`, big: `ρ = ${frac("m", "V")} = ?`, ans: `ρ = ${frac(m + " g", V + " cm³")} = <b>${s[1]} g/cm³</b>` };
+      return { title: "Which substance?", q: `A piece has m = <b>${m} g</b> and V = <b>${V} cm³</b>. Calculate ρ, then use the table to find the substance.`, table: true, big: `m = ${m} g · V = ${V} cm³`, ans: `ρ = ${m} ÷ ${V} = ${s[1]} g/cm³ → <b>${s[0]}</b>` };
+    }
+    case "unit": { const s = pick(SUB), k = Math.round(s[1] * 1000);
+      return R() < .5 ? { title: "Change the unit", q: `The density of ${s[0]} is <b>${s[1]} g/cm³</b>. Write it in kg/m³.`, big: `${s[1]} g/cm³ = ? kg/m³`, ans: `${s[1]} × 1000 = <b>${k} kg/m³</b>` }
+        : { title: "Change the unit", q: `The density of ${s[0]} is <b>${k} kg/m³</b>. Write it in g/cm³.`, big: `${k} kg/m³ = ? g/cm³`, ans: `${k} ÷ 1000 = <b>${s[1]} g/cm³</b>` }; }
+    case "fs": { const lq = R() < .6 ? "water" : "oil", L = LIQ[lq], ok = THINGS.filter(x => Math.abs(x.r - L.r) >= .05), th = pick(ok);
+      return { title: "Float or sink?", q: `This ${th.n} has m = <b>${th.m} g</b> and V = <b>${th.V} cm³</b>. Calculate its density. Does it float or sink in ${L.n} (ρ = ${L.r} g/cm³)?`, liq: lq, things: [THINGS.indexOf(th)],
+        ans: `ρ = ${th.m} ÷ ${th.V} = ${fmt(th.r, 2)} g/cm³ ${th.r < L.r ? "&lt;" : "&gt;"} ${L.r} → <b>${th.r < L.r ? "it floats" : "it sinks"}</b>` }; }
+  }
+}
+function decompIdx(m) { const out = []; let r = m; W.forEach((w, k) => { if (w <= r) { out.push(k); r -= w; } }); return out; }
+function turnSim(el, tu, ex, rev) {
+  const base = { x: 260, yb: 520, h: 420, max: 100, minor: 1, mid: 5, major: 10, lens: [620] };
+  switch (tu.t) {
+    case "bal": el.innerHTML = `<svg class="s" viewBox="60 40 780 520"></svg>`; balanceDraw(el.querySelector("svg"), 0, decompIdx(ex.m), ex.m, ex.label); break;
+    case "cyl": el.innerHTML = `<svg class="s" viewBox="0 0 900 560">${cylSVG(Object.assign({}, base, { level: ex.V }))}</svg>`; break;
+    case "disp": el.innerHTML = `<svg class="s" viewBox="0 0 900 560">${cylSVG(Object.assign({}, base, { level: ex.V2, piece: `<path d="M${base.x + 22},${base.yb - 6} q-4,-34 26,-40 q34,-4 40,24 q6,20 -16,22 z" fill="#8c8576" stroke="#3d4a56" stroke-width="3"/>` }))}</svg>
+      <div class="mq" style="font-size:1.4rem">Before: V₁ = ${ex.V1} mL</div>`; break;
+    case "fs": simFS(el, { liq: ex.liq, things: ex.things, id: "T" + tu.u }); el.querySelector(".tools").style.display = "none"; break;
+    default: el.innerHTML = `<div class="bigex">${ex.big || ""}</div>${ex.table ? tableHTML(rev ? (ex.ans.match(/<b>(\w+)<\/b>$/) || [])[1] : null) : ""}`;
+  }
+}
+function tState() { const c = curCls(), s = curSes(); if (!s.turns || s.turns.length === 0) { s.turns = makeTurns(s, c); s.tm = {}; s.trev = {}; s.ti = 0; save(); } s.tm = s.tm || {}; s.trev = s.trev || {}; return { c, s }; }
+function renderTurn() {
+  const { c, s } = tState(), N = s.turns.length; s.ti = Math.max(0, Math.min(N - 1, s.ti || 0)); save();
+  const tu = s.turns[s.ti], k = kOf(c, tu.sid), ex = genEx(tu.t, tu.s), rev = !!s.trev[tu.u], v = s.tm[tu.u];
+  const mine = s.turns.filter(x => x.sid === tu.sid), which = mine.indexOf(tu) + 1, marked = s.turns.filter(x => s.tm[x.u] !== undefined).length;
+  navPills();
+  cur.st.dropIt = null; turnSim($("#sim"), tu, ex, rev);
+  const nm = k >= 0 ? c.students[k] : "(not in the list)";
+  $("#card").innerHTML = `
+    <div class="tag">Turn ${s.ti + 1} / ${N} <b>${TT[tu.t]} · ${OBJ[TT[tu.t]]}</b></div>
+    <div class="who"><span class="no">${esc(c.name)} · No ${k >= 0 ? noOf(c, k) : "?"} · exercise ${which} of 2</span><bdi dir="auto">🎯 ${esc(nm)}</bdi></div>
+    <h2>${ex.title}</h2>
+    <div class="q">${ex.q}</div>
+    <div class="ans ${rev ? "show" : ""}" id="ans">${ex.ans}</div>
+    <div class="markrow">
+      <button class="b1 ${v === 1 ? "on" : ""}" data-v="1">✓ Correct<small>key 1</small></button>
+      <button class="b05 ${v === .5 ? "on" : ""}" data-v=".5">½ Partly<small>key 2</small></button>
+      <button class="b0 ${v === 0 ? "on" : ""}" data-v="0">✗ Wrong<small>key 0</small></button>
+      <button class="ba ${v === "a" ? "on" : ""}" data-v="a">Absent<small>key A</small></button></div>
+    <div class="ctl"><button class="pri" id="bRev">${rev ? "🙈 Hide answer" : "👀 Reveal answer"} <small>(R)</small></button><button id="bSkip" title="Move this turn to the end">⤵ Later <small>(S)</small></button><button id="bTRep">📋 Marks</button></div>
+    <div class="nav"><button id="bPrev">◀ Back</button><button class="pri" id="bNext">Next ▶</button><span class="count">${marked} / ${N} marked</span></div>
+    <div class="prog"><i style="width:${100 * marked / N}%"></i></div>`;
+  $("#card").querySelector(".markrow").onclick = e => { const b = e.target.closest("button"); if (b) markTurn(b.dataset.v === "a" ? "a" : +b.dataset.v); };
+  $("#bRev").onclick = turnReveal; $("#bSkip").onclick = turnLater; $("#bTRep").onclick = turnsReport;
+  $("#bPrev").onclick = () => turnGo(s.ti - 1); $("#bNext").onclick = () => turnGo(s.ti + 1);
+}
+function turnGo(i) { const { s } = tState(); if (i < 0 || i >= s.turns.length) { if (i >= s.turns.length) turnsReport(); return; } s.ti = i; save(); setTimer(45); renderTurn(); }
+function turnReveal() { const { s } = tState(), tu = s.turns[s.ti]; s.trev[tu.u] = !s.trev[tu.u]; save();
+  if (s.trev[tu.u]) { stopTimer(); if (tu.t === "fs" && cur.st.dropIt) { cur.st.dropIt(); $("#ans").classList.add("show"); $("#bRev").innerHTML = "🙈 Hide answer <small>(R)</small>"; return; } }
+  renderTurn(); }
+function markTurn(v) {
+  const { c, s } = tState(), tu = s.turns[s.ti];
+  if (v === "a") { s.turns.forEach(x => { if (x.sid === tu.sid) s.tm[x.u] = "a"; }); } else s.tm[tu.u] = v;
+  save(); stopTimer();
+  if (v === 1) { beep(784, .12); setTimeout(() => beep(988, .18), 110); banner("✓ Correct!"); } else if (v === .5) { beep(600, .15); banner("½ Partly", "var(--amber)"); } else if (v === 0) { beep(260, .25, "triangle"); banner("✗ Not this time", "var(--red)"); } else banner("Absent", "var(--grey)");
+  renderTurn();
+  clearTimeout(cur.st.auto); cur.st.auto = setTimeout(() => {
+    const N = s.turns.length; for (let d = 1; d <= N; d++) { const j = (s.ti + d) % N; if (s.tm[s.turns[j].u] === undefined) { turnGo(j); return; } }
+    turnsReport(); confetti(); tada(); }, 900);
+}
+function turnLater() { const { s } = tState(); const t = s.turns.splice(s.ti, 1)[0]; s.turns.push(t); save(); setTimer(45); renderTurn(); }
+function turnRows() {
+  const { c, s } = tState();
+  return c.students.map((n, k) => { const sid = sidOf(c, k), mine = s.turns.filter(x => x.sid === sid), ms = mine.map(x => s.tm[x.u]);
+    const nums = ms.filter(x => typeof x === "number"), allAbs = ms.length && ms.every(x => x === "a");
+    const raw = nums.reduce((a, b) => a + b, 0), mark = allAbs ? "abs" : nums.length ? fmt(raw, 1) : "";
+    return { id: c.ids ? c.ids[k] : "", no: noOf(c, k), n, types: mine.map(x => x.t), ms, raw, mark, left: ms.filter(x => x === undefined).length }; });
+}
+const TNAME = { bal: "balance", conv: "mass units", cyl: "cylinder", disp: "stone volume", rho: "density", mass: "mass from ρ", unit: "ρ units", ident: "identify", fs: "float/sink" };
+function turnsReport() {
+  const { c, s } = tState(), rows = turnRows(), left = rows.reduce((a, r) => a + r.left, 0);
+  const show = v => v === undefined ? "–" : v === "a" ? "abs" : v === 1 ? "✓ 1" : v === .5 ? "½" : "✗ 0";
+  openOv(`<h2>📋 Individual marks · ${esc(c.name)} · ${s.date} · Mass &amp; density lab (/2)</h2>
+  ${left ? `<p class="privacy" style="background:#fff1cc">⚠️ ${left} exercise(s) are not marked yet. Unmarked exercises count as nothing until you mark them.</p>` : `<p class="privacy">✅ Every exercise is marked.</p>`}
+  <table class="rep"><tr><th>No</th><th>Student</th><th>Exercise 1</th><th>Exercise 2</th><th>Mark / 2</th></tr>
+  ${rows.map(r => `<tr><td>${r.no}</td><td dir="auto" style="text-align:right">${esc(r.n)}</td><td>${show(r.ms[0])} <small>${TNAME[r.types[0]] || ""}</small></td><td>${show(r.ms[1])} <small>${TNAME[r.types[1]] || ""}</small></td><td><b>${r.mark}</b></td></tr>`).join("")}</table>
+  <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap"><button class="pri" onclick="turnsCSV()">⬇ Download for the marks book (CSV)</button>
+  <button onclick="copyColumn()">📋 Copy the marks column</button><button onclick="closeOv()">Back to the lab</button></div>
+  <p class="hint">The marks stay saved in this browser. The CSV has StudentID, Class, No, Name and the mark out of 2 (abs = absent), in the same order as your marks book.</p>`);
+}
+function turnsCSV() {
+  const { c, s } = tState(), rows = turnRows();
+  const head = ["StudentID", "Class", "No", "Name", "Exercise 1", "Mark 1", "Exercise 2", "Mark 2", "Raw", "Max", "Mark", "Assessment", "Category", "Date"];
+  const val = v => v === undefined ? "" : v === "a" ? "abs" : v;
+  const lines = [head, ...rows.map(r => [r.id, c.name, r.no, r.n, TNAME[r.types[0]] || "", val(r.ms[0]), TNAME[r.types[1]] || "", val(r.ms[1]), r.mark === "abs" || r.mark === "" ? "" : r.raw, 2, r.mark, "Live lab: mass and density", "Interactive Labs", s.date])];
+  const txt = "﻿" + lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  dl(new Blob([txt], { type: "text/csv" }), `${c.name.replace(/\W+/g, "-")}-mass-density-lab-${s.date}.csv`);
+}
+function copyColumn() {
+  const txt = turnRows().map(r => r.mark).join("\n");
+  const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} ta.remove();
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(txt).then(() => banner("📋 Copied")).catch(() => {}); else banner(ok ? "📋 Copied: paste it in the marks book" : "Copy failed: use the CSV");
+}
+function navPills() {
+  const ses = curSes();
+  $("#rounds").innerHTML = ROUNDS.map(r => { const idx = cur.chs.findIndex(c => c.r === r.id);
+    return `<button data-i="${idx}" class="${cur.mode !== "turns" && cur.chs[cur.i].r === r.id ? "on" : ""}">${r.name}</button>`; }).join("") +
+    `<button data-i="turns" class="${cur.mode === "turns" ? "on" : ""}">🎯 Individual turns</button>`;
+}
+function setMode(m) { cur.mode = m; const s = curSes(); s.mode = m; save(); drawer(false);
+  if (m === "turns") { tState(); setTimer(45); renderTurn(); } else { setTimer(cur.chs[cur.i].t); render(); } }
+
 /* ---------------- events ---------------- */
-$("#rounds").onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
+$("#rounds").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.i === "turns") setMode("turns"); else { cur.mode = "class"; curSes().mode = "class"; save(); go(+b.dataset.i); } };
 $("#timer").onclick = toggleTimer;
 $("#bFull").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
 $("#bSnd").onclick = () => { DB.sound = !DB.sound; save(); $("#bSnd").textContent = DB.sound ? "🔊" : "🔇"; };
@@ -704,6 +861,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") { if ($("#ov").classList.contains("show") && cur.cls) closeOv(); drawer(false); return; }
   if ($("#ov").classList.contains("show") || !cur.cls) return;
   const k = e.key.toLowerCase();
+  if (cur.mode === "turns") { const s = curSes();
+    if (k === "arrowright") turnGo(s.ti + 1); else if (k === "arrowleft") turnGo(s.ti - 1); else if (k === "r") turnReveal(); else if (k === "1") markTurn(1);
+    else if (k === "2") markTurn(.5); else if (k === "0") markTurn(0); else if (k === "a") markTurn("a"); else if (k === "s") turnLater(); else if (k === "t") toggleTimer(); else if (k === "f") $("#bFull").click();
+    return; }
   if (k === "arrowright") go(cur.i + 1); else if (k === "arrowleft") go(cur.i - 1);
   else if (k === "r") reveal(); else if (k === "p") picker(); else if (k === "t") toggleTimer(); else if (k === "f") $("#bFull").click();
   else if (k === "m") drawer(!$("#drawer").classList.contains("open")); else if (k === "d" && cur.st.dropIt) cur.st.dropIt();
