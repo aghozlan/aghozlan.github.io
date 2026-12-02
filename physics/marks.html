@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Marks Inbox</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background: #fbf8f2; color: #1b2a3a; font-size: 16px; }
+header { background: #1b2a3a; color: #fff; padding: .7rem 1rem; }
+header h1 { margin: 0; font-size: 1.3rem; } header p { margin: .1rem 0 0; opacity: .8; font-size: .9rem; }
+main { padding: .8rem; max-width: 46rem; margin: 0 auto; }
+.card { background: #fff; border: 2px solid #d9e1ea; border-radius: .9rem; padding: .7rem .9rem; margin: .6rem 0; }
+.new { border-color: #1e9e57; background: #f1fbf4; }
+button { font: inherit; border: 2px solid #c9d3de; background: #fff; border-radius: .6rem; padding: .45rem .8rem; margin: .2rem .2rem .2rem 0; cursor: pointer; }
+.pri { background: #0f8b8d; border-color: #0f8b8d; color: #fff; font-weight: 700; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { border: 1px solid #d9e1ea; padding: .25rem .4rem; text-align: center; }
+th { background: #e2f4f3; }
+.y { color: #1e9e57; font-weight: 800; } .n { color: #d23b3b; font-weight: 800; } .a { color: #9aa6b2; }
+input, textarea { font: inherit; width: 100%; padding: .4rem; }
+.muted { color: #5b6b7c; font-size: .9rem; }
+</style>
+</head>
+<body>
+<header><h1>📥 Marks Inbox · Mr. Ghozlan</h1><p>Marks scanned from the class labs. They stay on this phone only.</p></header>
+<main>
+  <div id="now"></div>
+  <div class="card"><b>Type a code</b> <span class="muted">(if you wrote it down instead of scanning)</span>
+    <input id="code" placeholder="MDL1.7A.20261202.R.10a1…"><button class="pri" id="add">Add</button></div>
+  <h2 style="font-size:1.1rem;margin:1rem 0 .3rem">Saved on this phone</h2>
+  <div id="list"></div>
+  <p><button id="all">⬇ Download all (CSV)</button> <button id="clear">🗑 Clear the inbox</button></p>
+  <p class="muted">Student IDs follow your marks book (7A-01, 7A-02 …). No names are sent: the code holds only the section, the date and the grades. Nothing leaves this phone unless you download or copy it.</p>
+</main>
+<script>
+"use strict";
+var LABS = { MDL: { title: "Live lab: mass and density", per: 2, category: "Interactive Labs" } };
+var KEY = "ghozlan.marksInbox.v1", BOX = [];
+try { BOX = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { BOX = []; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(BOX)); return true; } catch (e) { return false; } }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function parse(p) {
+  var m = /^([A-Z]+)(\d+)\.([A-Za-z0-9]+)\.(\d{8})\.([RN])\.([01a\-]+)$/.exec(String(p).trim());
+  if (!m || !LABS[m[1]]) return null;
+  var lab = LABS[m[1]], per = lab.per, code = m[6], st = [];
+  for (var i = 0; i * per < code.length; i++) {
+    var gs = code.substr(i * per, per).split(""), nums = gs.filter(function (g) { return g === "0" || g === "1"; });
+    var abs = gs.every(function (g) { return g === "a"; }), tot = nums.reduce(function (a, b) { return a + Number(b); }, 0);
+    st.push({ id: m[5] === "R" ? m[3] + "-" + ("0" + (i + 1)).slice(-2) : "#" + (i + 1), no: i + 1, gs: gs, mark: abs ? "abs" : nums.length ? String(tot) : "" });
+  }
+  var d = m[4];
+  return { raw: String(p).trim(), lab: m[1], title: lab.title, category: lab.category, per: per, section: m[3], date: d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6), students: st };
+}
+function upsert(r) { // one entry per lab + section + date: a newer scan replaces the older one
+  BOX = BOX.filter(function (x) { var y = parse(x.raw); return !(y && y.lab === r.lab && y.section === r.section && y.date === r.date); });
+  BOX.unshift({ raw: r.raw, at: new Date().toISOString() }); return save();
+}
+function table(r) {
+  var h = '<table><tr><th>ID</th>'; for (var j = 1; j <= r.per; j++) h += '<th>Ex ' + j + '</th>'; h += '<th>Mark / ' + r.per + '</th></tr>';
+  r.students.forEach(function (s) { h += '<tr><td>' + s.id + '</td>' + s.gs.map(function (g) { return '<td class="' + (g === "1" ? "y" : g === "0" ? "n" : "a") + '">' + (g === "-" ? "–" : g === "a" ? "abs" : g) + '</td>'; }).join("") + '<td><b>' + s.mark + '</b></td></tr>'; });
+  return h + '</table>';
+}
+function summary(r) { var g = 0, t = 0; r.students.forEach(function (s) { s.gs.forEach(function (x) { t++; if (x !== "-") g++; }); }); return g + " / " + t + " graded"; }
+function csvOf(list) {
+  var lines = [["StudentID", "Class", "Assessment", "Category", "Date", "Mark", "Max"].concat(["Ex 1", "Ex 2"])];
+  list.forEach(function (r) { r.students.forEach(function (s) { lines.push([s.id, r.section, r.title, r.category, r.date, s.mark, r.per].concat(s.gs.map(function (g) { return g === "-" ? "" : g === "a" ? "abs" : g; }))); }); });
+  return "﻿" + lines.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+}
+function download(text, name) { try { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); } catch (e) { alert("Download failed: use Copy instead."); } }
+function copy(text) { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); alert("Copied."); } catch (e) {} t.remove(); }
+function render() {
+  var L = $("list"); L.innerHTML = BOX.length ? "" : '<p class="muted">Nothing saved yet. Scan the QR code shown by the lab.</p>';
+  BOX.forEach(function (x, i) { var r = parse(x.raw); if (!r) return;
+    var d = document.createElement("div"); d.className = "card";
+    d.innerHTML = '<b>' + esc(r.title) + ' · ' + esc(r.section) + ' · ' + r.date + '</b><div class="muted">' + summary(r) + ' · scanned ' + x.at.slice(0, 16).replace("T", " ") + '</div>' +
+      '<button data-a="show">👁 Show</button><button data-a="csv" class="pri">⬇ CSV</button><button data-a="col">📋 Copy marks</button><button data-a="del">✕</button><div class="t" style="display:none;margin-top:.4rem">' + table(r) + '</div>';
+    d.onclick = function (e) { var a = e.target.getAttribute("data-a"); if (!a) return;
+      if (a === "show") { var t = d.querySelector(".t"); t.style.display = t.style.display === "none" ? "block" : "none"; }
+      if (a === "csv") download(csvOf([r]), r.section + "-" + r.lab + "-" + r.date + ".csv");
+      if (a === "col") copy(r.students.map(function (s) { return s.mark; }).join("\n"));
+      if (a === "del" && confirm("Remove this entry from the phone?")) { BOX.splice(i, 1); save(); render(); } };
+    L.appendChild(d); });
+}
+function $(id) { return document.getElementById(id); }
+function take(p, src) {
+  var r = parse(p); if (!r) { $("now").innerHTML = '<div class="card" style="border-color:#d23b3b">⚠️ This code is not a valid lab code.</div>'; return; }
+  var ok = upsert(r);
+  $("now").innerHTML = '<div class="card new">✅ <b>' + (ok ? "Saved on this phone" : "Received (this browser cannot save: download it now)") + '</b><br>' + esc(r.title) + ' · ' + esc(r.section) + ' · ' + r.date + ' · ' + summary(r) +
+    '<p><button class="pri" id="nCsv">⬇ CSV for the marks book</button><button id="nCol">📋 Copy the marks column</button></p>' + table(r) + '</div>';
+  $("nCsv").onclick = function () { download(csvOf([r]), r.section + "-" + r.lab + "-" + r.date + ".csv"); };
+  $("nCol").onclick = function () { copy(r.students.map(function (s) { return s.mark; }).join("\n")); };
+  render();
+}
+$("add").onclick = function () { take($("code").value, "typed"); };
+$("all").onclick = function () { var list = BOX.map(function (x) { return parse(x.raw); }).filter(Boolean); if (!list.length) return; download(csvOf(list), "marks-inbox-all.csv"); };
+$("clear").onclick = function () { if (confirm("Delete every saved entry on this phone?")) { BOX = []; save(); render(); $("now").innerHTML = ""; } };
+if (location.hash.length > 1) { take(decodeURIComponent(location.hash.slice(1))); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+render();
+</script>
+</body>
+</html>
