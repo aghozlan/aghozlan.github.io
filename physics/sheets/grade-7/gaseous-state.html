@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gaseous State: Grade 7 Physics</title>
+
+
+<style>
+
+
+:root { --ink:#1d2433; --muted:#4a5568; --blue:#1f6fb2; --blue-soft:#e8f1fb; --sun:#f6b93b; --sun-soft:#fff6e0;
+        --green:#1e8e3e; --red:#d63031; --line:#c9d3df; }
+* { box-sizing: border-box; }
+html { background:#eef1f5; }
+body { margin:0 auto; max-width:880px; background:#fff; color:var(--ink);
+       font-family:"Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size:12pt; line-height:1.35; padding:22px 30px 30px; }
+p { margin:4px 0; }
+header.top { display:flex; align-items:center; gap:10px; border-bottom:4px solid var(--blue); padding-bottom:6px; }
+.head-text { flex:1; }
+.head-art { flex:0 0 190px; position:relative; }
+.head-art svg { display:block; width:100%; height:auto; }
+.bubble { position:absolute; right:-4px; top:-2px; background:#fff; border:2px solid var(--blue); border-radius:10px;
+          padding:2px 8px; font-size:12pt; font-weight:700; color:var(--blue); }
+.kicker { font-size:12pt; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:700; }
+h1 { font-size:20pt; margin:2px 0 6px; line-height:1.15; }
+.fields { display:flex; flex-wrap:wrap; gap:6px 22px; font-size:12pt; }
+.blank { display:inline-block; min-width:140px; border-bottom:1px solid var(--ink); }
+.box { border:1.5px solid var(--line); border-left:7px solid var(--blue); background:var(--blue-soft);
+       padding:6px 12px; margin:10px 0; break-inside:avoid; }
+.fact { border:2px dashed var(--sun); background:var(--sun-soft); border-radius:12px; padding:6px 12px; margin:8px 0; break-inside:avoid; }
+.fact b.t { color:#9a6400; margin-right:4px; }
+.teaser { border:2px solid #6c3483; background:#f5eefa; border-radius:12px; padding:6px 10px; margin-top:6px; }
+.teaser b { color:#6c3483; }
+section.exercise { margin-top:14px; }
+.ex-head { display:flex; align-items:center; gap:10px; margin-bottom:4px; break-after:avoid; }
+.ex-num { flex:0 0 auto; background:var(--blue); color:#fff; font-weight:800; font-size:17pt; width:38px; height:38px;
+          border-radius:10px; text-align:center; line-height:38px; }
+.ex-head h2 { margin:0; font-size:16pt; line-height:1.2; }
+.ex-head .sub { display:block; font-size:12pt; font-weight:500; color:var(--muted); }
+.grid { display:grid; gap:7px; margin:6px 0; }
+.g4 { grid-template-columns:repeat(4, minmax(0,1fr)); }
+.g3 { grid-template-columns:repeat(3, minmax(0,1fr)); }
+.g2 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+.span2 { grid-column:span 2; margin:0; align-self:center; }
+.card { border:1.5px solid var(--line); border-radius:10px; padding:4px; background:#fff; break-inside:avoid; }
+.card.note { display:block; padding:8px; line-height:1.9; align-self:center; }
+.card > svg, figure > svg { display:block; width:100%; height:auto; }
+.cap { font-size:12pt; text-align:center; margin-top:2px; line-height:1.25; }
+.cap b { color:var(--blue); }
+.check { display:flex; justify-content:center; gap:8px; margin-top:2px; font-size:12pt; align-items:center; }
+.check b { color:var(--blue); margin-right:2px; }
+.check span::before { content:""; display:inline-block; width:13px; height:13px; border:2px solid var(--ink); border-radius:3px; margin-right:3px; vertical-align:-2px; }
+figure { margin:6px 0; break-inside:avoid; }
+figure.panel { border:1.5px solid var(--line); border-radius:10px; padding:4px; }
+figcaption { font-size:12pt; color:var(--muted); text-align:center; margin-top:2px; }
+ol.q { padding-left:24px; margin:4px 0; }
+ol.q > li { margin:3px 0; }
+ol.q.inline { display:flex; flex-wrap:wrap; gap:4px 34px; padding-left:24px; }
+.ans { display:block; border-bottom:1.3px dotted #8a96a6; height:1.3em; }
+.fill { display:inline-block; min-width:100px; border-bottom:1.3px dotted #8a96a6; height:1.1em; }
+.part { font-weight:700; font-size:13pt; margin:8px 0 2px; break-after:avoid; }
+.part span { display:inline-block; background:var(--blue); color:#fff; border-radius:6px; padding:0 7px; margin-right:6px; }
+.part span.plain { background:none; color:var(--ink); font-weight:400; padding:0; font-size:12pt; }
+.row { display:flex; gap:12px; align-items:flex-start; break-inside:avoid; }
+.row > .grow { flex:1; min-width:0; }
+.row > .side { flex:0 0 50%; }
+.row > .side.wide { flex-basis:57%; }
+.row > .side.narrow { flex-basis:42%; }
+.key h3 { color:var(--green); font-size:14pt; margin:10px 0 4px; break-after:avoid; }
+.key ul { padding-left:20px; margin:4px 0; }
+.key li { margin:2px 0; }
+@media (max-width:680px) { body { padding:14px; } .g4 { grid-template-columns:repeat(2,1fr); } .row, header.top { flex-direction:column; }
+  .row > .side { width:100%; } .head-art { flex-basis:auto; width:200px; } }
+@page { size:A4; margin:10mm 10mm; }
+@media print { html { background:#fff; } body { max-width:none; padding:0; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+
+figure.narrow > svg { width:82%; margin:0 auto; }
+figure.slim > svg { width:62%; margin:0 auto; }
+section.exercise { break-inside:auto; }
+.ex-head + * { break-before:avoid; }
+
+.g4.det { grid-template-columns:repeat(3, minmax(0,1fr)) minmax(0,1.5fr); }
+table.data { border-collapse:collapse; margin:6px auto; font-size:12pt; }
+table.data th, table.data td { border:1.3px solid var(--ink); padding:4px 10px; text-align:center; min-width:70px; }
+table.data th { background:var(--blue-soft); }
+table.data td.f { background:#fff; min-width:90px; }
+.formula { font-size:15pt; font-weight:700; text-align:center; color:var(--blue); margin:2px 0; }
+.leg1 { color:#0a8f4a; font-weight:700; } .leg2 { color:#1f6fb2; font-weight:700; }
+.pair { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr); gap:8px; align-items:center; width:70%; margin:0 auto; break-inside:avoid; }
+.pair3 { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,0.85fr) minmax(0,0.85fr); gap:8px; align-items:center; }
+
+.row > .side.scr { flex-basis:58%; }
+.row .grow table.data th, .row .grow table.data td { min-width:0; padding:4px 6px; }
+.row .grow table.data td.f { width:22%; height:40px; }
+table.data { break-inside:avoid; }
+.newpage { break-before:page; }
+table.data td.t { min-width:70px; }
+
+.keep { break-inside:avoid; }
+.concept { border:2px solid var(--line); border-radius:14px; padding:8px 12px; margin:10px 0; break-inside:avoid; }
+.concept.ser { border-color:#f0b35a; background:#fffaf1; }
+.concept.par { border-color:#9dbbe0; background:#f6f9fe; }
+.concept h2 { margin:0 0 4px; font-size:16pt; }
+.concept.ser h2 { color:#b36b00; } .concept.par h2 { color:var(--blue); }
+.idea { display:flex; gap:10px; align-items:flex-start; margin:4px 0; }
+.idea .ic { flex:0 0 34px; height:34px; border-radius:50%; color:#fff; font-weight:800; text-align:center; line-height:34px; font-size:14pt; }
+.ser .ic { background:#f39c12; } .par .ic { background:var(--blue); }
+.law { font-weight:700; text-align:center; font-size:13pt; margin:6px 0 2px; padding:4px; border-radius:8px; background:#fff; border:1.5px dashed var(--line); }
+.red { color:#d63031; font-weight:700; } .bl { color:#1f6fb2; font-weight:700; }
+.opts { display:flex; justify-content:center; gap:10px; margin-top:2px; font-size:12pt; }
+.opts span::before { content:""; display:inline-block; width:13px; height:13px; border:2px solid var(--ink); border-radius:3px; margin-right:4px; vertical-align:-2px; }
+
+.concept { padding:6px 10px; margin:8px 0; }
+.concept .grid { gap:5px; margin:4px 0; }
+.concept .card { padding:2px; border:none; background:transparent; }
+.concept .idea { margin:2px 0; line-height:1.3; }
+.concept .law { margin:4px 0 0; padding:2px; }
+.concept h2 { font-size:15pt; margin:0 0 2px; }
+.concept.par { break-inside:auto; } .concept.par .grid { break-inside:avoid; }
+figure.w72 > svg { width:72%; margin:0 auto; }
+.cards { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:8px 0; }
+.tk { border:2px solid var(--line); border-radius:12px; padding:4px 10px 6px; break-inside:avoid; }
+.tk.s { border-color:#9aa3ad; background:#f6f7f8; } .tk.l { border-color:#7cc4f0; background:#f1f9fe; } .tk.p { border-color:#e3c27a; background:#fffaf0; }
+.tk h3 { margin:0; font-size:14pt; text-align:center; }
+.tk > svg { display:block; height:54px; width:auto; margin:2px auto; }
+.tk ul { margin:2px 0 0; padding-left:16px; } .tk li { margin:1px 0; line-height:1.3; }
+.yes { color:#1e8e3e; font-weight:800; } .no { color:#d63031; font-weight:800; }
+.sec { display:flex; align-items:center; gap:10px; margin:12px 0 4px; break-after:avoid; }
+.sec .ex-num { background:#0e7c6b; }
+.sec h2 { margin:0; font-size:16pt; }
+.def { border-left:7px solid #0e7c6b; background:#e9f7f4; padding:5px 12px; border-radius:6px; margin:6px 0; break-inside:avoid; }
+.work { border:2px solid #0e7c6b; border-radius:10px; padding:5px 10px; margin:6px 0; background:#fff; break-inside:avoid; }
+.work b.t { color:#0e7c6b; }
+.steps { padding-left:22px; margin:4px 0; } .steps li { margin:2px 0; }
+.solids { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px; margin:6px 0; }
+.sc { border:1.5px solid var(--line); border-radius:10px; padding:4px 6px 6px; break-inside:avoid; }
+.sc h4 { margin:0; text-align:center; font-size:13pt; color:#0e7c6b; }
+.sc > svg { display:block; width:100%; height:92px; }
+.sc .f { text-align:center; font-size:14pt; margin:2px 0; }
+.sc .ex { font-size:12pt; line-height:1.3; }
+.match { width:100%; border-collapse:collapse; font-size:12pt; }
+.match td { border:1.3px solid var(--line); padding:3px 8px; }
+.pts { float:right; font-weight:700; color:#0e7c6b; }
+.assess { border:3px solid #0e7c6b; border-radius:14px; padding:6px 12px 8px; margin-top:8px; }
+.assess h2 { margin:0 0 2px; font-size:17pt; color:#0e7c6b; }
+.score { float:right; border:2px solid #0e7c6b; border-radius:8px; padding:2px 10px; font-weight:800; font-size:14pt; }
+.screen-only { border:2px dashed #0e7c6b; border-radius:12px; padding:8px 12px; margin:10px 0; background:#f3fbf9; }
+.screen-only h3 { margin:0 0 4px; color:#0e7c6b; }
+.lab-btn { font:inherit; font-size:12pt; padding:5px 10px; margin:3px; border-radius:8px; border:2px solid #0e7c6b; background:#fff; cursor:pointer; }
+.lab-btn:hover { background:#e9f7f4; }
+@media print { .screen-only { display:none !important; } }
+
+figure.w80 > svg { width:80%; margin:0 auto; }
+.g4 { grid-template-columns:repeat(4, minmax(0,1fr)); }
+figure.w64 > svg { width:64%; margin:0 auto; }
+.row > .side.pr { flex-basis:53%; } .row > .side.pr > svg { width:100%; display:block; }
+.row > .side.ov { flex-basis:40%; }
+.assess { break-before:page; }
+.pts { margin-left:12px; }
+.rules { width:100%; border-collapse:collapse; font-size:12pt; margin:6px 0; }
+.rules th, .rules td { border:1.5px solid var(--line); padding:4px 8px; vertical-align:top; }
+.rules th { background:#e8f1fb; }
+.rules th.s { background:#fff1dc; color:#b36b00; } .rules th.p { background:#e3eefb; color:#1f6fb2; }
+.rules td.h { font-weight:700; background:#f7f9fc; width:17%; }
+.think { border-left:7px solid #8e44ad; background:#f5eefa; padding:5px 12px; border-radius:6px; margin:6px 0; break-inside:avoid; }
+.think b.t { color:#6c3483; }
+.eq { display:block; border-bottom:1.3px dotted #8a96a6; height:1.5em; margin-top:2px; }
+.eqlab { font-weight:700; font-size:12pt; color:#c0392b; }
+.data-line { background:#fff8e6; border:1.5px solid #f0c36d; border-radius:8px; padding:3px 10px; margin:4px 0; }
+
+body { font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.cmp { width:100%; border-collapse:collapse; font-size:12pt; margin:6px 0; break-inside:avoid; }
+.cmp th, .cmp td { border:1.5px solid #c9d3df; padding:3px 7px; vertical-align:middle; text-align:center; }
+.cmp th { color:#fff; font-size:13pt; } .cmp th.dc { background:#1f6fb2; } .cmp th.ac { background:#d35400; } .cmp th.k { background:#1d2433; }
+.cmp td.k { background:#f2f4f7; font-weight:700; text-align:left; width:19%; }
+.cmp td > svg { display:block; height:84px; width:auto; margin:0 auto; }
+.four { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; margin:6px 0; }
+.four div { border:2px solid #d35400; border-radius:10px; padding:4px 8px; background:#fff7f0; break-inside:avoid; }
+.four h4 { margin:0; color:#d35400; font-size:13pt; }
+.four .f { text-align:center; font-size:13pt; margin:3px 0; }
+.mx { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0; }
+.mx div { border-radius:10px; padding:5px 10px; break-inside:avoid; }
+.mx .m { border:2px solid #c0392b; background:#fff1f0; } .mx .e { border:2px solid #1e8e3e; background:#effaf2; }
+.mx h4 { margin:0 0 2px; font-size:13pt; } .mx .m h4 { color:#c0392b; } .mx .e h4 { color:#1e8e3e; }
+.sets { font-size:12pt; text-align:center; font-weight:700; color:#1d2433; margin-top:2px; }
+.scr6 { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:5px; }
+.scr6 .card, .g3 .card, .g4 .card { text-align:center; }
+.lab-sim { border:2px dashed #d35400; border-radius:12px; padding:8px 12px; margin:10px 0; background:#fffaf5; }
+.lab-sim h3 { margin:0 0 4px; color:#d35400; }
+.lab-sim label { margin-right:10px; white-space:nowrap; }
+.lab-sim select, .lab-sim input { font:inherit; font-size:12pt; }
+@media print { .lab-sim { display:none !important; } }
+.pts { float:right; font-weight:700; color:#0e7c6b; margin-left:10px; }
+table.ms { border-collapse:collapse; width:100%; font-size:12pt; margin:4px 0; }
+table.ms th, table.ms td { border:1.3px solid #c9d3df; padding:3px 7px; vertical-align:top; }
+table.ms th { background:#e9f7f4; text-align:left; } table.ms td.p { width:52px; text-align:center; font-weight:700; color:#0e7c6b; }
+table.ms tr.tot td { background:#f2f4f7; font-weight:700; }
+sub { font-size:100%; vertical-align:-0.3em; line-height:0; }
+
+.pair2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.pair2 svg { display:block; height:92px; width:auto; margin:0 auto; }
+.ex1 .card { padding:2px; } .ex1 { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
+.tf { width:100%; border-collapse:collapse; font-size:12pt; }
+.tf td, .tf th { border:1.3px solid #c9d3df; padding:3px 8px; vertical-align:top; }
+.tf th { background:#fff3e8; text-align:left; }
+.tf td.c { width:46px; text-align:center; font-weight:700; }
+.tf td.fix { width:34%; }
+.ex-head h2 { flex:1; } .ex-head h2 .pts { float:right; margin-left:12px; color:#0e7c6b; }
+.tk3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:8px 0; }
+.tk { border:2px solid #c9d3df; border-radius:12px; padding:5px 10px; break-inside:avoid; }
+.tk h3 { margin:0 0 2px; font-size:14pt; } .tk p { margin:3px 0; line-height:1.3; }
+.tk.m { border-color:#1f6fb2; background:#f1f7fd; } .tk.m h3 { color:#1f6fb2; }
+.tk.s { border-color:#0e7c6b; background:#eefaf7; }
+.tk.d { border-color:#d35400; background:#fff7f0; } .tk.d h3 { color:#d35400; }
+.tk > svg { display:block; height:100px; width:auto; margin:0 auto; }
+.tk .big { text-align:center; font-size:18pt; margin:4px 0; }
+.tk .conv { text-align:center; font-weight:700; background:#fff; border:1.5px dashed #d35400; border-radius:6px; padding:2px; }
+.rule { border:2px solid #6c3483; background:#f5eefa; border-radius:10px; padding:6px 10px; line-height:1.5; }
+.rule b { color:#6c3483; }
+table.rho td, table.rho th { padding:2px 8px; }
+figure.w64 > svg { width:64%; margin:0 auto; display:block; } figure.w80 > svg { width:80%; margin:0 auto; display:block; }
+.row > .side > svg { width:100%; display:block; }
+.screen-only { border:2px dashed #0e7c6b; border-radius:12px; padding:8px 12px; margin:10px 0; background:#f3fbf9; }
+.screen-only h3 { margin:0 0 4px; color:#0e7c6b; }
+.lab-btn { font:inherit; font-size:12pt; padding:4px 8px; margin:3px; border-radius:8px; border:2px solid #0e7c6b; background:#fff; }
+@media print { .screen-only { display:none !important; } }
+figure.w48 > svg { width:48%; margin:0 auto; display:block; }
+.rule { margin:6px 0; }
+.home { border:3px solid #6c3483; border-radius:16px; padding:6px 14px 10px; margin-top:12px; break-inside:avoid; }
+.home h2 { margin:0 0 4px; color:#6c3483; font-size:16pt; } .home ol { margin:4px 0; padding-left:22px; } .home li { margin:2px 0; }
+@page { size:A4; margin:10mm 10mm 14mm 10mm; }
+.toolbox { display:grid; grid-template-columns:1fr; gap:2px; border:2px solid #1f6fb2; background:#eef5fc; border-radius:10px; padding:6px 10px; margin:6px 0; font-size:12pt; break-inside:avoid; }
+.toolbox b.t { color:#1f6fb2; margin-right:4px; }
+figure.dp, figure.road { margin:4px 0; break-inside:avoid; } figure.dp > svg { width:100%; } figure.road > svg { width:88%; display:block; margin:0 auto; }
+table.dpt { width:100%; margin:4px 0; } table.dpt td { text-align:center; height:26px; min-width:44px; } table.dpt td.na { background:#eef1f5; color:#8a96a3; }
+table.dpt th { white-space:nowrap; text-align:left; }
+.good { text-align:center; font-weight:700; color:#0e7c6b; margin:8px 0 0; }
+.row > .side > svg { width:100%; display:block; }
+table.mini { width:auto; margin:4px 0; } table.mini td { min-width:52px; height:28px; text-align:center; }
+figure.xg { margin:4px auto; width:72%; break-inside:avoid; } figure.xg > svg { width:100%; display:block; }
+.notes { margin-top:6px; }
+.nb { border:1.5px solid var(--line); border-radius:12px; padding:6px 12px; margin:6px 0; break-inside:avoid; }
+.nb.blue { border-left:7px solid var(--blue); background:var(--blue-soft); }
+.nb.green { border-left:7px solid #1e8e3e; background:#eaf7ee; margin:0; }
+.nb.orange { border-left:7px solid #e67e22; background:#fdf2e6; margin:0; }
+.nb b.t { color:var(--blue); margin-right:4px; } .nb.green b.t { color:#1e8e3e; } .nb.orange b.t { color:#b35900; }
+.nb ol, .nb ul { margin:4px 0; padding-left:22px; } .nb li { margin:2px 0; }
+table.laws, table.forces { width:100%; border-collapse:collapse; font-size:12pt; margin:6px 0; break-inside:avoid; }
+table.laws th, table.laws td, table.forces th, table.forces td { border:1.3px solid #c9d3df; padding:4px 7px; vertical-align:middle; }
+table.laws tr:first-child th, table.forces tr:first-child th { background:var(--blue); color:#fff; }
+table.laws th { background:#eef5fc; } table.laws td:last-child { text-align:center; }
+p.mini { margin:6px 0 0; }
+h2.apps { break-before:page; font-size:18pt; color:var(--blue); border-bottom:3px solid var(--blue); margin:0 0 4px; padding-bottom:2px; }
+.row > .side > svg { width:100%; display:block; }
+table.tf { width:100%; border-collapse:collapse; font-size:12pt; margin:4px 0; }
+table.tf th, table.tf td { border:1.3px solid #c9d3df; padding:4px 6px; }
+table.tf td.c { width:48px; } table.tf td.fix { width:34%; }
+.ex-head, .ex-head h2 { break-inside:avoid; }
+section.exercise > .ex-head { break-after:avoid; }
+
+.nb ol.steps { display:grid; grid-template-columns:1fr 1fr; gap:1px 18px; }
+.nb ul.two { columns:2; column-gap:22px; } .nb ul.two li { break-inside:avoid; }
+.sim { border:2px solid var(--blue); border-radius:12px; padding:8px 12px; margin:8px 0; background:#f7fbff; font-size:12pt; }
+.sim label { margin-right:18px; } .sim canvas { width:100%; height:auto; display:block; margin-top:6px; background:#fff; border:1px solid #c9d3df; border-radius:8px; }
+.sim #out { font-weight:700; color:var(--blue); margin-top:4px; }
+@media print { .screen-only { display:none !important; } }
+table.eqt td, table.eqt th { text-align:center; }
+table.eqt tr:not(:first-child) th { background:#eef5fc; }
+table.hose td { min-width:70px; height:28px; text-align:center; }
+figure.narrow > svg { width:80%; margin:0 auto; }
+.mcq { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; }
+.mq { break-inside:avoid; border:1.3px solid #d6dee8; border-radius:8px; padding:4px 8px; }
+.mq p { margin:0 0 2px; } .mq .op { display:flex; flex-wrap:wrap; gap:1px 16px; padding-left:16px; }
+table.mans { border-collapse:collapse; margin:8px auto 0; font-size:12pt; }
+.ex-head h2 .pts { float:right; color:var(--blue); }
+.toolbox { display:grid; grid-template-columns:1fr; gap:3px; border:2px solid var(--blue); background:var(--blue-soft); border-radius:10px; padding:6px 10px; margin:6px 0; font-size:12pt; break-inside:avoid; }
+.toolbox b.t { color:var(--blue); margin-right:4px; }
+.doc { border:2px dashed #e67e22; background:#fdf6ee; border-radius:10px; padding:6px 10px; margin:6px 0; break-inside:avoid; }
+table.docd { width:100%; margin:4px 0; } table.docd td, table.docd th { text-align:center; } table.docd td { height:28px; }
+.ex-head h2 .pts { float:right; color:var(--blue); }
+
+
+.part { font-weight:800; color:var(--blue); margin:6px 0 2px; }
+ol.q > li { break-inside:avoid; }
+section.exercise { break-inside:auto !important; }
+.ex-head + * { break-before:auto !important; }
+.note { border:2px solid #0e7c6b; border-radius:12px; background:#eef8f5; padding:6px 12px; margin:10px 0 6px; break-inside:avoid; }
+.note h3 { margin:0 0 3px; color:#0e7c6b; font-size:14pt; }
+.note h3 .act { display:inline-block; background:#0e7c6b; color:#fff; border-radius:6px; padding:0 8px; margin-right:6px; font-size:12pt; }
+.note p { margin:3px 0; }
+.note .key { background:#fff; border:2px dashed #d35400; border-radius:8px; padding:3px 8px; font-weight:700; margin-top:4px; }
+.yt-tag { display:inline-block; background:#d35400; color:#fff; font-weight:800; border-radius:6px; padding:0 8px; margin-right:6px; }
+.warm { border:2px dashed #1f6fb2; border-radius:12px; padding:6px 12px; margin:8px 0; background:#f4f9fe; break-inside:avoid; }
+.warm ol { margin:2px 0; padding-left:22px; } .warm li { margin:2px 0; }
+.qc { border:2px solid #d35400; border-radius:10px; padding:6px 10px; margin:8px 0; background:#fff8f1; }
+.qc .qq { margin:6px 0; } .qc .qq > b { display:block; margin-bottom:3px; }
+.qc button { font:inherit; font-weight:700; padding:3px 12px; margin:2px 6px 2px 0; border-radius:8px; border:2px solid #9aa8b8; background:#fff; cursor:pointer; }
+.qc button.ok { border-color:#0e7c6b; background:#d4efdf; } .qc button.no { border-color:#c0392b; background:#fadbd8; }
+.qc .why { display:none; color:#0e7c6b; font-weight:700; margin-top:2px; } .qc .why.show { display:block; }
+.qc .score { font-weight:800; color:#d35400; }
+table.cmpst { width:100%; border-collapse:collapse; margin:4px 0; }
+table.cmpst th, table.cmpst td { border:1.5px solid var(--line); padding:4px 6px; text-align:center; }
+table.cmpst td.l { text-align:left; font-weight:700; }
+table.cmpst td.e { height:26px; }
+#lab { border:2px solid var(--line); border-radius:12px; padding:8px 12px; margin-top:10px; }
+#lab select { font:inherit; } #lab label { font-weight:700; margin-right:14px; }
+#lab .out { font-weight:700; padding:6px 10px; border-radius:8px; background:#eef7f1; margin-top:6px; }
+.order { display:inline-block; width:34px; height:28px; border:2px solid var(--line); border-radius:6px; margin:0 4px; vertical-align:middle; }
+</style>
+<style type="text/css">.CtxtMenu_InfoClose {  top:.2em; right:.2em;}
+.CtxtMenu_InfoContent {  overflow:auto; text-align:left; font-size:80%;  padding:.4em .6em; border:1px inset; margin:1em 0px;  max-height:20em; max-width:30em; background-color:#EEEEEE;  white-space:normal;}
+.CtxtMenu_Info.CtxtMenu_MousePost {outline:none;}
+.CtxtMenu_Info {  position:fixed; left:50%; width:auto; text-align:center;  border:3px outset; padding:1em 2em; background-color:#DDDDDD;  color:black;  cursor:default; font-family:message-box; font-size:120%;  font-style:normal; text-indent:0; text-transform:none;  line-height:normal; letter-spacing:normal; word-spacing:normal;  word-wrap:normal; white-space:nowrap; float:none; z-index:201;  border-radius: 15px;                     /* Opera 10.5 and IE9 */  -webkit-border-radius:15px;               /* Safari and Chrome */  -moz-border-radius:15px;                  /* Firefox */  -khtml-border-radius:15px;                /* Konqueror */  box-shadow:0px 10px 20px #808080;         /* Opera 10.5 and IE9 */  -webkit-box-shadow:0px 10px 20px #808080; /* Safari 3 & Chrome */  -moz-box-shadow:0px 10px 20px #808080;    /* Forefox 3.5 */  -khtml-box-shadow:0px 10px 20px #808080;  /* Konqueror */  filter:progid:DXImageTransform.Microsoft.dropshadow(OffX=2, OffY=2, Color="gray", Positive="true"); /* IE */}
+</style><style type="text/css">.CtxtMenu_MenuClose {  position:absolute;  cursor:pointer;  display:inline-block;  border:2px solid #AAA;  border-radius:18px;  -webkit-border-radius: 18px;             /* Safari and Chrome */  -moz-border-radius: 18px;                /* Firefox */  -khtml-border-radius: 18px;              /* Konqueror */  font-family: "Courier New", Courier;  font-size:24px;  color:#F0F0F0}
+.CtxtMenu_MenuClose span {  display:block; background-color:#AAA; border:1.5px solid;  border-radius:18px;  -webkit-border-radius: 18px;             /* Safari and Chrome */  -moz-border-radius: 18px;                /* Firefox */  -khtml-border-radius: 18px;              /* Konqueror */  line-height:0;  padding:8px 0 6px     /* may need to be browser-specific */}
+.CtxtMenu_MenuClose:hover {  color:white!important;  border:2px solid #CCC!important}
+.CtxtMenu_MenuClose:hover span {  background-color:#CCC!important}
+.CtxtMenu_MenuClose:hover:focus {  outline:none}
+</style><style type="text/css">.CtxtMenu_Menu {  position:absolute;  background-color:white;  color:black;  width:auto; padding:5px 0px;  border:1px solid #CCCCCC; margin:0; cursor:default;  font: menu; text-align:left; text-indent:0; text-transform:none;  line-height:normal; letter-spacing:normal; word-spacing:normal;  word-wrap:normal; white-space:nowrap; float:none; z-index:201;  border-radius: 5px;                     /* Opera 10.5 and IE9 */  -webkit-border-radius: 5px;             /* Safari and Chrome */  -moz-border-radius: 5px;                /* Firefox */  -khtml-border-radius: 5px;              /* Konqueror */  box-shadow:0px 10px 20px #808080;         /* Opera 10.5 and IE9 */  -webkit-box-shadow:0px 10px 20px #808080; /* Safari 3 & Chrome */  -moz-box-shadow:0px 10px 20px #808080;    /* Forefox 3.5 */  -khtml-box-shadow:0px 10px 20px #808080;  /* Konqueror */}
+.CtxtMenu_MenuItem {  padding: 1px 2em;  background:transparent;}
+.CtxtMenu_MenuArrow {  position:absolute; right:.5em; padding-top:.25em; color:#666666;  font-family: null; font-size: .75em}
+.CtxtMenu_MenuActive .CtxtMenu_MenuArrow {color:white}
+.CtxtMenu_MenuArrow.CtxtMenu_RTL {left:.5em; right:auto}
+.CtxtMenu_MenuCheck {  position:absolute; left:.7em;  font-family: null}
+.CtxtMenu_MenuCheck.CtxtMenu_RTL { right:.7em; left:auto }
+.CtxtMenu_MenuRadioCheck {  position:absolute; left: .7em;}
+.CtxtMenu_MenuRadioCheck.CtxtMenu_RTL {  right: .7em; left:auto}
+.CtxtMenu_MenuInputBox {  padding-left: 1em; right:.5em; color:#666666;  font-family: null;}
+.CtxtMenu_MenuInputBox.CtxtMenu_RTL {  left: .1em;}
+.CtxtMenu_MenuComboBox {  left:.1em; padding-bottom:.5em;}
+.CtxtMenu_MenuSlider {  left: .1em;}
+.CtxtMenu_SliderValue {  position:absolute; right:.1em; padding-top:.25em; color:#333333;  font-size: .75em}
+.CtxtMenu_SliderBar {  outline: none; background: #d3d3d3}
+.CtxtMenu_MenuLabel {  padding: 1px 2em 3px 1.33em;  font-style:italic}
+.CtxtMenu_MenuRule {  border-top: 1px solid #DDDDDD;  margin: 4px 3px;}
+.CtxtMenu_MenuDisabled {  color:GrayText}
+.CtxtMenu_MenuActive {  background-color: #606872;  color: white;}
+.CtxtMenu_MenuDisabled:focus {  background-color: #E8E8E8}
+.CtxtMenu_MenuLabel:focus {  background-color: #E8E8E8}
+.CtxtMenu_ContextMenu:focus {  outline:none}
+.CtxtMenu_ContextMenu .CtxtMenu_MenuItem:focus {  outline:none}
+.CtxtMenu_SelectionMenu {  position:relative; float:left;  border-bottom: none; -webkit-box-shadow:none; -webkit-border-radius:0px; }
+.CtxtMenu_SelectionItem {  padding-right: 1em;}
+.CtxtMenu_Selection {  right: 40%; width:50%; }
+.CtxtMenu_SelectionBox {  padding: 0em; max-height:20em; max-width: none;  background-color:#FFFFFF;}
+.CtxtMenu_SelectionDivider {  clear: both; border-top: 2px solid #000000;}
+.CtxtMenu_Menu .CtxtMenu_MenuClose {  top:-10px; left:-10px}
+</style><style id="MJX-SVG-styles">
+mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+  min-height: 1px;
+  min-width: 1px;
+}
+
+mjx-container[jax="SVG"] > svg a {
+  fill: blue;
+  stroke: blue;
+}
+
+mjx-assistive-mml {
+  position: absolute !important;
+  top: 0px;
+  left: 0px;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 1px 0px 0px 0px !important;
+  border: 0px !important;
+  display: block !important;
+  width: auto !important;
+  overflow: hidden !important;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+mjx-assistive-mml[display="block"] {
+  width: 100% !important;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][display="true"][width="full"] {
+  display: flex;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line], svg[data-table] > g > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame], svg[data-table] > g > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed, svg[data-table] > g > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted, svg[data-table] > g > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > g > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"] path[data-c], mjx-container[jax="SVG"] use[data-c] {
+  stroke-width: 3;
+}
+</style></head>
+<body>
+
+<header class="top">
+  <div class="head-text">
+    <div class="kicker">Physics · Grade 7 · Matter · Chapter 4</div>
+    <h1>The Gaseous State: Air Is Real!</h1>
+    <div class="fields">
+      <span><b>Name:</b> <span class="blank"></span></span>
+      <span><b>Class:</b> <span class="blank" style="min-width:80px"></span></span>
+      <span><b>Date:</b> <span class="blank" style="min-width:90px"></span></span>
+    </div>
+  </div>
+</header>
+
+<div class="box"><b>Objectives:</b> show that air exists and write a short scientific text about it · show that a gas is compressible and expandable ·
+  show that water is practically incompressible · find the mass of a gas by experiment · show that a gas is a fluid · compare gases and liquids.</div>
+
+<div class="warm">
+  <b>🔑 Warm-up (what you already know)</b>
+  <ol>
+    <li>Name the three states of matter: ____________ , ____________ , ____________ .</li>
+    <li>Convert: 2.6 g = ________ kg · 1 L = ________ dm³ = ________ m³.</li>
+    <li>A liquid is a <b>fluid</b> because it ____________ and takes the ____________ of its container.</li>
+  </ol>
+  <div class="qc screen-only" data-qc="0">
+    <div class="qq"><b>On screen: 2.6 g = ? kg</b><button data-ok="0">0.26 kg</button><button data-ok="1">0.0026 kg</button><button data-ok="0">2600 kg</button><span class="why">1 kg = 1000 g, so divide by 1000.</span></div>
+    <div class="qq"><b>1 L = ? m³</b><button data-ok="0">1000 m³</button><button data-ok="1">0.001 m³</button><button data-ok="0">0.1 m³</button><span class="why">1 m³ = 1000 L.</span></div>
+  </div>
+</div>
+
+<!-- ================= NOTE 1 ================= -->
+<div class="note">
+  <h3><span class="act">Activity 2</span>Air exists</h3>
+  <p>We push an "empty" glass, with a dry tissue stuck at its bottom, <b>straight down</b> into water. The water does not fill the glass and the tissue stays <b>dry</b>.
+    When we tilt the glass, <b>bubbles</b> come out and water goes in.</p>
+  <p class="key">An "empty" glass is full of <b>air</b>. Air is a <b>gas</b>: we cannot see it, but it exists and <b>occupies a space</b> (it has a volume).</p>
+</div>
+<section class="exercise">
+  <div class="ex-head"><div class="ex-num">1</div><h2><span class="pts">/ 3</span><span class="yt-tag">Your turn</span>Sami's dry-tissue challenge
+    <span class="sub">Observe, explain, then write a short scientific text.</span></h2></div>
+  <div style="width:58%;margin:0 auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.6865940093994141 13.270002365112305 664.6865844726562 311.8580322265625"><rect x="20" y="110" width="300" height="170" fill="#aed6f1"></rect><path d="M20,70 L20,280 L320,280 L320,70" fill="none" stroke="#5d6d7e" stroke-width="4"></path><rect x="115" y="218" width="110" height="22" fill="#aed6f1"></rect><rect x="115" y="90" width="110" height="128" fill="#f4fbff"></rect><path d="M115,240 L115,90 L225,90 L225,240" fill="none" stroke="#5d6d7e" stroke-width="4"></path><path d="M144.0,112 q8,-14 16,-2 q6,-14 16,0 q8,-12 14,2 q6,8 -2,14 q-10,10 -20,2 q-12,10 -22,-4 q-6,-6 -2,-12 z" fill="#fdfefe" stroke="#d35400" stroke-width="2.5"></path><line x1="170.0" y1="30.0" x2="170.0" y2="70.0" stroke="#1d2433" stroke-width="3" stroke-linecap="round"></line><polygon points="170.0,82.0 175.4,70.0 164.6,70.0" fill="#1d2433"></polygon><text x="180.0" y="44.0" font-size="27.0" fill="#1d2433" text-anchor="start" font-weight="700" font-family="Inter,Arial,sans-serif">push down</text><text x="170.0" y="314.0" font-size="27.0" fill="#1d2433" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">(a) pushed straight down</text><text x="34.0" y="102.0" font-size="27.0" fill="#1f6fb2" text-anchor="start" font-weight="700" font-family="Inter,Arial,sans-serif">water</text><rect x="360" y="110" width="300" height="170" fill="#aed6f1"></rect><path d="M360,70 L360,280 L660,280 L660,70" fill="none" stroke="#5d6d7e" stroke-width="4"></path><g transform="rotate(35 510 205)"><rect x="455" y="145" width="110" height="80" fill="#f4fbff"></rect><rect x="455" y="225" width="110" height="40" fill="#aed6f1"></rect><path d="M455,265 L455,130 L565,130 L565,265" fill="none" stroke="#5d6d7e" stroke-width="4"></path></g><circle cx="568.9" cy="245.0" r="5" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle><circle cx="572.5" cy="219.0" r="6" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle><circle cx="570.4" cy="193.0" r="7" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle><circle cx="573.2" cy="167.0" r="5" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle><circle cx="573.5" cy="141.0" r="6" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle><text x="510.0" y="314.0" font-size="27.0" fill="#1d2433" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">(b) tilted under water</text></svg></div>
+  <ol class="q">
+    <li>In (a), is the tissue wet or dry? Why does the water not fill the glass? <span class="ans"></span><span class="ans"></span></li>
+    <li>In (b), what comes out of the glass? What does it show? <span class="ans"></span></li>
+    <li>Write a short scientific text (3 lines) about this experiment using: <b>air, gas, exists, occupies, bubbles</b>.
+      <span class="ans"></span><span class="ans"></span><span class="ans"></span></li>
+  </ol>
+  <div class="qc screen-only" data-qc="1">
+    <div class="qq"><b>On screen: an "empty" bottle on your desk contains…</b><button data-ok="0">nothing</button><button data-ok="1">air</button><button data-ok="0">only water</button><span class="why">"Empty" bottles are full of air: air occupies space.</span></div>
+  </div>
+</section>
+
+<!-- ================= NOTE 2 ================= -->
+<div class="note">
+  <h3><span class="act">Activities 3 and 4</span>A gas can be squeezed and stretched; water cannot</h3>
+  <p>Close the nozzle of a syringe full of <b>air</b>. <b>Push</b> the piston: the volume of air <b>decreases</b>, so air is <b>compressible</b>. <b>Pull</b> it: the volume of air <b>increases</b>, so air is <b>expandable</b>.
+    When we let go, the piston comes back.</p>
+  <p>Do the same with a syringe full of <b>water</b>: the piston does not move. Water is <b>practically incompressible</b>.</p>
+  <p class="key">A gas has <b>no own volume</b>: it fills the whole volume offered to it. A liquid has its own volume.</p>
+</div>
+<section class="exercise">
+  <div class="ex-head"><div class="ex-num">2</div><h2><span class="pts">/ 5</span><span class="yt-tag">Your turn</span>Walid's syringe test
+    <span class="sub">Read the graduations, then name the property.</span></h2></div>
+  <div style="width:56%;margin:0 auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="8.284299850463867 -7.240659475326538 593.5779418945312 387.97149658203125"><rect x="80" y="30" width="180.0" height="40" fill="#f4fbff"></rect><rect x="80" y="30" width="300.0" height="40" fill="none" stroke="#5d6d7e" stroke-width="3"></rect><line x1="80.0" y1="30.0" x2="80.0" y2="42.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="80.0" y="22.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">0</text><line x1="110.0" y1="30.0" x2="110.0" y2="37.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="140.0" y1="30.0" x2="140.0" y2="42.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="140.0" y="22.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">20</text><line x1="170.0" y1="30.0" x2="170.0" y2="37.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="200.0" y1="30.0" x2="200.0" y2="42.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="200.0" y="22.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">40</text><line x1="230.0" y1="30.0" x2="230.0" y2="37.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="260.0" y1="30.0" x2="260.0" y2="42.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="260.0" y="22.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">60</text><line x1="290.0" y1="30.0" x2="290.0" y2="37.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="320.0" y1="30.0" x2="320.0" y2="42.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="320.0" y="22.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">80</text><line x1="350.0" y1="30.0" x2="350.0" y2="37.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="380.0" y1="30.0" x2="380.0" y2="42.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="380.0" y="22.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">100</text><rect x="62" y="42" width="18" height="16" fill="#5d6d7e"></rect><rect x="46" y="34" width="16" height="32" rx="6" fill="#c0392b"></rect><rect x="260.0" y="32" width="10" height="36" fill="#1d2433"></rect><line x1="270.0" y1="50.0" x2="440.0" y2="50.0" stroke="#1d2433" stroke-width="6" stroke-linecap="round"></line><line x1="440.0" y1="34.0" x2="440.0" y2="66.0" stroke="#1d2433" stroke-width="8" stroke-linecap="round"></line><text x="36.0" y="58.0" font-size="30.8" fill="#1f6fb2" text-anchor="end" font-weight="800" font-family="Inter,Arial,sans-serif">A</text><text x="406.0" y="22.0" font-size="25.2" fill="#1d2433" text-anchor="start" font-weight="600" font-family="Inter,Arial,sans-serif">mL</text><rect x="80" y="114" width="75.0" height="40" fill="#f4fbff"></rect><rect x="80" y="114" width="300.0" height="40" fill="none" stroke="#5d6d7e" stroke-width="3"></rect><line x1="80.0" y1="114.0" x2="80.0" y2="126.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="80.0" y="106.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">0</text><line x1="110.0" y1="114.0" x2="110.0" y2="121.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="140.0" y1="114.0" x2="140.0" y2="126.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="140.0" y="106.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">20</text><line x1="170.0" y1="114.0" x2="170.0" y2="121.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="200.0" y1="114.0" x2="200.0" y2="126.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="200.0" y="106.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">40</text><line x1="230.0" y1="114.0" x2="230.0" y2="121.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="260.0" y1="114.0" x2="260.0" y2="126.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="260.0" y="106.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">60</text><line x1="290.0" y1="114.0" x2="290.0" y2="121.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="320.0" y1="114.0" x2="320.0" y2="126.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="320.0" y="106.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">80</text><line x1="350.0" y1="114.0" x2="350.0" y2="121.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="380.0" y1="114.0" x2="380.0" y2="126.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="380.0" y="106.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">100</text><rect x="62" y="126" width="18" height="16" fill="#5d6d7e"></rect><rect x="46" y="118" width="16" height="32" rx="6" fill="#c0392b"></rect><rect x="155.0" y="116" width="10" height="36" fill="#1d2433"></rect><line x1="165.0" y1="134.0" x2="440.0" y2="134.0" stroke="#1d2433" stroke-width="6" stroke-linecap="round"></line><line x1="440.0" y1="118.0" x2="440.0" y2="150.0" stroke="#1d2433" stroke-width="8" stroke-linecap="round"></line><text x="36.0" y="142.0" font-size="30.8" fill="#1f6fb2" text-anchor="end" font-weight="800" font-family="Inter,Arial,sans-serif">B</text><line x1="500.0" y1="134.0" x2="464.0" y2="134.0" stroke="#d35400" stroke-width="4" stroke-linecap="round"></line><polygon points="452.0,134.0 464.0,139.4 464.0,128.6" fill="#d35400"></polygon><text x="506.0" y="141.0" font-size="28.0" fill="#d35400" text-anchor="start" font-weight="800" font-family="Inter,Arial,sans-serif">push</text><text x="406.0" y="106.0" font-size="25.2" fill="#1d2433" text-anchor="start" font-weight="600" font-family="Inter,Arial,sans-serif">mL</text><rect x="80" y="198" width="270.0" height="40" fill="#f4fbff"></rect><rect x="80" y="198" width="300.0" height="40" fill="none" stroke="#5d6d7e" stroke-width="3"></rect><line x1="80.0" y1="198.0" x2="80.0" y2="210.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="80.0" y="190.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">0</text><line x1="110.0" y1="198.0" x2="110.0" y2="205.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="140.0" y1="198.0" x2="140.0" y2="210.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="140.0" y="190.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">20</text><line x1="170.0" y1="198.0" x2="170.0" y2="205.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="200.0" y1="198.0" x2="200.0" y2="210.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="200.0" y="190.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">40</text><line x1="230.0" y1="198.0" x2="230.0" y2="205.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="260.0" y1="198.0" x2="260.0" y2="210.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="260.0" y="190.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">60</text><line x1="290.0" y1="198.0" x2="290.0" y2="205.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="320.0" y1="198.0" x2="320.0" y2="210.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="320.0" y="190.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">80</text><line x1="350.0" y1="198.0" x2="350.0" y2="205.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="380.0" y1="198.0" x2="380.0" y2="210.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="380.0" y="190.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">100</text><rect x="62" y="210" width="18" height="16" fill="#5d6d7e"></rect><rect x="46" y="202" width="16" height="32" rx="6" fill="#c0392b"></rect><rect x="350.0" y="200" width="10" height="36" fill="#1d2433"></rect><line x1="360.0" y1="218.0" x2="440.0" y2="218.0" stroke="#1d2433" stroke-width="6" stroke-linecap="round"></line><line x1="440.0" y1="202.0" x2="440.0" y2="234.0" stroke="#1d2433" stroke-width="8" stroke-linecap="round"></line><text x="36.0" y="226.0" font-size="30.8" fill="#1f6fb2" text-anchor="end" font-weight="800" font-family="Inter,Arial,sans-serif">C</text><line x1="450.0" y1="218.0" x2="486.0" y2="218.0" stroke="#d35400" stroke-width="4" stroke-linecap="round"></line><polygon points="498.0,218.0 486.0,212.6 486.0,223.4" fill="#d35400"></polygon><text x="506.0" y="225.0" font-size="28.0" fill="#d35400" text-anchor="start" font-weight="800" font-family="Inter,Arial,sans-serif">pull</text><text x="406.0" y="190.0" font-size="25.2" fill="#1d2433" text-anchor="start" font-weight="600" font-family="Inter,Arial,sans-serif">mL</text><rect x="80" y="282" width="180.0" height="40" fill="#aed6f1"></rect><rect x="80" y="282" width="300.0" height="40" fill="none" stroke="#5d6d7e" stroke-width="3"></rect><line x1="80.0" y1="282.0" x2="80.0" y2="294.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="80.0" y="274.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">0</text><line x1="110.0" y1="282.0" x2="110.0" y2="289.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="140.0" y1="282.0" x2="140.0" y2="294.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="140.0" y="274.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">20</text><line x1="170.0" y1="282.0" x2="170.0" y2="289.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="200.0" y1="282.0" x2="200.0" y2="294.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="200.0" y="274.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">40</text><line x1="230.0" y1="282.0" x2="230.0" y2="289.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="260.0" y1="282.0" x2="260.0" y2="294.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="260.0" y="274.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">60</text><line x1="290.0" y1="282.0" x2="290.0" y2="289.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="320.0" y1="282.0" x2="320.0" y2="294.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="320.0" y="274.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">80</text><line x1="350.0" y1="282.0" x2="350.0" y2="289.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="380.0" y1="282.0" x2="380.0" y2="294.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="380.0" y="274.0" font-size="25.2" fill="#1d2433" text-anchor="middle" font-weight="600" font-family="Inter,Arial,sans-serif">100</text><rect x="62" y="294" width="18" height="16" fill="#5d6d7e"></rect><rect x="46" y="286" width="16" height="32" rx="6" fill="#c0392b"></rect><rect x="260.0" y="284" width="10" height="36" fill="#1d2433"></rect><line x1="270.0" y1="302.0" x2="440.0" y2="302.0" stroke="#1d2433" stroke-width="6" stroke-linecap="round"></line><line x1="440.0" y1="286.0" x2="440.0" y2="318.0" stroke="#1d2433" stroke-width="8" stroke-linecap="round"></line><text x="36.0" y="310.0" font-size="30.8" fill="#1f6fb2" text-anchor="end" font-weight="800" font-family="Inter,Arial,sans-serif">D</text><line x1="500.0" y1="302.0" x2="464.0" y2="302.0" stroke="#d35400" stroke-width="4" stroke-linecap="round"></line><polygon points="452.0,302.0 464.0,307.4 464.0,296.6" fill="#d35400"></polygon><text x="506.0" y="309.0" font-size="28.0" fill="#d35400" text-anchor="start" font-weight="800" font-family="Inter,Arial,sans-serif">push</text><text x="406.0" y="274.0" font-size="25.2" fill="#1d2433" text-anchor="start" font-weight="600" font-family="Inter,Arial,sans-serif">mL</text><text x="30.0" y="370.0" font-size="25.2" fill="#1d2433" text-anchor="start" font-weight="600" font-family="Inter,Arial,sans-serif">The nozzle of each syringe is closed (red cap).</text></svg></div>
+  <ol class="q">
+    <li>Read the volume in each syringe and complete the table.
+      <table class="data tf" style="width:100%; margin-top:4px"><tbody><tr><th>Syringe</th><th>A (air, start)</th><th>B (air, pushed)</th><th>C (air, pulled)</th><th>D (water, pushed)</th></tr>
+        <tr><th>Volume (mL)</th><td></td><td></td><td></td><td></td></tr></tbody></table></li>
+    <li>Compare A and B, then A and C. Which property of air does each one show? <span class="ans"></span><span class="ans"></span></li>
+    <li>Rami says: "If I push harder on D, the water will go down to 30 mL." Correct him. <span class="ans"></span></li>
+    <li>In C, what is the volume of the air? Does air have its own volume? Explain. <span class="ans"></span></li>
+  </ol>
+  <div class="qc screen-only" data-qc="2">
+    <div class="qq"><b>On screen: we push the piston of a closed syringe full of air. The volume of air…</b><button data-ok="0">increases</button><button data-ok="1">decreases</button><button data-ok="0">stays the same</button><span class="why">Air is compressible.</span></div>
+    <div class="qq"><b>Same test with water. The volume of water…</b><button data-ok="0">decreases a lot</button><button data-ok="1">practically does not change</button><span class="why">Water is practically incompressible.</span></div>
+  </div>
+</section>
+
+<div class="screen-only" id="lab">
+  <h3 style="margin:2px 0">🧪 Virtual syringe lab</h3>
+  <p style="margin:2px 0"><label>Fill with: <select id="fill"><option value="air">air</option><option value="water">water</option></select></label>
+    <label>Pull ⟵ <input type="range" id="force" min="-10" max="10" step="1" value="0"> ⟶ Push</label></p>
+  <div id="labsvg"><svg viewBox="26 11 490.40625 79" style="width:100%;max-width:620px;display:block"><rect x="60" y="40" width="252" height="46" fill="#eaf4fb"></rect><rect x="60" y="40" width="420" height="46" fill="none" stroke="#5d6d7e" stroke-width="3"></rect><line x1="60" y1="40" x2="60" y2="54" stroke="#1d2433" stroke-width="2"></line><text x="60" y="32" font-size="19" text-anchor="middle" font-family="Arial">0</text><line x1="102" y1="40" x2="102" y2="48" stroke="#1d2433" stroke-width="2"></line><line x1="144" y1="40" x2="144" y2="54" stroke="#1d2433" stroke-width="2"></line><text x="144" y="32" font-size="19" text-anchor="middle" font-family="Arial">20</text><line x1="186" y1="40" x2="186" y2="48" stroke="#1d2433" stroke-width="2"></line><line x1="228" y1="40" x2="228" y2="54" stroke="#1d2433" stroke-width="2"></line><text x="228" y="32" font-size="19" text-anchor="middle" font-family="Arial">40</text><line x1="270" y1="40" x2="270" y2="48" stroke="#1d2433" stroke-width="2"></line><line x1="312" y1="40" x2="312" y2="54" stroke="#1d2433" stroke-width="2"></line><text x="312" y="32" font-size="19" text-anchor="middle" font-family="Arial">60</text><line x1="354" y1="40" x2="354" y2="48" stroke="#1d2433" stroke-width="2"></line><line x1="396" y1="40" x2="396" y2="54" stroke="#1d2433" stroke-width="2"></line><text x="396" y="32" font-size="19" text-anchor="middle" font-family="Arial">80</text><line x1="438" y1="40" x2="438" y2="48" stroke="#1d2433" stroke-width="2"></line><line x1="480" y1="40" x2="480" y2="54" stroke="#1d2433" stroke-width="2"></line><text x="480" y="32" font-size="19" text-anchor="middle" font-family="Arial">100</text><rect x="30" y="46" width="16" height="34" rx="6" fill="#c0392b"></rect><rect x="46" y="55" width="14" height="16" fill="#5d6d7e"></rect><rect x="312" y="42" width="10" height="42" fill="#1d2433"></rect><line x1="322" y1="63" x2="472" y2="63" stroke="#1d2433" stroke-width="6"></line><text x="486" y="32" font-size="19" font-family="Arial">mL</text></svg></div>
+  <div class="out" id="labout">Volume = 60 mL. Move the slider.</div>
+</div>
+
+<!-- ================= NOTE 3 ================= -->
+<div class="note">
+  <h3><span class="act">Experiment</span>A gas has a mass</h3>
+  <p><b>Steps:</b> ① weigh a ball (mass <mjx-container class="MathJax" jax="SVG" style="position: relative;"><svg xmlns="http://www.w3.org/2000/svg" width="2.974ex" height="1.339ex" role="img" focusable="false" viewBox="0 -442 1314.6 592" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" style="vertical-align: -0.339ex;"><defs><path id="MJX-1-TEX-I-1D45A" d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="MJX-1-TEX-N-31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><use data-c="1D45A" xlink:href="#MJX-1-TEX-I-1D45A"></use></g><g data-mml-node="mn" transform="translate(911,-150) scale(0.707)"><use data-c="31" xlink:href="#MJX-1-TEX-N-31"></use></g></g></g></g></svg><mjx-assistive-mml unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>m</mi><mn>1</mn></msub></math></mjx-assistive-mml></mjx-container>) · ② pump more air into it · ③ weigh it again (mass <mjx-container class="MathJax" jax="SVG" style="position: relative;"><svg xmlns="http://www.w3.org/2000/svg" width="2.974ex" height="1.339ex" role="img" focusable="false" viewBox="0 -442 1314.6 592" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" style="vertical-align: -0.339ex;"><defs><path id="MJX-2-TEX-I-1D45A" d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="MJX-2-TEX-N-32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><use data-c="1D45A" xlink:href="#MJX-2-TEX-I-1D45A"></use></g><g data-mml-node="mn" transform="translate(911,-150) scale(0.707)"><use data-c="32" xlink:href="#MJX-2-TEX-N-32"></use></g></g></g></g></svg><mjx-assistive-mml unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>m</mi><mn>2</mn></msub></math></mjx-assistive-mml></mjx-container>) · ④ mass of the air added: <mjx-container class="MathJax" jax="SVG" style="position: relative;"><svg xmlns="http://www.w3.org/2000/svg" width="16.025ex" height="1.676ex" role="img" focusable="false" viewBox="0 -583 7083 740.8" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" style="vertical-align: -0.357ex;"><defs><path id="MJX-3-TEX-I-1D45A" d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="MJX-3-TEX-I-1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path><path id="MJX-3-TEX-I-1D456" d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path><path id="MJX-3-TEX-I-1D45F" d="M21 287Q22 290 23 295T28 317T38 348T53 381T73 411T99 433T132 442Q161 442 183 430T214 408T225 388Q227 382 228 382T236 389Q284 441 347 441H350Q398 441 422 400Q430 381 430 363Q430 333 417 315T391 292T366 288Q346 288 334 299T322 328Q322 376 378 392Q356 405 342 405Q286 405 239 331Q229 315 224 298T190 165Q156 25 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 114 189T154 366Q154 405 128 405Q107 405 92 377T68 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="MJX-3-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="MJX-3-TEX-N-32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path><path id="MJX-3-TEX-N-2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path><path id="MJX-3-TEX-N-31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><use data-c="1D45A" xlink:href="#MJX-3-TEX-I-1D45A"></use></g><g data-mml-node="TeXAtom" transform="translate(911,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D44E" xlink:href="#MJX-3-TEX-I-1D44E"></use></g><g data-mml-node="mi" transform="translate(529,0)"><use data-c="1D456" xlink:href="#MJX-3-TEX-I-1D456"></use></g><g data-mml-node="mi" transform="translate(874,0)"><use data-c="1D45F" xlink:href="#MJX-3-TEX-I-1D45F"></use></g></g></g><g data-mml-node="mo" transform="translate(2175.7,0)"><use data-c="3D" xlink:href="#MJX-3-TEX-N-3D"></use></g><g data-mml-node="msub" transform="translate(3231.5,0)"><g data-mml-node="mi"><use data-c="1D45A" xlink:href="#MJX-3-TEX-I-1D45A"></use></g><g data-mml-node="mn" transform="translate(911,-150) scale(0.707)"><use data-c="32" xlink:href="#MJX-3-TEX-N-32"></use></g></g><g data-mml-node="mo" transform="translate(4768.2,0)"><use data-c="2212" xlink:href="#MJX-3-TEX-N-2212"></use></g><g data-mml-node="msub" transform="translate(5768.5,0)"><g data-mml-node="mi"><use data-c="1D45A" xlink:href="#MJX-3-TEX-I-1D45A"></use></g><g data-mml-node="mn" transform="translate(911,-150) scale(0.707)"><use data-c="31" xlink:href="#MJX-3-TEX-N-31"></use></g></g></g></g></svg><mjx-assistive-mml unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>m</mi><mrow data-mjx-texclass="ORD"><mi>a</mi><mi>i</mi><mi>r</mi></mrow></msub><mo>=</mo><msub><mi>m</mi><mn>2</mn></msub><mo>−</mo><msub><mi>m</mi><mn>1</mn></msub></math></mjx-assistive-mml></mjx-container>.</p>
+  <p class="key">Air is light, but it is matter: it has a mass. In ordinary conditions, <b>1 L of air has a mass of about 1.3 g</b>.</p>
+</div>
+<section class="exercise">
+  <div class="ex-head"><div class="ex-num">3</div><h2><span class="pts">/ 4</span><span class="yt-tag">Your turn</span>Ali pumps the school football
+    <span class="sub">Find the mass of a gas by experiment.</span></h2></div>
+  <div style="width:52%;margin:0 auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 608 235.35372924804688"><rect x="20" y="120" width="200" height="26" rx="6" fill="#d5d8dc" stroke="#1d2433" stroke-width="2.5"></rect><rect x="40" y="146" width="160" height="64" rx="8" fill="#eef1f4" stroke="#1d2433" stroke-width="2.5"></rect><rect x="45" y="156" width="150" height="44" rx="5" fill="#1d2433"></rect><text x="120.0" y="187.0" font-size="31.9" fill="#7CFC9A" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">432.6 g</text><circle cx="120" cy="72" r="46" fill="#fff" stroke="#1d2433" stroke-width="3"></circle><polygon points="120.0,58.0 106.7,67.7 111.8,83.3 128.2,83.3 133.3,67.7" fill="#1d2433"></polygon><line x1="120.0" y1="58.0" x2="120.0" y2="26.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="106.7" y1="67.7" x2="76.3" y2="57.8" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="111.8" y1="83.3" x2="93.0" y2="109.2" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="128.2" y1="83.3" x2="147.0" y2="109.2" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="133.3" y1="67.7" x2="163.7" y2="57.8" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="120.0" y="238.0" font-size="29.0" fill="#1d2433" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">① before</text><rect x="300" y="50" width="26" height="110" rx="4" fill="#5dade2" stroke="#1d2433" stroke-width="2.5"></rect><line x1="313.0" y1="50.0" x2="313.0" y2="20.0" stroke="#1d2433" stroke-width="5" stroke-linecap="round"></line><line x1="296.0" y1="20.0" x2="330.0" y2="20.0" stroke="#1d2433" stroke-width="8" stroke-linecap="round"></line><line x1="313.0" y1="160.0" x2="313.0" y2="180.0" stroke="#1d2433" stroke-width="3" stroke-linecap="round"></line><text x="313.0" y="200.0" font-size="29.0" fill="#1f6fb2" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">pump in</text><text x="313.0" y="222.0" font-size="29.0" fill="#1f6fb2" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">more air</text><rect x="420" y="120" width="200" height="26" rx="6" fill="#d5d8dc" stroke="#1d2433" stroke-width="2.5"></rect><rect x="440" y="146" width="160" height="64" rx="8" fill="#eef1f4" stroke="#1d2433" stroke-width="2.5"></rect><rect x="445" y="156" width="150" height="44" rx="5" fill="#1d2433"></rect><text x="520.0" y="187.0" font-size="31.9" fill="#7CFC9A" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">435.2 g</text><circle cx="520" cy="72" r="48" fill="#fff" stroke="#1d2433" stroke-width="3"></circle><polygon points="520.0,58.0 506.7,67.7 511.8,83.3 528.2,83.3 533.3,67.7" fill="#1d2433"></polygon><line x1="520.0" y1="58.0" x2="520.0" y2="24.0" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="506.7" y1="67.7" x2="474.3" y2="57.2" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="511.8" y1="83.3" x2="491.8" y2="110.8" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="528.2" y1="83.3" x2="548.2" y2="110.8" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><line x1="533.3" y1="67.7" x2="565.7" y2="57.2" stroke="#1d2433" stroke-width="2" stroke-linecap="round"></line><text x="520.0" y="238.0" font-size="29.0" fill="#1d2433" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">② after</text></svg></div>
+  <ol class="q">
+    <li>Calculate the mass of air pumped into the ball, in g then in kg. <span class="ans"></span><span class="ans"></span></li>
+    <li>The pump put 2 L of air into the ball. Calculate the mass of 1 L of air. <span class="ans"></span></li>
+    <li>Maya forgot the steps. Put them in order: (P) pump in air · (W₁) weigh the ball · (S) subtract the two masses · (W₂) weigh the ball again.
+      <span class="order"></span>→<span class="order"></span>→<span class="order"></span>→<span class="order"></span></li>
+    <li>Hiba says: "Air has no mass, so a flat ball and a full ball have the same mass." Is she right? Justify. <span class="ans"></span></li>
+  </ol>
+  <div class="qc screen-only" data-qc="3">
+    <div class="qq"><b>On screen: the mass of 3 L of air is about…</b><button data-ok="0">1.3 g</button><button data-ok="1">3.9 g</button><button data-ok="0">3.9 kg</button><span class="why">3 × 1.3 g = 3.9 g.</span></div>
+  </div>
+</section>
+
+<!-- ================= NOTE 4 ================= -->
+<div class="note">
+  <h3><span class="act">Activity 6</span>A gas is a fluid</h3>
+  <p>Under water, we tilt a glass full of air under a glass full of water: the air <b>flows</b> up, as bubbles, from one glass into the other. We can "pour" air like a liquid, upward.</p>
+  <div class="row"><div class="grow"><p class="key">Liquids and gases are <b>fluids</b>: they flow and take the shape of their container. But a gas is compressible and expandable and has no own volume, while a liquid is practically incompressible and has its own volume.</p></div>
+  <div class="side" style="flex-basis:38%"><svg xmlns="http://www.w3.org/2000/svg" viewBox="36 36 493 167.35809326171875"><rect x="40" y="70" width="90" height="70" fill="#d7bde2" stroke="#1d2433" stroke-width="3"></rect><text x="85.0" y="190.0" font-size="33.0" fill="#1d2433" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">solid</text><rect x="215" y="90" width="110" height="60" fill="#aed6f1"></rect><line x1="215.0" y1="90.0" x2="325.0" y2="90.0" stroke="#1f6fb2" stroke-width="3" stroke-linecap="round"></line><path d="M215,40 L215,150 L325,150 L325,40" fill="none" stroke="#5d6d7e" stroke-width="4"></path><text x="270.0" y="190.0" font-size="33.0" fill="#1d2433" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">liquid</text><rect x="415" y="40" width="110" height="110" fill="#eaf4fb" stroke="#5d6d7e" stroke-width="4"></rect><text x="470.0" y="102.0" font-size="33.0" fill="#9aa8b8" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">air</text><text x="470.0" y="190.0" font-size="33.0" fill="#1d2433" text-anchor="middle" font-weight="800" font-family="Inter,Arial,sans-serif">gas</text></svg></div></div>
+</div>
+<section class="exercise">
+  <div class="ex-head"><div class="ex-num">4</div><h2><span class="pts">/ 3</span><span class="yt-tag">Your turn</span>Hiba's magic trick: pouring air
+    <span class="sub">Describe and conclude.</span></h2></div>
+  <div class="row" style="break-inside:auto"><div class="grow">
+  <ol class="q">
+    <li>What leaves glass G₁? Where does it go? <span class="ans"></span></li>
+    <li>What happens to the water in G₂? <span class="ans"></span></li>
+    <li>Conclude: is air a fluid? Give the property it shares with water. <span class="ans"></span><span class="ans"></span></li>
+  </ol></div>
+  <div class="side" style="flex-basis:46%"><svg xmlns="http://www.w3.org/2000/svg" viewBox="16 36 548 278"><rect x="20" y="70" width="540" height="240" fill="#aed6f1"></rect><path d="M20,40 L20,310 L560,310 L560,40" fill="none" stroke="#5d6d7e" stroke-width="4"></path><path d="M250,210 L250,90 L360,90 L360,210" fill="none" stroke="#5d6d7e" stroke-width="4"></path><text x="372.0" y="130.0" font-size="31.0" fill="#1d2433" text-anchor="start" font-weight="800" font-family="Inter,Arial,sans-serif">glass G₂</text><text x="372.0" y="154.0" font-size="27.9" fill="#1d2433" text-anchor="start" font-weight="600" font-family="Inter,Arial,sans-serif">full of water</text><g transform="rotate(-40 200 230)"><rect x="150" y="170" width="100" height="80" fill="#f4fbff"></rect><path d="M150,260 L150,170 L250,170 L250,260" fill="none" stroke="#5d6d7e" stroke-width="4"></path></g><text x="34.0" y="110.0" font-size="31.0" fill="#1d2433" text-anchor="start" font-weight="800" font-family="Inter,Arial,sans-serif">glass G₁</text><text x="34.0" y="134.0" font-size="27.9" fill="#1d2433" text-anchor="start" font-weight="600" font-family="Inter,Arial,sans-serif">full of air</text><circle cx="258.0" cy="216.0" r="6" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle><circle cx="266.0" cy="194.0" r="7" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle><circle cx="278.0" cy="174.0" r="5" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle><circle cx="290.0" cy="186.0" r="6" fill="#fff" stroke="#1f6fb2" stroke-width="2"></circle></svg></div></div>
+  <div class="qc screen-only" data-qc="4">
+    <div class="qq"><b>On screen: a gas is a fluid because it…</b><button data-ok="0">is invisible</button><button data-ok="1">flows and takes the shape of its container</button><button data-ok="0">is light</button><span class="why">Like a liquid, a gas flows.</span></div>
+  </div>
+</section>
+
+<!-- ================= YOUR TURN 5 ================= -->
+<section class="exercise">
+  <div class="ex-head"><div class="ex-num">5</div><h2><span class="pts">/ 5</span><span class="yt-tag">Your turn</span>Rami's summary page
+    <span class="sub">Compare solids, liquids and gases, then correct the mistakes.</span></h2></div>
+  <ol class="q">
+    <li>Write ✓ (yes) or ✗ (no).
+      <table class="cmpst"><tbody><tr><th>Property</th><th>Solid</th><th>Liquid</th><th>Gas</th></tr>
+        <tr><td class="l">Has its own shape</td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+        <tr><td class="l">Has its own volume</td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+        <tr><td class="l">Is easily compressible</td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+        <tr><td class="l">Is a fluid (flows)</td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
+        <tr><td class="l">Has a mass</td><td class="e"></td><td class="e"></td><td class="e"></td></tr></tbody></table></li>
+    <li>True or false? Write T or F, and correct each false statement.
+      <table class="data tf" style="width:100%; margin-top:4px">
+        <tbody><tr><th style="width:52%">Statement</th><th style="width:8%">T/F</th><th>Correction</th></tr>
+        <tr><td>a. An empty jar contains nothing.</td><td></td><td></td></tr>
+        <tr><td>b. Water can be compressed easily in a syringe.</td><td></td><td></td></tr>
+        <tr><td>c. A gas fills the whole volume of its container.</td><td></td><td></td></tr>
+        <tr><td>d. Only liquids are fluids.</td><td></td><td></td></tr>
+      </tbody></table></li>
+  </ol>
+  <div class="qc screen-only" data-qc="5">
+    <div class="qq"><b>On screen: which state has no own volume?</b><button data-ok="0">solid</button><button data-ok="0">liquid</button><button data-ok="1">gas</button><span class="why">A gas fills all the space offered.</span></div>
+  </div>
+  <p style="text-align:right; font-weight:800; margin:6px 0 0">Total: ______ / 20</p>
+</section>
+
+<div class="home">
+  <h2>🎈 Home challenge (bonus): weigh the air with two balloons</h2>
+  <p style="margin:2px 0"><b>You need:</b> a coat hanger or a ruler hung by a string at its middle, two balloons of the same size, tape, a pin (ask an adult to help).</p>
+  <ol style="margin:2px 0; padding-left:22px">
+    <li>Blow up the two balloons to the same size and tape one to each end. Move them until the hanger is level.</li>
+    <li><b>Predict:</b> what will happen if one balloon is popped? Then let the adult pop it near the tape.</li>
+    <li>Explain what you see, using the words <b>air</b> and <b>mass</b>.</li>
+  </ol>
+  <p style="margin:2px 0">Optional video (1 to 2 minutes): upload it to YouTube as <b>Unlisted</b> (not Private), with a parent's help. Film only your hands and say only your first name. Send the link with your teacher's form.</p>
+</div>
+
+<script id="qcjs">
+(function () {
+  var boxes = document.querySelectorAll('.qc');
+  for (var i = 0; i < boxes.length; i++) {
+    var qs = boxes[i].querySelectorAll('.qq');
+    for (var j = 0; j < qs.length; j++) {
+      (function (q) {
+        var bs = q.querySelectorAll('button');
+        for (var k = 0; k < bs.length; k++) {
+          bs[k].onclick = function () {
+            for (var m = 0; m < bs.length; m++) bs[m].className = '';
+            this.className = this.getAttribute('data-ok') === '1' ? 'ok' : 'no';
+            var w = q.querySelector('.why'); if (w) w.className = this.className === 'ok' ? 'why show' : 'why';
+          };
+        }
+      })(qs[j]);
+    }
+  }
+  var fill = document.getElementById('fill'), force = document.getElementById('force'), box = document.getElementById('labsvg'), out = document.getElementById('labout');
+  function draw() {
+    var f = +force.value, water = fill.value === 'water', v;
+    if (water) v = 60; else v = f >= 0 ? 60 - 3.5 * f : 60 - 3 * f;
+    var x0 = 60, s = 4.2, h = 46, y0 = 40, px = x0 + v * s, ticks = '', k;
+    for (k = 0; k <= 100; k += 10) ticks += '<line x1="' + (x0 + k * s) + '" y1="' + y0 + '" x2="' + (x0 + k * s) + '" y2="' + (y0 + (k % 20 ? 8 : 14)) + '" stroke="#1d2433" stroke-width="2"/>' + (k % 20 ? '' : '<text x="' + (x0 + k * s) + '" y="' + (y0 - 8) + '" font-size="19" text-anchor="middle" font-family="Arial">' + k + '</text>');
+    box.innerHTML = '<svg viewBox="0 0 620 110" style="width:100%;max-width:620px;display:block">' +
+      '<rect x="' + x0 + '" y="' + y0 + '" width="' + (v * s) + '" height="' + h + '" fill="' + (water ? '#aed6f1' : '#eaf4fb') + '"/>' +
+      '<rect x="' + x0 + '" y="' + y0 + '" width="' + (100 * s) + '" height="' + h + '" fill="none" stroke="#5d6d7e" stroke-width="3"/>' + ticks +
+      '<rect x="' + (x0 - 30) + '" y="' + (y0 + 6) + '" width="16" height="34" rx="6" fill="#c0392b"/><rect x="' + (x0 - 14) + '" y="' + (y0 + 15) + '" width="14" height="16" fill="#5d6d7e"/>' +
+      '<rect x="' + px + '" y="' + (y0 + 2) + '" width="10" height="' + (h - 4) + '" fill="#1d2433"/><line x1="' + (px + 10) + '" y1="' + (y0 + h / 2) + '" x2="' + (px + 10 + 150) + '" y2="' + (y0 + h / 2) + '" stroke="#1d2433" stroke-width="6"/>' +
+      '<text x="' + (x0 + 100 * s + 6) + '" y="' + (y0 - 8) + '" font-size="19" font-family="Arial">mL</text></svg>';
+    var msg = 'Volume = ' + v.toFixed(0) + ' mL. ';
+    if (water) msg += f === 0 ? 'Push or pull: water keeps its volume (practically incompressible).' : 'The piston does not move: water is practically incompressible.';
+    else msg += f > 0 ? 'You push: the air is compressed (compressible).' : f < 0 ? 'You pull: the air expands (expandable).' : 'Move the slider.';
+    out.textContent = msg;
+  }
+  fill.onchange = draw; force.oninput = draw; draw();
+})();
+</script>
+
+
+</body></html>
