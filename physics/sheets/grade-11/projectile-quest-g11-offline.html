@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projectile Quest · Grade 11 Physics</title>
+<style>
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial, Helvetica, sans-serif; font-size:17px; color:#1d2433; background:#f3f6fa; padding-bottom:86px; }
+header { background:#0e4d7a; color:#fff; padding:10px 14px; }
+header h1 { margin:0; font-size:24px; display:inline-block; }
+header .ed { display:inline-block; margin-left:10px; font-size:13px; background:#f39c12; color:#1d2433; border-radius:10px; padding:2px 8px; font-weight:700; vertical-align:middle; }
+nav { margin-top:6px; }
+nav button { font:inherit; font-size:15px; font-weight:700; border:0; border-radius:8px; padding:6px 12px; margin:3px 6px 3px 0; background:#1f6fb2; color:#fff; cursor:pointer; }
+nav button.on { background:#f39c12; color:#1d2433; }
+main { max-width:1100px; margin:0 auto; padding:10px; }
+.screen { display:none; } .screen.on { display:block; }
+.card { background:#fff; border:2px solid #d6e0ea; border-radius:14px; padding:12px 14px; margin:10px 0; }
+h2 { margin:4px 0 8px; color:#0e4d7a; font-size:22px; }
+h3 { margin:6px 0; color:#0e7c6b; font-size:18px; }
+button.big { font:inherit; font-weight:800; font-size:18px; border:0; border-radius:10px; padding:10px 18px; margin:4px 8px 4px 0; background:#0e7c6b; color:#fff; cursor:pointer; }
+button.big.alt { background:#1f6fb2; } button.big.warn { background:#d35400; } button.big:disabled { background:#aab4bf; cursor:default; }
+button.sm { font:inherit; font-size:15px; font-weight:700; border:2px solid #9aa8b8; border-radius:8px; padding:4px 10px; margin:2px 6px 2px 0; background:#fff; cursor:pointer; }
+input[type=text], input[type=number] { font:inherit; font-size:18px; padding:5px 8px; border:2px solid #9aa8b8; border-radius:8px; width:120px; }
+.map { overflow:hidden; }
+.mcard { float:left; width:31.3%; margin:1%; background:#fff; border:3px solid #d6e0ea; border-radius:14px; padding:10px; cursor:pointer; min-height:150px; }
+.mcard:hover { border-color:#1f6fb2; }
+.mcard .ic { font-size:34px; float:right; }
+.mcard b { display:block; font-size:18px; color:#0e4d7a; margin-bottom:3px; }
+.mcard .sk { font-size:14px; color:#4a5568; }
+.mcard .st { font-size:20px; margin-top:4px; color:#f39c12; }
+.mcard.done { border-color:#0e7c6b; background:#f1faf6; }
+.cols { overflow:hidden; }
+.left { float:left; width:41%; padding-right:10px; }
+.right { float:left; width:59%; }
+canvas { width:100%; background:#fff; border:2px solid #d6e0ea; border-radius:12px; display:block; }
+.story { background:#eef6fd; border-left:5px solid #1f6fb2; border-radius:8px; padding:8px 10px; margin:6px 0; line-height:1.45; }
+.ask { border:2px solid #e3e9f0; border-radius:10px; padding:7px 9px; margin:7px 0; background:#fff; }
+.ask.ok { border-color:#0e7c6b; background:#eaf7f1; } .ask.bad { border-color:#c0392b; }
+.ask .q { font-weight:700; margin-bottom:4px; }
+.ask .fb { font-weight:700; margin-top:4px; min-height:1em; }
+.ask .fb.g { color:#0e7c6b; } .ask .fb.r { color:#c0392b; }
+.ctrl { background:#fff8ef; border:2px solid #f0c27b; border-radius:10px; padding:8px 10px; margin:8px 0; }
+.ctrl input[type=range] { width:62%; vertical-align:middle; }
+.ctrl .val { font-weight:800; font-size:20px; margin-left:8px; }
+.sol { display:none; background:#f6fbf9; border:2px dashed #0e7c6b; border-radius:10px; padding:8px 10px; margin:8px 0; line-height:1.5; }
+.tip { background:#fff4d6; border-left:5px solid #f39c12; border-radius:8px; padding:7px 10px; margin:8px 0; font-weight:700; }
+.msg { font-size:19px; font-weight:800; padding:6px 10px; border-radius:10px; margin:6px 0; }
+.msg.g { background:#d4efdf; color:#0b5e3c; } .msg.r { background:#fadbd8; color:#922b21; } .msg.n { background:#eef1f5; }
+.opts label { margin-right:14px; font-weight:700; }
+.lab .row { margin:6px 0; } .lab label { display:inline-block; width:170px; font-weight:700; }
+.lab input[type=range] { width:50%; vertical-align:middle; }
+.read { font-family:"Courier New", monospace; font-size:16px; background:#1d2433; color:#d4efdf; border-radius:10px; padding:8px 12px; line-height:1.55; }
+.rq { font-size:22px; font-weight:800; margin:10px 0; }
+.rbtn { display:block; width:100%; text-align:left; font:inherit; font-size:19px; font-weight:700; border:3px solid #9aa8b8; border-radius:12px; padding:10px 14px; margin:7px 0; background:#fff; cursor:pointer; }
+.rbtn.ok { border-color:#0e7c6b; background:#d4efdf; } .rbtn.no { border-color:#c0392b; background:#fadbd8; }
+.timer { font-size:28px; font-weight:800; color:#d35400; float:right; }
+table.board { width:100%; border-collapse:collapse; font-size:20px; }
+table.board td, table.board th { border-bottom:2px solid #e3e9f0; padding:8px; text-align:left; }
+#bar { position:fixed; left:0; right:0; bottom:0; background:#1d2433; color:#fff; padding:8px 10px; z-index:20; }
+#bar .chip { display:inline-block; border-radius:16px; padding:5px 12px; margin:3px 6px 3px 0; background:#2f3b52; font-weight:800; font-size:16px; }
+#bar .chip.cur { background:#f39c12; color:#1d2433; }
+#bar button { font:inherit; font-size:15px; font-weight:800; border:0; border-radius:8px; padding:7px 12px; margin:2px 6px 2px 0; background:#0e7c6b; color:#fff; cursor:pointer; }
+#bar .rt { float:right; }
+#spin { display:none; position:fixed; left:0; right:0; top:30%; text-align:center; z-index:30; }
+#spin div { display:inline-block; background:#fff; border:5px solid #f39c12; border-radius:20px; padding:24px 40px; font-size:44px; font-weight:800; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+.teamin input { width:180px; margin:3px 8px 3px 0; }
+.qrb { overflow:hidden; } .qrb .q { float:left; width:150px; margin-right:12px; } .qrb .q svg { width:150px; height:150px; }
+.hide { display:none; }
+@media (max-width:820px) { .left, .right { float:none; width:100%; padding:0; } .mcard { width:48%; } .ctrl input[type=range] { width:100%; } }
+@media (max-width:520px) { .mcard { width:98%; } body { font-size:16px; padding-bottom:130px; } .lab label { width:auto; display:block; } .lab input[type=range] { width:100%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎯 Projectile Quest</h1><span class="ed">Offline edition</span>
+  <div style="font-size:14px;opacity:.9">Grade 11 · Motion of a projectile · ΣF = m·a gives a = g · g = 10 m/s², air resistance neglected</div>
+  <nav>
+    <button data-go="home" class="on">🏠 Start</button><button data-go="map">🗺️ Missions</button><button data-go="lab">🧪 Free lab</button>
+    <button data-go="rapid">⚡ Rapid fire</button><button data-go="board">🏆 Scores</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================================================================ HOME -->
+<section class="screen on" id="s-home">
+  <div class="card">
+    <h2>Welcome, projectile engineers!</h2>
+    <p>Every mission is a real situation from Lebanon. For each one: <b>1. predict</b> with the physics (time, summit, range, impact speed…),
+      <b>2. launch</b> and watch the real flight, <b>3. learn</b> from the full solution and the intuition tip.
+      Numbers change every time you open a mission, so no two teams get the same answers.</p>
+    <p><b>Points:</b> correct prediction on the 1st try +10, 2nd try +5 · hitting a target +10 (1st launch), +7, +4 · hint −3 ·
+      Rapid fire: +5 per correct answer, +2 if answered in under 8 s.</p>
+  </div>
+  <div class="card teamin">
+    <h3>👥 Teams</h3>
+    <p>How many teams? <button class="sm" data-n="1">1 (solo)</button><button class="sm" data-n="2">2</button><button class="sm" data-n="3">3</button><button class="sm" data-n="4">4</button><button class="sm" data-n="5">5</button><button class="sm" data-n="6">6</button></p>
+    <div id="teamNames"></div>
+    <button class="big" id="startBtn">▶ Start the quest</button>
+    <button class="big alt" id="spinBtn0">🎡 Spin: who starts?</button>
+  </div>
+  <div class="card"><h3>📴 Offline edition</h3><p>This file works without any internet connection: copy it to a USB stick or the class computer and open it in any browser (Chrome, Edge, Firefox). Everything runs inside the file: missions, free lab, rapid fire and scores.</p></div>
+</section>
+
+<!-- ================================================================ MAP -->
+<section class="screen" id="s-map">
+  <div class="card"><h2>🗺️ Choose a mission</h2>
+    <p>Each card shows the skill you practise. ⭐⭐⭐ = more than 80% of the points. Do them in order, or let the spinner choose: <button class="sm" id="spinMission">🎡 Random mission</button></p></div>
+  <div class="map" id="mapGrid"></div>
+</section>
+
+<!-- ================================================================ MISSION -->
+<section class="screen" id="s-mission">
+  <div class="cols">
+    <div class="left">
+      <div class="card">
+        <h2 id="mTitle"></h2>
+        <div class="story" id="mStory"></div>
+        <div id="mAsks"></div>
+        <button class="sm" id="hintBtn">💡 Hint (−3)</button><span id="hintTxt" style="font-weight:700;color:#7d3c98"></span>
+      </div>
+    </div>
+    <div class="right">
+      <canvas id="cv" width="900" height="520"></canvas>
+      <div class="ctrl hide" id="mCtrl"><b id="ctrlLab"></b> <input type="range" id="ctrlR"><span class="val" id="ctrlV"></span></div>
+      <div>
+        <button class="big warn" id="launchBtn">🚀 Launch</button>
+        <label style="font-weight:700"><input type="checkbox" id="showVec" checked> show velocity vectors</label>
+        <label style="font-weight:700;margin-left:10px"><input type="checkbox" id="slowMo"> slow motion</label>
+      </div>
+      <div class="msg n" id="mMsg">Predict first, then launch.</div>
+      <div class="tip hide" id="mTip"></div>
+      <button class="big alt hide" id="solBtn">📖 Show the full solution</button>
+      <div class="sol" id="mSol"></div>
+      <button class="big" id="backMap">🗺️ Back to the missions</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ FREE LAB -->
+<section class="screen" id="s-lab">
+  <div class="cols">
+    <div class="left lab card">
+      <h2>🧪 Free lab</h2>
+      <p>Change the launch and compare trajectories. Every launch stays on the screen (in a new color).</p>
+      <div class="row"><label>V₀ = <span id="lv0"></span> m/s</label><input type="range" id="lV0" min="1" max="40" step="0.5" value="20"></div>
+      <div class="row"><label>α = <span id="la"></span>°</label><input type="range" id="lA" min="-80" max="90" step="1" value="45"></div>
+      <div class="row"><label>height h = <span id="lh"></span> m</label><input type="range" id="lH" min="0" max="50" step="1" value="0"></div>
+      <div class="row"><label>Oy points</label><button class="sm" id="lUp">⬆ upward</button><button class="sm" id="lDown">⬇ downward</button></div>
+      <div class="row"><button class="big warn" id="lGo">🚀 Launch</button><button class="big alt" id="lClr">🧹 Clear</button></div>
+      <div class="row"><b>Try:</b> <button class="sm" id="lt1">30° vs 60°</button><button class="sm" id="lt2">45° = max range</button><button class="sm" id="lt3">double V₀</button></div>
+      <div class="read" id="lRead"></div>
+    </div>
+    <div class="right"><canvas id="lcv" width="900" height="560"></canvas></div>
+  </div>
+</section>
+
+<!-- ================================================================ RAPID FIRE -->
+<section class="screen" id="s-rapid">
+  <div class="card">
+    <span class="timer" id="rTimer"></span>
+    <h2>⚡ Rapid fire: physics intuition</h2>
+    <p id="rInfo">6 quick questions for the current team. 20 seconds each. Fast and right = bonus!</p>
+    <button class="big" id="rStart">▶ Start a round</button>
+    <div id="rBox" class="hide"><div class="rq" id="rQ"></div><div id="rOpts"></div><div class="tip hide" id="rWhy"></div>
+      <button class="big alt hide" id="rNext">Next ▶</button></div>
+  </div>
+</section>
+
+<!-- ================================================================ SCORES -->
+<section class="screen" id="s-board">
+  <div class="card"><h2>🏆 Scoreboard</h2><table class="board" id="boardT"></table>
+    <p><button class="big" id="finishBtn">🎉 Finish and show the podium</button><button class="big warn" id="resetBtn">↺ Reset scores</button></p>
+    <canvas id="fx" width="900" height="260" class="hide"></canvas></div>
+</section>
+</main>
+
+<div id="bar"><span id="chips"></span><span class="rt"><button id="nextTeam">Next team ▶</button><button id="spinBtn">🎡 Spin</button><button id="mute">🔊</button></span></div>
+<div id="spin"><div id="spinTxt"></div></div>
+
+<script>
+(function () {
+  'use strict';
+  var G = 10, D2R = Math.PI / 180;
+  function $(id) { return document.getElementById(id); }
+  function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function f(x, d) { if (d === undefined) d = 2; var s = (+x).toFixed(d); return s.replace(/\.?0+$/, '') || '0'; }
+  function each(list, fn) { for (var i = 0; i < list.length; i++) fn(list[i], i); }
+
+  // ------------------------------------------------------------ sound
+  var muted = false, actx = null;
+  function beep(fr, dur, type) {
+    if (muted) return;
+    try {
+      if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+      var o = actx.createOscillator(), g = actx.createGain(); o.type = type || 'sine'; o.frequency.value = fr;
+      g.gain.value = 0.08; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+  function good() { beep(660, 0.12); setTimeout(function () { beep(880, 0.15); }, 120); }
+  function bad() { beep(200, 0.25, 'square'); }
+  $('mute').onclick = function () { muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+
+  // ------------------------------------------------------------ teams
+  var DEF = ['Cedars', 'Falcons', 'Phoenix', 'Waves', 'Stars', 'Rockets'];
+  var teams = [{ name: 'Cedars', score: 0 }, { name: 'Falcons', score: 0 }], cur = 0;
+  function nameInputs(n) {
+    var h = '';
+    for (var i = 0; i < n; i++) h += '<input type="text" id="tn' + i + '" value="' + (teams[i] ? teams[i].name : DEF[i]) + '">';
+    $('teamNames').innerHTML = h;
+    var old = teams; teams = [];
+    for (i = 0; i < n; i++) teams.push({ name: old[i] ? old[i].name : DEF[i], score: old[i] ? old[i].score : 0 });
+    if (cur >= n) cur = 0; chips();
+  }
+  function readNames() { for (var i = 0; i < teams.length; i++) { var e = $('tn' + i); if (e && e.value) teams[i].name = e.value; } chips(); }
+  function chips() {
+    var h = '';
+    for (var i = 0; i < teams.length; i++) h += '<span class="chip' + (i === cur ? ' cur' : '') + '">' + (i === cur ? '▶ ' : '') + teams[i].name + ': ' + teams[i].score + '</span>';
+    $('chips').innerHTML = h;
+  }
+  function add(p) { teams[cur].score += p; if (teams[cur].score < 0) teams[cur].score = 0; chips(); }
+  each(document.querySelectorAll('[data-n]'), function (b) { b.onclick = function () { nameInputs(+b.getAttribute('data-n')); }; });
+  $('nextTeam').onclick = function () { readNames(); cur = (cur + 1) % teams.length; chips(); };
+  function spin(list, done) {
+    var box = $('spin'), k = 0, n = 18 + rint(0, list.length * 2), d = 60;
+    box.style.display = 'block';
+    function step() {
+      $('spinTxt').textContent = '🎡 ' + list[k % list.length]; beep(300 + (k % 5) * 60, 0.05); k++;
+      if (k < n) { d += 12; setTimeout(step, d); }
+      else { good(); setTimeout(function () { box.style.display = 'none'; done((k - 1) % list.length); }, 1100); }
+    }
+    step();
+  }
+  function spinTeam() { readNames(); var l = []; each(teams, function (t) { l.push(t.name); }); spin(l, function (i) { cur = i; chips(); }); }
+  $('spinBtn').onclick = spinTeam; $('spinBtn0').onclick = spinTeam;
+
+  // ------------------------------------------------------------ navigation
+  function go(s) {
+    each(document.querySelectorAll('.screen'), function (e) { e.className = 'screen'; });
+    $('s-' + s).className = 'screen on';
+    each(document.querySelectorAll('nav button'), function (b) { b.className = b.getAttribute('data-go') === s ? 'on' : ''; });
+    if (s === 'map') drawMap(); if (s === 'board') drawBoard(); if (s === 'lab') labRead();
+    window.scrollTo(0, 0);
+  }
+  each(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { readNames(); go(b.getAttribute('data-go')); }; });
+  $('startBtn').onclick = function () { readNames(); go('map'); };
+  $('backMap').onclick = function () { stopAnim(); go('map'); };
+
+  // ------------------------------------------------------------ physics
+  function P(v0, adeg, h0, x0) { return { v0: v0, a: adeg * D2R, h0: h0 || 0, x0: x0 || 0 }; }
+  function at(p, t) {
+    var vx = p.v0 * Math.cos(p.a), vy0 = p.v0 * Math.sin(p.a);
+    return { x: p.x0 + vx * t, y: p.h0 + vy0 * t - 5 * t * t, vx: vx, vy: vy0 - G * t };
+  }
+  function tLand(p, yg) { var vy = p.v0 * Math.sin(p.a); return (vy + Math.sqrt(vy * vy + 20 * (p.h0 - (yg || 0)))) / G; }
+  function yAtX(p, x) { var t = (x - p.x0) / (p.v0 * Math.cos(p.a)); return at(p, t).y; }
+
+  // ------------------------------------------------------------ drawing helpers
+  function view(cv, b) {
+    var W = cv.width, H = cv.height, m = 46;
+    var k = Math.min((W - 2 * m) / (b.x1 - b.x0), (H - 2 * m) / (b.y1 - b.y0));
+    var ox = m - b.x0 * k + ((W - 2 * m) - (b.x1 - b.x0) * k) / 2, oy = H - m + b.y0 * k;
+    return { k: k, X: function (x) { return ox + x * k; }, Y: function (y) { return oy - y * k; }, W: W, H: H };
+  }
+  function arrowPx(c, x1, y1, x2, y2, col, w) {
+    var a = Math.atan2(y2 - y1, x2 - x1), h = 12;
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w || 3;
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    if (Math.abs(x2 - x1) + Math.abs(y2 - y1) < 4) return;
+    c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - h * Math.cos(a - 0.4), y2 - h * Math.sin(a - 0.4)); c.lineTo(x2 - h * Math.cos(a + 0.4), y2 - h * Math.sin(a + 0.4)); c.fill();
+  }
+  function txt(c, s, x, y, col, size, al) { c.fillStyle = col || '#1d2433'; c.font = 'bold ' + Math.round((size || 18) * 1.25) + 'px Arial'; c.textAlign = al || 'left'; c.fillText(s, x, y); c.textAlign = 'left'; }
+  function sky(c, v) { var g = c.createLinearGradient(0, 0, 0, v.H); g.addColorStop(0, '#d9eefc'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.fillRect(0, 0, v.W, v.H); }
+  function ground(c, v, kind) {
+    var y = v.Y(0);
+    c.fillStyle = kind === 'sea' ? '#5dade2' : kind === 'pool' ? '#76d7ea' : kind === 'court' ? '#f0b27a' : kind === 'street' ? '#aab7b8' : '#82c785';
+    c.fillRect(0, y, v.W, v.H - y);
+    c.strokeStyle = '#34495e'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, y); c.lineTo(v.W, y); c.stroke();
+  }
+  function block(c, v, x0, x1, h, col, label) {
+    c.fillStyle = col; c.fillRect(v.X(x0), v.Y(h), v.X(x1) - v.X(x0), v.Y(0) - v.Y(h));
+    c.strokeStyle = '#34495e'; c.lineWidth = 2; c.strokeRect(v.X(x0), v.Y(h), v.X(x1) - v.X(x0), v.Y(0) - v.Y(h));
+    if (label) txt(c, label, (v.X(x0) + v.X(x1)) / 2, v.Y(h / 2), '#fff', 16, 'center');
+  }
+  function axes(c, v, ox, oy, down) {
+    var X = v.X(ox), Y = v.Y(oy);
+    arrowPx(c, X, Y, X + 60, Y, '#0e7c6b', 3); arrowPx(c, X, Y, X, down ? Y + 60 : Y - 60, '#0e7c6b', 3);
+    txt(c, 'O', X - 18, Y + (down ? -6 : 18), '#0e7c6b', 18); txt(c, 'x', X + 64, Y + 6, '#0e7c6b', 18); txt(c, down ? 'y ↓' : 'y', X + 6, down ? Y + 76 : Y - 64, '#0e7c6b', 18);
+  }
+  function dim(c, v, x1, y1, x2, y2, s) {
+    c.setLineDash([6, 5]); c.strokeStyle = '#7f8c8d'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(v.X(x1), v.Y(y1)); c.lineTo(v.X(x2), v.Y(y2)); c.stroke(); c.setLineDash([]);
+    if (s) txt(c, s, (v.X(x1) + v.X(x2)) / 2 + 6, (v.Y(y1) + v.Y(y2)) / 2, '#566573', 16);
+  }
+  function ball(c, v, x, y, col, r) { c.fillStyle = col || '#d35400'; c.beginPath(); c.arc(v.X(x), v.Y(y), r || 8, 0, 7); c.fill(); c.strokeStyle = '#1d2433'; c.lineWidth = 1.5; c.stroke(); }
+  function vectors(c, v, s, scale) {
+    var X = v.X(s.x), Y = v.Y(s.y), k = scale;
+    arrowPx(c, X, Y, X + s.vx * k, Y, '#1f6fb2', 3); arrowPx(c, X, Y, X, Y - s.vy * k, '#c0392b', 3); arrowPx(c, X, Y, X + s.vx * k, Y - s.vy * k, '#7d3c98', 4);
+    txt(c, 'Vx', X + s.vx * k + 4, Y + 18, '#1f6fb2', 15); txt(c, 'Vy', X + 6, Y - s.vy * k + (s.vy > 0 ? -4 : 16), '#c0392b', 15); txt(c, 'V', X + s.vx * k + 6, Y - s.vy * k, '#7d3c98', 16);
+  }
+
+  // ------------------------------------------------------------ missions
+  var M = [];
+  function num(q, unit, ans, tol) { return { type: 'num', q: q, unit: unit, ans: ans, tol: tol }; }
+  function cho(q, opts, ok) { return { type: 'cho', q: q, opts: opts, ok: ok }; }
+
+  // 1. Raouche: horizontal launch
+  M.push({ id: 'raouche', icon: '🪨', title: 'The Raouché cliff', skill: 'Horizontal launch: time of fall, range, V_y at impact',
+    gen: function () {
+      var h = rint(18, 45), v = rint(4, 10), p = P(v, 0, h), t = Math.sqrt(2 * h / G);
+      return { p: p, sceneKind: 'sea', story: 'From the top of the Raouché cliff, Rami throws a pebble <b>horizontally</b> toward the sea.<br>Height above the sea: <b>h = ' + h + ' m</b> · speed: <b>V₀ = ' + v + ' m/s</b> (horizontal).<br>Frame (O; i, j): O at the launch point, Oy upward.',
+        asks: [num('Time to reach the sea t (s)', 's', t, 0.03 * t), num('Horizontal distance from the foot of the cliff (m)', 'm', v * t, 0.03 * v * t), num('V_y just before the impact (m/s)', 'm/s', -G * t, Math.max(0.2, 0.03 * G * t))],
+        hint: 'Vertical motion: y = −5t². The sea is at y = −' + h + ' m. Horizontal: x = V₀t.',
+        sol: 'a = g: aₓ = 0, a_y = −10 → Vₓ = ' + v + ', V_y = −10t; x = ' + v + 't, y = −5t².<br>Sea: −5t² = −' + h + ' → t = √(' + h + '/5) = <b>' + f(t) + ' s</b>.<br>x = ' + v + ' × ' + f(t) + ' = <b>' + f(v * t) + ' m</b>. V_y = −10 × ' + f(t) + ' = <b>' + f(-G * t) + ' m/s</b> (negative: downward, Oy is upward).',
+        tip: 'The horizontal speed never changes: at the end the pebble still moves sideways at ' + v + ' m/s. Only V_y grows.',
+        b: { x0: -h * 0.35 - 3, x1: Math.max(v * t * 1.2, h * 0.8) + 3, y0: -2, y1: h * 1.25 }, yg: 0,
+        scene: function (c, vw) { ground(c, vw, 'sea'); block(c, vw, -h * 0.35 - 3, 0, h, '#c8a27a', 'cliff'); dim(c, vw, -1.5, 0, -1.5, h, 'h = ' + h + ' m'); axes(c, vw, 0, h); } };
+    } });
+
+  // 2. Byblos catapult: summit and range
+  M.push({ id: 'summit', icon: '🏰', title: 'The Byblos castle catapult', skill: 'Summit: time, maximum height H, range on level ground',
+    gen: function () {
+      var v = rint(15, 28), a = pick([30, 40, 45, 50, 60]), p = P(v, a, 0), vy = v * Math.sin(a * D2R), ts = vy / G, H = vy * vy / 20, R = v * v * Math.sin(2 * a * D2R) / G;
+      return { p: p, sceneKind: 'grass', story: 'A model catapult in the courtyard of Byblos castle launches a stone with <b>V₀ = ' + v + ' m/s</b> at <b>α = ' + a + '°</b> above the horizontal, from ground level.<br>O at the launch point, Oy upward.',
+        asks: [num('Time to reach the summit tₛ (s)', 's', ts, 0.03 * ts), num('Maximum height H (m)', 'm', H, 0.03 * H), num('Range on the level ground R (m)', 'm', R, 0.03 * R)],
+        hint: 'At the summit V_y = 0. On level ground the flight lasts 2tₛ.',
+        sol: 'V₀ₓ = ' + v + ' cos' + a + '° = ' + f(v * Math.cos(a * D2R)) + ' m/s; V₀y = ' + v + ' sin' + a + '° = ' + f(vy) + ' m/s.<br>Summit: V_y = −10t + ' + f(vy) + ' = 0 → tₛ = <b>' + f(ts) + ' s</b>.<br>H = y(tₛ) = −5tₛ² + ' + f(vy) + 'tₛ = <b>' + f(H) + ' m</b> (or H = V₀y²/2g).<br>Back on the ground at 2tₛ = ' + f(2 * ts) + ' s → R = V₀ₓ × 2tₛ = <b>' + f(R) + ' m</b>.',
+        tip: 'At the summit the speed is NOT zero: the stone still moves horizontally at V₀cosα = ' + f(v * Math.cos(a * D2R)) + ' m/s. Only V_y is zero.',
+        b: { x0: -4, x1: R * 1.1 + 4, y0: -1, y1: Math.max(H * 1.35, R * 0.25) }, yg: 0, showSummit: true,
+        scene: function (c, vw) { ground(c, vw, 'grass'); block(c, vw, R * 1.04, R * 1.1 + 4, Math.max(H * 0.5, 4), '#b7a58a', 'wall'); axes(c, vw, 0, 0); } };
+    } });
+
+  // 3. Catapult target: two angles
+  M.push({ id: 'angles', icon: '🚩', title: 'Hit the flag: two angles', skill: 'Range formula, complementary angles, aiming',
+    gen: function () {
+      var v = pick([18, 20, 22, 24]), a = rint(18, 38), D = Math.round(v * v * Math.sin(2 * a * D2R) / G * 10) / 10;
+      var a1 = Math.asin(G * D / (v * v)) / 2 / D2R, a2 = 90 - a1;
+      var r1 = v * v * Math.sin(2 * Math.round(a1) * D2R) / G, r2 = v * v * Math.sin(2 * Math.round(a2) * D2R) / G;
+      var half = Math.max(1, Math.abs(r1 - D) + 0.3, Math.abs(r2 - D) + 0.3);
+      var st = { sceneKind: 'grass', story: 'At the Tyre beach festival, the catapult always launches at <b>V₀ = ' + v + ' m/s</b> from the ground. A flag stands at <b>D = ' + f(D, 1) + ' m</b>.<br>Find the launch angles that hit the flag (range on level ground R = V₀² sin2α / g).',
+        asks: [num('The smaller angle α₁ (°)', '°', a1, 0.6), num('The larger angle α₂ (°)', '°', a2, 0.6)],
+        hint: 'sin 2α = gD / V₀² gives 2α, and also 180° − 2α.',
+        sol: 'sin 2α = 10 × ' + f(D, 1) + ' / ' + v + '² = ' + f(G * D / (v * v), 3) + ' → 2α = ' + f(2 * a1, 1) + '° or 2α = ' + f(180 - 2 * a1, 1) + '°.<br>α₁ = <b>' + f(a1, 1) + '°</b> and α₂ = 90° − α₁ = <b>' + f(a2, 1) + '°</b>: <b>complementary</b> angles give the same range.',
+        tip: 'Two angles that add up to 90° give the same range. The high shot flies longer and higher; 45° gives the maximum range.',
+        ctrl: { lab: 'Your angle α (°)', min: 5, max: 85, step: 1, val: 45, unit: '°', set: function (s, x) { s.p = P(v, x, 0); } },
+        b: { x0: -3, x1: Math.max(v * v / G, D + 6) * 1.05, y0: -1, y1: v * v / 20 * 1.05 }, yg: 0,
+        judge: function (s) { var R = v * v * Math.sin(2 * s.p.a) / G; return { hit: Math.abs(R - D) <= half, txt: 'landed at ' + f(R, 1) + ' m' }; },
+        bonusBoth: true, D: D,
+        scene: function (c, vw) { ground(c, vw, 'grass'); var X = vw.X(D), Y = vw.Y(0);
+          c.fillStyle = 'rgba(14,124,107,.25)'; c.fillRect(vw.X(D - half), Y - 6, vw.X(D + half) - vw.X(D - half), 12);
+          c.strokeStyle = '#1d2433'; c.lineWidth = 3; c.beginPath(); c.moveTo(X, Y); c.lineTo(X, Y - 60); c.stroke();
+          c.fillStyle = '#c0392b'; c.beginPath(); c.moveTo(X, Y - 60); c.lineTo(X + 34, Y - 50); c.lineTo(X, Y - 40); c.fill(); txt(c, 'D = ' + f(D, 1) + ' m', X, Y + 26, '#1d2433', 16, 'center'); axes(c, vw, 0, 0); } };
+      st.p = P(v, 45, 0); return st;
+    } });
+
+  // 4. Jounieh water slide: impact velocity
+  M.push({ id: 'impact', icon: '🌊', title: 'The Jounieh water-slide jump', skill: 'Launch from a height: time of flight, velocity at impact (value and angle)',
+    gen: function () {
+      var h = rint(3, 8), v = rint(5, 9), a = 30, p = P(v, a, h), t = tLand(p, 0), s = at(p, t), V = Math.sqrt(s.vx * s.vx + s.vy * s.vy), th = Math.atan(-s.vy / s.vx) / D2R;
+      return { p: p, sceneKind: 'pool', story: 'At a Jounieh water park, Maya leaves the end of a slide with <b>V₀ = ' + v + ' m/s</b> at <b>α = 30°</b> above the horizontal, <b>h = ' + h + ' m</b> above the water. Treat Maya as a particle.<br>O at the launch point, Oy upward.',
+        asks: [num('Time before she reaches the water (s)', 's', t, 0.03 * t), num('Her speed V at the impact (m/s)', 'm/s', V, 0.03 * V), num('Angle of V below the horizontal at the impact (°)', '°', th, 1)],
+        hint: 'Solve −5t² + V₀y·t + ' + h + ' = 0 (the water is at y = −' + h + '). Then V = √(Vₓ² + V_y²), tanθ = |V_y| / Vₓ.',
+        sol: 'V₀ₓ = ' + f(s.vx) + ' m/s, V₀y = ' + f(v * 0.5) + ' m/s. Water: −5t² + ' + f(v * 0.5) + 't + ' + h + ' = 0 → t = <b>' + f(t) + ' s</b> (positive root).<br>Vₓ = ' + f(s.vx) + ' m/s; V_y = −10 × ' + f(t) + ' + ' + f(v * 0.5) + ' = ' + f(s.vy) + ' m/s.<br>V = √(' + f(s.vx) + '² + ' + f(s.vy) + '²) = <b>' + f(V) + ' m/s</b>; tanθ = ' + f(-s.vy) + ' / ' + f(s.vx) + ' → θ = <b>' + f(th, 1) + '°</b> below the horizontal.',
+        tip: 'She hits the water faster than she left the slide (' + f(V, 1) + ' > ' + v + ' m/s): falling ' + h + ' m adds speed. On level ground the landing speed equals V₀.',
+        b: { x0: -6, x1: Math.max(s.x * 1.2, 8) + 2, y0: -1, y1: h + v * v / 80 + 3 }, yg: 0,
+        scene: function (c, vw) { ground(c, vw, 'pool'); c.strokeStyle = '#2874a6'; c.lineWidth = 8; c.beginPath(); c.moveTo(vw.X(-6), vw.Y(h + 3)); c.quadraticCurveTo(vw.X(-2), vw.Y(h - 0.5), vw.X(0), vw.Y(h)); c.stroke();
+          block(c, vw, -6, -4.6, h + 3, '#d5dbdb'); dim(c, vw, -3.6, 0, -3.6, h, 'h = ' + h + ' m'); axes(c, vw, 0, h); } };
+    } });
+
+  // 5. Volleyball net: obstacle
+  M.push({ id: 'net', icon: '🏐', title: 'Over the volleyball net', skill: 'Obstacle: y at a given x (trajectory equation), then aim',
+    gen: function () {
+      var a = pick([15, 20, 25]), v = rint(10, 16), h0 = 2, d = 9, hn = 2.24, p = P(v, a, h0), tn = d / (v * Math.cos(a * D2R)), yn = yAtX(p, d);
+      var st = { p: p, sceneKind: 'court', story: 'At the school gym in Saida, Hiba serves from the end line. The ball leaves her hand <b>2 m</b> above the floor with <b>V₀ = ' + v + ' m/s</b> at <b>α = ' + a + '°</b>. The net (height <b>2.24 m</b>) is <b>9 m</b> away; the court ends 18 m from her.<br>O at the launch point (2 m above the floor), Oy upward.',
+        asks: [num('Time to reach the net (s)', 's', tn, 0.03 * tn), num('Height of the ball above the floor at the net (m)', 'm', yn, Math.max(0.06, 0.03 * Math.abs(yn))), cho('Does this serve pass over the net?', ['Yes', 'No'], yn > hn ? 0 : 1)],
+        hint: 'x = V₀cosα·t = 9 gives t. Then y = −5t² + V₀sinα·t, and add the 2 m.',
+        sol: 't = 9 / (' + v + ' cos' + a + '°) = <b>' + f(tn) + ' s</b>. y = −5(' + f(tn) + ')² + ' + f(v * Math.sin(a * D2R)) + ' × ' + f(tn) + ' = ' + f(yn - h0) + ' m above O → height <b>' + f(yn) + ' m</b>.<br>' + (yn > hn ? f(yn) + ' > 2.24: the ball passes over the net.' : f(yn) + ' < 2.24: the ball hits the net.') +
+          '<br>Trajectory equation: y = −g x² / (2V₀²cos²α) + x tanα.',
+        tip: 'To clear an obstacle, compare the height of the ball at the obstacle\'s x with the obstacle\'s height: you never need the full flight.',
+        ctrl: { lab: 'Now choose V₀ (m/s) to pass the net AND land in the court', min: 6, max: 24, step: 0.5, val: v, unit: ' m/s', set: function (s, x) { s.p = P(x, a, h0); } },
+        b: { x0: -2, x1: 26, y0: -0.5, y1: 9 }, yg: 0,
+        judge: function (s) { var y = yAtX(s.p, d), xl = at(s.p, tLand(s.p, 0)).x; var ok = y > hn && xl > d && xl <= 18;
+          return { hit: ok, txt: (y > hn ? 'over the net' : 'into the net') + ', landed at ' + f(xl, 1) + ' m' + (xl > 18 ? ' (out!)' : '') }; },
+        scene: function (c, vw) { ground(c, vw, 'court'); c.fillStyle = 'rgba(14,124,107,.25)'; c.fillRect(vw.X(9), vw.Y(0) - 6, vw.X(18) - vw.X(9), 12);
+          c.strokeStyle = '#1d2433'; c.lineWidth = 4; c.beginPath(); c.moveTo(vw.X(9), vw.Y(0)); c.lineTo(vw.X(9), vw.Y(hn)); c.stroke();
+          c.strokeStyle = '#f4f6f7'; c.lineWidth = 6; c.beginPath(); c.moveTo(vw.X(9), vw.Y(hn)); c.lineTo(vw.X(9), vw.Y(hn - 1)); c.stroke();
+          txt(c, 'net 2.24 m', vw.X(9) + 6, vw.Y(hn) - 6, '#1d2433', 15); txt(c, 'end 18 m', vw.X(18), vw.Y(0) + 24, '#1d2433', 15, 'center'); dim(c, vw, -1, 0, -1, h0, '2 m'); axes(c, vw, 0, h0); } };
+      return st;
+    } });
+
+  // 6. Basketball: target at a height
+  M.push({ id: 'basket', icon: '🏀', title: 'Free throw at the Sagesse gym', skill: 'Target at a height: find V₀ from the trajectory equation',
+    gen: function () {
+      var a = pick([45, 50, 55, 60]), d = rint(40, 50) / 10, h0 = 2, hh = 3.05, dy = hh - h0, ca = Math.cos(a * D2R);
+      var V = Math.sqrt(G * d * d / (2 * ca * ca * (d * Math.tan(a * D2R) - dy)));
+      var st = { sceneKind: 'court', story: 'Ali shoots a free throw. The ball leaves his hands <b>2 m</b> above the floor at <b>α = ' + a + '°</b>. The center of the hoop is <b>' + f(d, 1) + ' m</b> away horizontally and <b>3.05 m</b> above the floor.<br>O at the launch point, Oy upward. Trajectory: y = −g x² / (2V₀²cos²α) + x tanα.',
+        asks: [num('The launch speed V₀ needed (m/s)', 'm/s', V, 0.02 * V)],
+        hint: 'The hoop is at x = ' + f(d, 1) + ' m, y = +1.05 m. Put these in the trajectory equation and solve for V₀.',
+        sol: '1.05 = −10(' + f(d, 1) + ')² / (2V₀²cos²' + a + '°) + ' + f(d, 1) + ' tan' + a + '°<br>→ 10(' + f(d, 1) + ')² / (2V₀²cos²' + a + '°) = ' + f(d * Math.tan(a * D2R) - dy, 3) + '<br>→ V₀² = ' + f(V * V, 2) + ' → V₀ = <b>' + f(V) + ' m/s</b>.',
+        tip: 'A small change of speed moves the ball a lot at the hoop: that is why free throws need practice! A higher angle gives a softer, steeper entry.',
+        ctrl: { lab: 'Your V₀ (m/s)', min: 5, max: 11, step: 0.05, val: 6, unit: ' m/s', set: function (s, x) { s.p = P(x, a, h0); } },
+        b: { x0: -1.5, x1: d + 2.2, y0: -0.3, y1: 5.2 }, yg: 0,
+        judge: function (s) {
+          var vy = s.p.v0 * Math.sin(s.p.a), disc = vy * vy - 20 * dy;
+          if (disc < 0) return { hit: false, txt: 'too low: the ball never reaches the hoop height' };
+          var t2 = (vy + Math.sqrt(disc)) / G, x = at(s.p, t2).x;
+          return { hit: Math.abs(x - d) <= 0.2, txt: 'at hoop height the ball is ' + f(Math.abs(x - d)) + ' m ' + (x > d ? 'beyond' : 'before') + ' the center' };
+        },
+        scene: function (c, vw) { ground(c, vw, 'court'); c.fillStyle = '#7f8c8d'; c.fillRect(vw.X(d + 0.38), vw.Y(hh + 1.1), 6, vw.Y(0) - vw.Y(hh + 1.1));
+          c.strokeStyle = '#e74c3c'; c.lineWidth = 4; c.beginPath(); c.moveTo(vw.X(d - 0.23), vw.Y(hh)); c.lineTo(vw.X(d + 0.23), vw.Y(hh)); c.stroke();
+          c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(vw.X(d + 0.3), vw.Y(hh + 1.1)); c.lineTo(vw.X(d + 0.3), vw.Y(hh - 0.1)); c.stroke();
+          dim(c, vw, 0, hh, d, hh, ''); txt(c, '3.05 m', vw.X(d) + 14, vw.Y(hh) + 22, '#1d2433', 15); axes(c, vw, 0, h0); } };
+      st.p = P(6, a, h0); return st;
+    } });
+
+  // 7. Tripoli rooftop: launched downward, Oy upward
+  M.push({ id: 'down', icon: '🔑', title: 'Keys from a Tripoli rooftop', skill: 'Launch downward with Oy upward: V₀y < 0, solving the time equation',
+    gen: function () {
+      var h = rint(10, 22), v = rint(4, 8), b = pick([30, 45, 60]), p = P(v, -b, h), t = tLand(p, 0), s = at(p, t), vy0 = -v * Math.sin(b * D2R);
+      return { p: p, sceneKind: 'street', story: 'From a rooftop in Tripoli, Walid throws the house keys to his friend in the street: <b>V₀ = ' + v + ' m/s</b>, directed <b>' + b + '° below</b> the horizontal, from <b>h = ' + h + ' m</b>.<br>O at the launch point, <b>Oy upward</b>.',
+        asks: [num('V₀y (m/s) — careful with the sign!', 'm/s', vy0, 0.06), num('Time for the keys to reach the street (s)', 's', t, 0.03 * t), num('Horizontal distance from the building (m)', 'm', s.x, 0.03 * s.x)],
+        hint: 'Oy is upward but the keys start downward, so V₀y = −V₀ sin' + b + '°. The street is at y = −' + h + ' m.',
+        sol: 'V₀ₓ = ' + v + ' cos' + b + '° = ' + f(s.vx) + ' m/s; V₀y = −' + v + ' sin' + b + '° = <b>' + f(vy0) + ' m/s</b>.<br>y = −5t² ' + f(vy0) + 't; street: −5t² ' + f(vy0) + 't = −' + h + ' → 5t² + ' + f(-vy0) + 't − ' + h + ' = 0 → t = <b>' + f(t) + ' s</b>.<br>x = ' + f(s.vx) + ' × ' + f(t) + ' = <b>' + f(s.x) + ' m</b>.',
+        tip: 'A sign tells a direction: with Oy upward, anything going down has a negative V_y, at the start and at the end.',
+        b: { x0: -8, x1: Math.max(s.x * 1.3, 8) + 2, y0: -1, y1: h * 1.2 }, yg: 0,
+        scene: function (c, vw) { ground(c, vw, 'street'); block(c, vw, -8, 0, h, '#e59866', 'building'); dim(c, vw, -9, 0, -9, h, ''); txt(c, 'h = ' + h + ' m', vw.X(-4), vw.Y(h) - 8, '#1d2433', 15, 'center'); axes(c, vw, 0, h); } };
+    } });
+
+  // 8. Graph detective
+  M.push({ id: 'graphs', icon: '📈', title: 'Graph detective', skill: 'Reading Vₓ(t) and V_y(t): slope = −g, V₀, α, summit time',
+    gen: function () {
+      var vx = pick([5, 10, 15]), vy = pick([10, 15, 20, 25]), V0 = Math.sqrt(vx * vx + vy * vy), a = Math.atan(vy / vx) / D2R, p = P(V0, a, 0);
+      var st = { p: p, sceneKind: 'grass', graphs: { vx: vx, vy: vy }, story: 'The school motion sensor recorded a ball launched from the ground (Oy upward). Read the two graphs Vₓ(t) and V_y(t), then launch to check.',
+        asks: [num('V₀ₓ (m/s)', 'm/s', vx, 0.3), num('V₀y (m/s)', 'm/s', vy, 0.3), num('Slope of V_y(t) (m/s²)', 'm/s²', -10, 0.3), num('Time of the summit tₛ (s)', 's', vy / 10, 0.08), num('V₀ (m/s)', 'm/s', V0, 0.03 * V0), num('Launch angle α (°)', '°', a, 1)],
+        hint: 'The slope of V_y(t) is the acceleration a_y. The summit is where V_y = 0. V₀ = √(V₀ₓ² + V₀y²), tanα = V₀y / V₀ₓ.',
+        sol: 'Vₓ(t) is constant: V₀ₓ = <b>' + vx + ' m/s</b> (aₓ = 0). V_y(t) is a straight line from <b>' + vy + ' m/s</b> with slope <b>−10 m/s²</b> = −g.<br>V_y = 0 at tₛ = <b>' + f(vy / 10) + ' s</b>. V₀ = √(' + vx + '² + ' + vy + '²) = <b>' + f(V0) + ' m/s</b>; tanα = ' + vy + '/' + vx + ' → α = <b>' + f(a, 1) + '°</b>.',
+        tip: 'Graph slopes are accelerations: flat Vₓ(t) means aₓ = 0, the falling straight line V_y(t) means a_y = −g. Together: a = g.',
+        b: { x0: -2, x1: vx * vy / 5 * 1.1 + 2, y0: -1, y1: vy * vy / 20 * 1.3 + 1 }, yg: 0, showSummit: true,
+        scene: function (c, vw) { ground(c, vw, 'grass'); axes(c, vw, 0, 0); } };
+      return st;
+    } });
+
+  // 9. Zahle drone: Oy downward
+  M.push({ id: 'drone', icon: '🚁', title: 'The Zahle first-aid drone', skill: 'Oy downward: a_y = +g, signs, the drone and the kit',
+    gen: function () {
+      var h = rint(6, 16) * 5, u = rint(8, 15), p = P(u, 0, h), t = Math.sqrt(2 * h / G);
+      return { p: p, sceneKind: 'grass', down: true, drone: u, story: 'A delivery drone flies <b>horizontally</b> at <b>' + u + ' m/s</b>, <b>' + h + ' m</b> above a field near Zahle, and releases a first-aid kit.<br>This time: O at the release point and <b>Oy pointing DOWNWARD</b>.',
+        asks: [num('a_y in this frame (m/s²)', 'm/s²', 10, 0.05), num('Time for the kit to reach the ground (s)', 's', t, 0.03 * t), num('Horizontal distance covered by the kit (m)', 'm', u * t, 0.03 * u * t),
+          cho('When the kit lands, where is the drone?', ['Exactly above the kit', 'Ahead of the kit', 'Behind the kit'], 0)],
+        hint: 'With Oy downward, g points along +y: a_y = +10, y = 5t². The ground is at y = +' + h + ' m.',
+        sol: 'Oy downward: a_y = <b>+10 m/s²</b>, V_y = 10t, y = 5t².<br>Ground: 5t² = ' + h + ' → t = <b>' + f(t) + ' s</b>. x = ' + u + ' × ' + f(t) + ' = <b>' + f(u * t) + ' m</b>.<br>The kit keeps the drone\'s horizontal speed (' + u + ' m/s), so it stays <b>exactly under the drone</b> all the way down.',
+        tip: 'Change the axis and only the signs change, never the physics. Here y and V_y are positive because they point down.',
+        b: { x0: -6, x1: u * t * 1.25 + 4, y0: -1, y1: h * 1.2 }, yg: 0,
+        scene: function (c, vw) { ground(c, vw, 'grass'); dim(c, vw, -3, 0, -3, h, h + ' m'); axes(c, vw, 0, h, true); } };
+    } });
+
+  // ------------------------------------------------------------ mission screen
+  var stars = {}, S = null, mi = -1, anim = null, trails = [];
+  function drawMap() {
+    var h = '';
+    each(M, function (m, i) {
+      var s = stars[m.id] || 0;
+      h += '<div class="mcard' + (s ? ' done' : '') + '" data-i="' + i + '"><span class="ic">' + m.icon + '</span><b>' + (i + 1) + '. ' + m.title + '</b><div class="sk">' + m.skill + '</div><div class="st">' + (s ? new Array(s + 1).join('⭐') : '☆☆☆') + '</div></div>';
+    });
+    $('mapGrid').innerHTML = h;
+    each(document.querySelectorAll('.mcard'), function (c) { c.onclick = function () { openMission(+c.getAttribute('data-i')); }; });
+  }
+  $('spinMission').onclick = function () { var l = []; each(M, function (m) { l.push(m.icon + ' ' + m.title); }); spin(l, function (i) { openMission(i); }); };
+
+  function openMission(i) {
+    stopAnim(); mi = i; S = M[i].gen(); S.got = 0; S.max = 0; S.launches = 0; S.hits = 0; S.anglesHit = {}; S.done = false; S.hintUsed = false; trails = [];
+    $('mTitle').textContent = M[i].icon + ' ' + M[i].title; $('mStory').innerHTML = S.story + '<br><i>g = 10 m/s², air resistance neglected.</i>';
+    var h = '';
+    each(S.asks, function (a, k) {
+      a.tries = 0; a.done = false; S.max += 10;
+      h += '<div class="ask" id="ask' + k + '"><div class="q">' + (k + 1) + ') ' + a.q + '</div>';
+      if (a.type === 'num') h += '<input type="text" inputmode="decimal" id="in' + k + '"> <span>' + a.unit + '</span> <button class="sm" data-k="' + k + '">Check</button>';
+      else { h += '<div class="opts">'; each(a.opts, function (o, j) { h += '<button class="sm" data-k="' + k + '" data-o="' + j + '">' + o + '</button>'; }); h += '</div>'; }
+      h += '<div class="fb" id="fb' + k + '"></div></div>';
+    });
+    $('mAsks').innerHTML = h;
+    each(document.querySelectorAll('#mAsks button'), function (b) { b.onclick = function () { check(+b.getAttribute('data-k'), b.getAttribute('data-o')); }; });
+    each(S.asks, function (a, k) { var e = $('in' + k); if (e) e.onkeydown = function (ev) { if (ev.keyCode === 13) check(k, null); }; });
+    $('hintTxt').textContent = ''; $('hintBtn').disabled = false;
+    $('mTip').className = 'tip hide'; $('mSol').style.display = 'none'; $('solBtn').className = 'big alt hide';
+    if (S.ctrl) { S.max += 10; if (S.bonusBoth) S.max += 5; $('mCtrl').className = 'ctrl'; var r = $('ctrlR'); r.min = S.ctrl.min; r.max = S.ctrl.max; r.step = S.ctrl.step; r.value = S.ctrl.val; $('ctrlLab').textContent = S.ctrl.lab;
+      r.oninput = function () { $('ctrlV').textContent = f(+r.value) + S.ctrl.unit; S.ctrl.set(S, +r.value); drawStatic(); }; r.oninput(); }
+    else $('mCtrl').className = 'ctrl hide';
+    msg('n', 'Step 1: predict (answer the questions). Step 2: launch' + (S.ctrl ? ' and hit the target.' : ' and watch.'));
+    updLaunch(); drawStatic(); go('mission'); $('s-mission').className = 'screen on';
+    each(document.querySelectorAll('nav button'), function (b) { b.className = ''; });
+  }
+  function msg(k, t) { $('mMsg').className = 'msg ' + k; $('mMsg').innerHTML = t; }
+  function asksDone() { for (var i = 0; i < S.asks.length; i++) if (!S.asks[i].done) return false; return true; }
+  function updLaunch() { $('launchBtn').disabled = !asksDone(); }
+  function check(k, o) {
+    var a = S.asks[k]; if (a.done) return; var ok;
+    if (a.type === 'num') { var v = parseFloat(($('in' + k).value || '').replace(',', '.')); if (isNaN(v)) { $('fb' + k).className = 'fb r'; $('fb' + k).textContent = 'Type a number first.'; return; } ok = Math.abs(v - a.ans) <= a.tol; }
+    else ok = +o === a.ok;
+    a.tries++;
+    var fb = $('fb' + k), box = $('ask' + k);
+    if (ok) { var pts = a.tries === 1 ? 10 : a.tries === 2 ? 5 : 0; S.got += pts; add(pts); a.done = true; box.className = 'ask ok'; fb.className = 'fb g'; fb.textContent = '✔ Correct! +' + pts + (a.type === 'num' ? '  (exact: ' + f(a.ans, 3) + ' ' + a.unit + ')' : ''); good(); }
+    else if (a.tries >= 3) { a.done = true; box.className = 'ask bad'; fb.className = 'fb r'; fb.textContent = '✖ The answer was ' + (a.type === 'num' ? f(a.ans, 3) + ' ' + a.unit : a.opts[a.ok]) + '. Read the solution after the launch.'; bad(); }
+    else { fb.className = 'fb r'; fb.textContent = '✖ Not yet (' + (3 - a.tries) + ' tries left). ' + (a.type === 'num' && a.tries === 1 ? 'Check signs and units.' : 'Use the hint?'); bad(); }
+    updLaunch(); if (asksDone()) msg('n', S.ctrl ? 'Predictions done! Now set the slider and launch to hit the target.' : 'Predictions done! Launch and compare with your answers.');
+  }
+  $('hintBtn').onclick = function () { if (!S || S.hintUsed) return; S.hintUsed = true; add(-3); S.got -= 3; $('hintTxt').textContent = ' ' + S.hint; this.disabled = true; };
+  $('solBtn').onclick = function () { $('mSol').innerHTML = S.sol; $('mSol').style.display = 'block'; this.className = 'big alt hide'; };
+
+  function drawStatic(prog) {
+    var cv = $('cv'), c = cv.getContext('2d');
+    if (S.graphs && !prog && !S.launches) { drawGraphs(c, cv, S.graphs); return; }
+    var v = view(cv, S.b); sky(c, v); S.scene(c, v);
+    each(trails, function (tr) { c.fillStyle = tr.col; each(tr.pts, function (q) { c.beginPath(); c.arc(v.X(q.x), v.Y(q.y), 3, 0, 7); c.fill(); }); });
+    if (!prog) { ball(c, v, S.p.x0, S.p.h0, '#d35400', 8);
+      if (S.ctrl) { var s0 = at(S.p, 0), k = Math.min(30, 5 * v.k / Math.max(1, S.p.v0 / 4)); arrowPx(c, v.X(0), v.Y(S.p.h0), v.X(0) + s0.vx * k / 5, v.Y(S.p.h0) - s0.vy * k / 5, '#7d3c98', 4); } }
+    return v;
+  }
+  function drawGraphs(c, cv, gr) {
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    var tmax = Math.ceil(gr.vy / 5) + 0.5;
+    function panel(x0, title, fn, vmin, vmax, col) {
+      var w = 380, h = 380, X = function (t) { return x0 + 50 + t / tmax * (w - 60); }, Y = function (v) { return 60 + (vmax - v) / (vmax - vmin) * (h - 40); };
+      c.strokeStyle = '#e3e9f0'; c.lineWidth = 1;
+      for (var t = 0; t <= tmax; t += 0.5) { c.beginPath(); c.moveTo(X(t), Y(vmin)); c.lineTo(X(t), Y(vmax)); c.stroke(); if (t % 1 === 0) txt(c, String(t), X(t) - 4, Y(0) + 20, '#1d2433', 14); }
+      for (var v = vmin; v <= vmax; v += 5) { c.beginPath(); c.moveTo(X(0), Y(v)); c.lineTo(X(tmax), Y(v)); c.stroke(); txt(c, String(v), X(0) - 8, Y(v) + 5, '#1d2433', 14, 'right'); }
+      arrowPx(c, X(0), Y(0), X(tmax) + 10, Y(0), '#1d2433', 2); arrowPx(c, X(0), Y(vmin), X(0), Y(vmax) - 14, '#1d2433', 2);
+      txt(c, 't (s)', X(tmax) - 10, Y(0) - 8, '#1d2433', 14); txt(c, title, x0 + 60, 36, col, 20);
+      c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(X(0), Y(fn(0))); c.lineTo(X(tmax), Y(fn(tmax))); c.stroke();
+    }
+    var top = Math.ceil((gr.vy + 2) / 5) * 5;
+    panel(0, 'Vₓ (m/s)', function () { return gr.vx; }, -10, top, '#1f6fb2');
+    panel(450, 'V_y (m/s)', function (t) { return gr.vy - 10 * t; }, -10, top, '#c0392b');
+  }
+  function stopAnim() { if (anim) { clearInterval(anim); anim = null; } }
+
+  var COLS = ['rgba(211,84,0,.85)', 'rgba(31,111,178,.85)', 'rgba(125,60,152,.85)', 'rgba(14,124,107,.85)', 'rgba(192,57,43,.85)'];
+  $('launchBtn').onclick = function () {
+    if (!asksDone() || anim) return;
+    var p = S.p, tEnd = tLand(p, S.yg || 0), t = 0, tr = { col: COLS[trails.length % COLS.length], pts: [] }, nextDot = 0, slow = $('slowMo').checked;
+    trails.push(tr); S.launches++; var stepT = (slow ? 0.25 : 1) * Math.max(0.03, tEnd / 90);
+    beep(440, 0.08);
+    anim = setInterval(function () {
+      t = Math.min(t + stepT, tEnd);
+      var s = at(p, t); if (t >= nextDot) { tr.pts.push({ x: s.x, y: s.y }); nextDot += Math.max(0.05, tEnd / 30); }
+      var cv = $('cv'), c = cv.getContext('2d'), v = drawStatic(true);
+      if (S.showSummit && s.vy <= 0) { var ts = p.v0 * Math.sin(p.a) / G, sm = at(p, ts); dim(c, v, sm.x, 0, sm.x, sm.y, 'H = ' + f(sm.y, 2) + ' m'); txt(c, 'summit: V_y = 0', v.X(sm.x) + 8, v.Y(sm.y) - 10, '#7d3c98', 16); }
+      if (S.drone) { var dx = p.x0 + S.drone * t; txt(c, '🚁', v.X(dx) - 16, v.Y(p.h0) + 8, '#000', 30); c.setLineDash([4, 4]); c.strokeStyle = '#7f8c8d'; c.beginPath(); c.moveTo(v.X(dx), v.Y(p.h0)); c.lineTo(v.X(s.x), v.Y(s.y)); c.stroke(); c.setLineDash([]); }
+      if ($('showVec').checked) vectors(c, v, s, Math.min(4, 60 / Math.max(5, p.v0)));
+      ball(c, v, s.x, s.y, '#d35400', 9);
+      txt(c, 't = ' + f(t, 2) + ' s   x = ' + f(s.x - p.x0, 2) + ' m   y = ' + f((S.down ? -1 : 1) * (s.y - p.h0), 2) + ' m   Vₓ = ' + f(s.vx, 1) + '   V_y = ' + f((S.down ? -1 : 1) * s.vy, 1) + ' m/s', 12, 24, '#1d2433', 16);
+      if (t >= tEnd) { stopAnim(); finishLaunch(); }
+    }, 30);
+  };
+  function finishLaunch() {
+    if (S.judge) {
+      var r = S.judge(S), pts = 0;
+      if (r.hit) {
+        if (!S.hits) pts = S.launches === 1 ? 10 : S.launches === 2 ? 7 : S.launches === 3 ? 4 : 2;
+        S.hits++; if (S.bonusBoth) { S.anglesHit[S.p.a < Math.PI / 4 ? 'lo' : 'hi'] = 1; if (S.anglesHit.lo && S.anglesHit.hi && !S.bonusGiven) { S.bonusGiven = true; pts += 5; } }
+        S.got += pts; add(pts); good(); confetti($('cv'));
+        msg('g', '🎯 HIT! ' + r.txt + (pts ? ' · +' + pts : '') + (S.bonusBoth && !S.bonusGiven ? ' · Bonus +5 if you also hit with the other angle!' : ''));
+      } else { bad(); msg('r', '✖ Missed: ' + r.txt + '. Adjust and launch again.'); }
+      if (r.hit || S.launches >= 3) endMission();
+    } else { msg('g', '✔ Flight done. Compare the real flight with your predictions (numbers at the top of the screen).'); endMission(); }
+  }
+  function endMission() {
+    if (!S.done) { S.done = true; var ratio = S.got / S.max, st = ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1; if (!stars[M[mi].id] || stars[M[mi].id] < st) stars[M[mi].id] = st; }
+    $('mTip').innerHTML = '🧠 Physics intuition: ' + S.tip; $('mTip').className = 'tip'; if ($('mSol').style.display !== 'block') $('solBtn').className = 'big alt';
+  }
+
+  function confetti(cv) {
+    var c = cv.getContext('2d'), parts = [], n = 0;
+    for (var i = 0; i < 60; i++) parts.push({ x: cv.width / 2, y: cv.height / 3, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 10 - 3, col: pick(['#f39c12', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6']) });
+    var id = setInterval(function () { n++; each(parts, function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.5; c.fillStyle = p.col; c.fillRect(p.x, p.y, 7, 7); }); if (n > 40) clearInterval(id); }, 30);
+  }
+
+  // ------------------------------------------------------------ free lab
+  var lab = { down: false, tr: [] };
+  function lp() { return P(+$('lV0').value, +$('lA').value, +$('lH').value); }
+  function labRead() {
+    var p = lp(), vx = p.v0 * Math.cos(p.a), vy = p.v0 * Math.sin(p.a), t = tLand(p, 0), s = at(p, t), sg = lab.down ? -1 : 1;
+    $('lv0').textContent = $('lV0').value; $('la').textContent = $('lA').value; $('lh').textContent = $('lH').value;
+    var r = 'Frame: O at the launch point, Oy ' + (lab.down ? 'DOWNWARD' : 'upward') + '<br>' +
+      'aₓ = 0      a_y = ' + (lab.down ? '+10' : '−10') + ' m/s²<br>' +
+      'Vₓ = ' + f(vx) + '   V_y = ' + (lab.down ? '10t ' + (vy > 0 ? '− ' + f(vy) : '+ ' + f(-vy)) : '−10t ' + (vy >= 0 ? '+ ' + f(vy) : '− ' + f(-vy))) + '<br>' +
+      'x = ' + f(vx) + 't   y = ' + (lab.down ? '5t² ' + (vy > 0 ? '− ' + f(vy) : '+ ' + f(-vy)) : '−5t² ' + (vy >= 0 ? '+ ' + f(vy) : '− ' + f(-vy))) + 't<br>';
+    if (vy > 0) r += 'summit: tₛ = ' + f(vy / 10) + ' s, H = ' + f(p.h0 + vy * vy / 20) + ' m above the ground<br>';
+    else r += 'no summit after launch (V₀y ≤ 0)<br>';
+    r += 'lands at t = ' + f(t) + ' s, x = ' + f(s.x) + ' m<br>impact: V = ' + f(Math.sqrt(s.vx * s.vx + s.vy * s.vy)) + ' m/s, ' + f(Math.atan(Math.abs(s.vy) / Math.max(1e-9, s.vx)) / D2R, 1) + '° below the horizontal';
+    $('lRead').innerHTML = r; labDraw();
+  }
+  function labBounds() { var xm = 20, ym = 10; each(lab.tr.concat([{ p: lp() }]), function (q) { var t = tLand(q.p, 0), s = at(q.p, t); xm = Math.max(xm, s.x); var vy = q.p.v0 * Math.sin(q.p.a); ym = Math.max(ym, q.p.h0 + (vy > 0 ? vy * vy / 20 : 0)); }); return { x0: -3, x1: xm * 1.08 + 2, y0: -1, y1: ym * 1.12 + 1 }; }
+  function labDraw(now) {
+    var cv = $('lcv'), c = cv.getContext('2d'), v = view(cv, labBounds()), p = lp(); sky(c, v); ground(c, v, 'grass');
+    if (p.h0 > 0) block(c, v, -3, 0, p.h0, '#c8a27a');
+    axes(c, v, 0, p.h0, lab.down);
+    each(lab.tr, function (q, i) { c.fillStyle = COLS[i % COLS.length]; var T = tLand(q.p, 0), tt = q.upto === undefined ? T : q.upto; for (var t = 0; t <= tt + 1e-9; t += Math.max(0.04, T / 40)) { var s = at(q.p, t); c.beginPath(); c.arc(v.X(s.x), v.Y(s.y), 3.5, 0, 7); c.fill(); } txt(c, q.lab, v.X(at(q.p, T).x), v.Y(0) + 24 + 20 * (i % 3), COLS[i % COLS.length], 14, 'center'); });
+    if (now) { vectors(c, v, now, Math.min(4, 60 / Math.max(5, now.v0))); ball(c, v, now.x, now.y, '#d35400', 9); }
+    else { var s0 = at(p, 0), k = 3; arrowPx(c, v.X(0), v.Y(p.h0), v.X(0) + s0.vx * k, v.Y(p.h0) - s0.vy * k, '#7d3c98', 4); ball(c, v, 0, p.h0, '#d35400', 8); }
+  }
+  each(['lV0', 'lA', 'lH'], function (id) { $(id).oninput = labRead; });
+  $('lUp').onclick = function () { lab.down = false; labRead(); }; $('lDown').onclick = function () { lab.down = true; labRead(); };
+  $('lClr').onclick = function () { lab.tr = []; labRead(); };
+  var lanim = null;
+  function labLaunch() {
+    if (lanim) return; var p = lp(), T = tLand(p, 0), t = 0, q = { p: p, upto: 0, lab: $('lA').value + '°, ' + $('lV0').value + ' m/s' }; lab.tr.push(q); beep(440, 0.08);
+    lanim = setInterval(function () { t = Math.min(T, t + Math.max(0.02, T / 80)); q.upto = t; var s = at(p, t); s.v0 = p.v0; labDraw(s);
+      if (t >= T) { clearInterval(lanim); lanim = null; q.upto = undefined; labDraw(); } }, 30);
+  }
+  $('lGo').onclick = labLaunch;
+  function preset(list) { lab.tr = []; var i = 0; (function nx() { if (i >= list.length) return; $('lV0').value = list[i][0]; $('lA').value = list[i][1]; $('lH').value = list[i][2]; labRead(); labLaunch(); i++; var w = setInterval(function () { if (!lanim) { clearInterval(w); nx(); } }, 100); })(); }
+  $('lt1').onclick = function () { preset([[20, 30, 0], [20, 60, 0]]); };
+  $('lt2').onclick = function () { preset([[20, 30, 0], [20, 45, 0], [20, 60, 0]]); };
+  $('lt3').onclick = function () { preset([[10, 45, 0], [20, 45, 0]]); };
+
+  // ------------------------------------------------------------ rapid fire
+  var RQ = [
+    ['At the summit of the trajectory, the velocity is…', ['horizontal, not zero', 'zero', 'vertical'], 0, 'V_y = 0 but Vₓ = V₀cosα stays.'],
+    ['During the whole flight, the acceleration is…', ['g, vertical, downward', 'zero at the summit', 'along the velocity'], 0, 'The only force is the weight: ΣF = mg → a = g everywhere.'],
+    ['Ball A is dropped, ball B is thrown horizontally from the same height. Which lands first?', ['They land together', 'A', 'B'], 0, 'Same vertical motion: y = −5t² for both.'],
+    ['During the flight, Vₓ…', ['stays constant', 'decreases', 'increases'], 0, 'aₓ = 0: the horizontal motion is uniform.'],
+    ['On level ground, which angle gives the longest range (same V₀)?', ['45°', '30°', '60°'], 0, 'R = V₀² sin2α / g is maximum for sin2α = 1.'],
+    ['Same V₀ at 30° and at 60° on level ground: the ranges are…', ['equal', 'bigger at 60°', 'bigger at 30°'], 0, 'sin60° = sin120°: complementary angles give the same range.'],
+    ['You double the mass of the ball (same launch). The trajectory…', ['does not change', 'is shorter', 'is longer'], 0, 'a = g does not depend on the mass.'],
+    ['You double V₀ (same angle, level ground). The range is multiplied by…', ['4', '2', '√2'], 0, 'R is proportional to V₀².'],
+    ['You double V₀ (same angle). The maximum height is multiplied by…', ['4', '2', '1'], 0, 'H = V₀²sin²α / 2g.'],
+    ['With Oy upward, the slope of the graph V_y(t) is…', ['−10 m/s²', '+10 m/s²', '0'], 0, 'Slope = a_y = −g.'],
+    ['A stone is thrown downward and Oy points upward. Then V₀y is…', ['negative', 'positive', 'zero'], 0, 'It moves against Oy.'],
+    ['With Oy downward, a_y is…', ['+g', '−g', '0'], 0, 'g points down, along Oy.'],
+    ['On level ground, the time to the summit is…', ['half of the flight time', 'the whole flight time', 'a quarter of it'], 0, 'The flight is symmetric about the summit.'],
+    ['On level ground, the landing speed is…', ['equal to V₀', 'smaller than V₀', 'bigger than V₀'], 0, 'Symmetry: same height → same speed.'],
+    ['The shape of the trajectory (Vₓ ≠ 0) is…', ['a parabola', 'a circle', 'a straight line'], 0, 'y = −g x²/(2V₀²cos²α) + x tanα: a parabola.'],
+    ['A drone flying horizontally drops a package. When it lands, the package is…', ['under the drone', 'behind the drone', 'ahead of the drone'], 0, 'Same horizontal speed as the drone.'],
+    ['The angle of the velocity at the impact is found with…', ['tanθ = |V_y| / Vₓ', 'tanθ = Vₓ / |V_y|', 'sinθ = Vₓ / V'], 0, 'Opposite side over adjacent side.'],
+    ['The horizontal and vertical motions are…', ['uniform and uniformly varied', 'both uniform', 'both uniformly varied'], 0, 'aₓ = 0 and a_y = −g.']
+  ];
+  var R = null, rt = null;
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  $('rStart').onclick = function () { var idx = []; for (var i = 0; i < RQ.length; i++) idx.push(i); R = { list: shuffle(idx).slice(0, 6), k: 0, right: 0 }; $('rStart').className = 'big hide'; $('rBox').className = ''; rShow(); };
+  function rShow() {
+    var q = RQ[R.list[R.k]], o = shuffle([0, 1, 2]), h = ''; R.t0 = Date.now(); R.answered = false;
+    $('rQ').textContent = (R.k + 1) + '/6 · ' + q[0]; $('rWhy').className = 'tip hide'; $('rNext').className = 'big alt hide';
+    each(o, function (j) { h += '<button class="rbtn" data-j="' + j + '">' + q[1][j] + '</button>'; }); $('rOpts').innerHTML = h;
+    each(document.querySelectorAll('.rbtn'), function (b) { b.onclick = function () { rAns(+b.getAttribute('data-j'), b); }; });
+    var left = 20; $('rTimer').textContent = left + ' s'; if (rt) clearInterval(rt);
+    rt = setInterval(function () { left--; $('rTimer').textContent = left + ' s'; if (left <= 0) rAns(-1, null); }, 1000);
+  }
+  function rAns(j, btn) {
+    if (R.answered) return; R.answered = true; clearInterval(rt); var q = RQ[R.list[R.k]], ok = j === q[2];
+    each(document.querySelectorAll('.rbtn'), function (b) { if (+b.getAttribute('data-j') === q[2]) b.className = 'rbtn ok'; });
+    if (ok) { var p = 5 + ((Date.now() - R.t0) < 8000 ? 2 : 0); add(p); R.right++; good(); } else { if (btn) btn.className = 'rbtn no'; bad(); }
+    $('rWhy').innerHTML = (ok ? '✔ ' : (j < 0 ? '⏰ Time! ' : '✖ ')) + q[3]; $('rWhy').className = 'tip'; $('rNext').className = 'big alt';
+  }
+  $('rNext').onclick = function () { R.k++; if (R.k < 6) rShow(); else { $('rBox').className = 'hide'; $('rStart').className = 'big'; $('rTimer').textContent = '';
+    $('rInfo').innerHTML = '<b>' + teams[cur].name + ': ' + R.right + ' / 6 correct.</b> Press "Next team" in the bar, then start a new round.'; } };
+
+  // ------------------------------------------------------------ scoreboard
+  function drawBoard() {
+    readNames(); var l = teams.slice().sort(function (a, b) { return b.score - a.score; }), md = ['🥇', '🥈', '🥉'], h = '<tr><th></th><th>Team</th><th>Points</th></tr>';
+    each(l, function (t, i) { h += '<tr><td>' + (md[i] || (i + 1)) + '</td><td>' + t.name + '</td><td><b>' + t.score + '</b></td></tr>'; });
+    var n = 0; for (var k in stars) n++; h += '<tr><td></td><td>Missions completed</td><td>' + n + ' / ' + M.length + '</td></tr>'; $('boardT').innerHTML = h;
+  }
+  $('finishBtn').onclick = function () { drawBoard(); var cv = $('fx'); cv.className = ''; var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    var l = teams.slice().sort(function (a, b) { return b.score - a.score; }); txt(c, '🏆 ' + l[0].name + ' wins with ' + l[0].score + ' points!', cv.width / 2, 80, '#0e4d7a', 34, 'center'); confetti(cv); good(); };
+  $('resetBtn').onclick = function () { if (!confirm('Reset all scores and stars?')) return; each(teams, function (t) { t.score = 0; }); stars = {}; chips(); drawBoard(); };
+
+  nameInputs(2);
+  window.PQ = { M: M, open: openMission, state: function () { return S; }, teams: function () { return teams; }, check: check, P: P, at: at, tLand: tLand, yAtX: yAtX };
+})();
+</script>
+</body>
+</html>
