@@ -36,7 +36,7 @@ input, textarea { font: inherit; width: 100%; padding: .4rem; }
 </main>
 <script>
 "use strict";
-var LABS = { MDL: { title: "Live lab: mass and density", per: 2, category: "Interactive Labs" } };
+var LABS = { MDL: { title: "Live lab: mass and density", per: 2, category: "Interactive Labs" }, MNS: { title: "Live quiz: voltage of the mains", per: 2, category: "Interactive Labs" } };
 var KEY = "ghozlan.marksInbox.v1", BOX = [];
 try { BOX = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { BOX = []; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(BOX)); return true; } catch (e) { return false; } }
@@ -93,10 +93,22 @@ function take(p, src) {
   $("nCol").onclick = function () { copy(r.students.map(function (s) { return s.mark; }).join("\n")); };
   render();
 }
-$("add").onclick = function () { take($("code").value, "typed"); };
 $("all").onclick = function () { var list = BOX.map(function (x) { return parse(x.raw); }).filter(Boolean); if (!list.length) return; download(csvOf(list), "marks-inbox-all.csv"); };
 $("clear").onclick = function () { if (confirm("Delete every saved entry on this phone?")) { BOX = []; save(); render(); $("now").innerHTML = ""; } };
-if (location.hash.length > 1) { take(decodeURIComponent(location.hash.slice(1))); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+function takeMany(p) {
+  var parts = String(p).split("~").filter(function (x) { return x.trim(); });
+  if (parts.length < 2) { take(p); return; }
+  var got = [], bad = 0;
+  parts.forEach(function (x) { var r = parse(x); if (r) { upsert(r); got.push(r); } else bad++; });
+  if (!got.length) { $("now").innerHTML = '<div class="card" style="border-color:#d23b3b">⚠️ This code is not a valid lab code.</div>'; return; }
+  $("now").innerHTML = '<div class="card new">✅ <b>' + got.length + ' sections saved on this phone</b>' + (bad ? ' · ' + bad + ' part(s) unreadable' : '') + '<br>' +
+    got.map(function (r) { return esc(r.title) + ' · ' + esc(r.section) + ' · ' + r.date + ' · ' + summary(r); }).join('<br>') +
+    '<p><button class="pri" id="nCsvAll">⬇ One CSV with all ' + got.length + ' sections</button></p>' + got.map(function (r) { return '<h4>' + esc(r.section) + '</h4>' + table(r); }).join('') + '</div>';
+  $("nCsvAll").onclick = function () { download(csvOf(got), got[0].lab + "-" + got[0].date + "-all-sections.csv"); };
+  render();
+}
+$("add").onclick = function () { takeMany($("code").value); };
+if (location.hash.length > 1) { takeMany(decodeURIComponent(location.hash.slice(1))); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 render();
 </script>
 </body>
