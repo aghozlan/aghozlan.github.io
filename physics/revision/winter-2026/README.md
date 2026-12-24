@@ -8,7 +8,7 @@ Three interactive revision labs for the term-1 chapters of Mr. Ghozlan's BJSS ph
 | --- | --- | --- |
 | [Matter Explorers](grade-7/) | 7A–7D | Volume · Free surface · Mass and density · Gaseous state · Boss |
 | [Circuit City](grade-9/) | 9A–9D | DC voltage · Grouping · AC voltage · Mains and safety · Resistors · Boss |
-| [Motion & Forces Garage](grade-10/) | ECA–ECB | Dot prints · Time equations · Forces · Resultant · Boss |
+| [Energy Quest](grade-12-se/) | 12 SE: ECA–ECB | Work · Mechanical energy · Forms of energy · Sources and pollution · Boss |
 
 ## Folder layout
 
@@ -19,7 +19,7 @@ revision/winter-2026/
     revision.css      shared look
     revision.js       shared engine: sign-in, map, takeaways, activities, XP, certificate, sync
     config.js         the backend URL (the only setting)
-  grade-7/  grade-9/  grade-10/
+  grade-7/  grade-9/  grade-12-se/
     index.html        loads the assets and lab.js
     lab.js            the stations: takeaway text and activity generators (new numbers on every attempt)
   backend/Code.gs     Google Apps Script that receives the engagement data (no names, no secrets in this repo)

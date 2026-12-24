@@ -10,7 +10,7 @@
 var LABS = {
   g7:  { tab: 'Grade 7',        classes: ['7A', '7B', '7C', '7D'], stations: ['volume', 'surface', 'density', 'gas'] },
   g9:  { tab: 'Grade 9',        classes: ['9A', '9B', '9C', '9D'], stations: ['dc', 'group', 'ac', 'mains', 'res'] },
-  g10: { tab: 'Grade 10 (EC)',  classes: ['ECA', 'ECB'],           stations: ['print', 'eq', 'forces', 'resultant'] }
+  g12se: { tab: 'Grade 12 SE',  classes: ['ECA', 'ECB'],           stations: ['work', 'me', 'forms', 'sources'] }
 };
 var HEAD_ROWS = 3;                 // rows 1–3: title, help, headers; students start on row 4
 var COL = { id: 1, cls: 2, no: 3, name: 4, status: 5, done: 6, xp: 7, acc: 8, min: 9, signins: 10, first: 11, last: 12, lastAct: 13, st0: 14 };
