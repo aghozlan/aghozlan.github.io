@@ -18,6 +18,8 @@ physics/
     grade-9/
     grade-10/
     grade-11/
+  revision/
+    winter-2026/  interactive revision labs (shared engine in assets/, one folder per grade)
 ```
 
 ## Add a new sheet (two steps)
