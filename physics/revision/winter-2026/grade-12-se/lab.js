@@ -83,6 +83,10 @@ var stations = [
   ] }
 ];
 
+// 3D missions at two key moments
+stations[1].acts.splice(4, 0, SIM12.coaster);
+stations[3].acts.splice(3, 0, SIM12.powerTown);
+
 REV.start({ id: 'g12se', grade: 'Grade 12 SE (ECA · ECB)', title: 'Energy Quest 🌍', kicker: 'Physics · Grade 12 SE · Winter revision 2026', tagline: 'Work and mechanical energy, forms of energy, sources of energy and pollution: 4 stations + 1 boss.',
   color: '#7d3c98', color2: '#5b2a70', soft: '#f3e9f7', classes: ['ECA', 'ECB'], stations: stations, boss: { n: 6 } });
 })();

@@ -129,6 +129,10 @@ var stations = [
   ] }
 ];
 
+// 3D missions at two key moments
+stations[1].acts.splice(3, 0, SIM9.lampBoard);
+stations[2].acts.splice(3, 0, SIM9.scope3d);
+
 REV.start({ id: 'g9', grade: 'Grade 9', title: 'Circuit City ⚡', kicker: 'Physics · Grade 9 · Winter revision 2026', tagline: 'DC voltage, grouping laws, AC voltage, the mains and safety, and resistors: 5 stations + 1 boss.',
   color: '#1f6fb2', color2: '#174f80', soft: '#e3eefa', classes: ['9A', '9B', '9C', '9D'], stations: stations, boss: { n: 7 } });
 })();

@@ -152,13 +152,14 @@ function badges() { var b = [], n = doneCount(), all = LAB.stations.length, thre
 
 /* ---------------- map ---------------- */
 function map() {
+  stopSim();
   whoBox(); var xp = totalXP(), mx = maxXP(), n = doneCount(), all = LAB.stations.length, bossOpen = n === all;
   var h = '<div class="card"><div class="stats"><div class="stat"><b>' + xp + '</b><span>XP of ' + mx + '</span></div><div class="stat"><b>' + n + ' / ' + all + '</b><span>stations done</span></div>' +
     '<div class="stat"><b>' + badges().length + '</b><span>badges</span></div></div><div class="xpbar"><i id="xpb"></i></div>' +
     '<div class="badges">' + (badges().length ? badges().map(function (x) { return '<span>' + x + '</span>'; }).join('') : '<span>Finish a station to earn your first badge</span>') + '</div></div>' +
     '<h2>🗺️ Your stations</h2><p class="ctx">Each station starts with a short <b>takeaway</b> card, then ' + 'short activities. You can replay any station to improve your stars.</p><div class="map">';
   each(LAB.stations, function (s, i) { var inf = PR.st[s.id], st = stars(inf), pc = inf && inf.max ? Math.round(100 * inf.best / inf.max) : 0;
-    h += '<div class="st' + (inf && inf.done ? ' done' : '') + '" data-i="' + i + '"><span class="stars">' + (st ? new Array(st + 1).join('⭐') : '') + '</span><div class="ic">' + s.icon + '</div><b>' + (i + 1) + '. ' + s.title + '</b><div class="sub">' + s.sub + '</div><div class="prog"><i style="width:' + pc + '%"></i></div></div>'; });
+    h += '<div class="st' + (inf && inf.done ? ' done' : '') + '" data-i="' + i + '"><span class="stars">' + (st ? new Array(st + 1).join('⭐') : '') + '</span><div class="ic">' + s.icon + '</div>' + (s.acts.some(function (g) { return g.isSim; }) ? '<span class="b3d">🎮 3D lab</span>' : '') + '<b>' + (i + 1) + '. ' + s.title + '</b><div class="sub">' + s.sub + '</div><div class="prog"><i style="width:' + pc + '%"></i></div></div>'; });
   var bi = PR.st.boss, bst = stars(bi);
   h += '<div class="st boss' + (bossOpen ? '' : ' locked') + '" data-i="boss"><span class="stars">' + (bst ? new Array(bst + 1).join('⭐') : '') + '</span><div class="ic">🏆</div><b>Boss challenge</b><div class="sub">' + (bossOpen ? LAB.boss.n + ' mixed questions from every station. Are you ready?' : 'Opens when all stations are done') + '</div></div></div>';
   if (bi && bi.done) h += '<p><button class="btn gold" id="toCert">🎓 My certificate</button></p>';
@@ -169,6 +170,7 @@ function map() {
 
 /* ---------------- station ---------------- */
 var RUN = null;
+function stopSim() { if (RUN && RUN.cur && RUN.cur.inst) { try { if (RUN.cur.inst.stop) RUN.cur.inst.stop(); } catch (e) {} RUN.cur.inst = null; } }
 function openStation(i) {
   var s = LAB.stations[i];
   $('sSt').innerHTML = '<div class="card"><h2>' + s.icon + ' ' + s.title + '</h2><div class="take"><h3>📌 Takeaway: what you need</h3>' + s.take + '<div style="clear:both"></div></div>' +
@@ -176,7 +178,7 @@ function openStation(i) {
   show('sSt'); $('back').onclick = map; $('go').onclick = function () { run(s.id, s.acts.map(function (g) { return g; }), s); };
 }
 function startBoss() {
-  var pool = []; each(LAB.stations, function (s) { each(s.acts, function (g) { pool.push({ g: g, s: s }); }); });
+  var pool = []; each(LAB.stations, function (s) { each(s.acts, function (g) { if (!g.isSim) pool.push({ g: g, s: s }); }); });
   var picks = U.shuffle(pool).slice(0, LAB.boss.n);
   run('boss', picks.map(function (p) { return p.g; }), { id: 'boss', icon: '🏆', title: 'Boss challenge', take: LAB.boss.take || '' }, picks.map(function (p) { return p.s; }));
 }
@@ -185,9 +187,10 @@ function run(id, gens, s, srcs) {
   stInfo(id).runs++; saveProgress(); queue({ t: 'start', st: id }); act();
 }
 function act() {
+  stopSim();
   var R = RUN, g = R.gens[R.k], A = g(), s = R.srcs ? R.srcs[R.k] : R.s; R.cur = A; R.tries = 0;
   var dots = ''; for (var i = 0; i < R.gens.length; i++) dots += '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'no') : i === R.k ? 'on' : '') + '"></i>';
-  var h = '<div class="card"><div class="acthead"><span class="dots">' + dots + '</span><span class="pill">' + s.icon + ' ' + s.title + '</span><span class="pill">Activity ' + (R.k + 1) + ' / ' + R.gens.length + '</span>' +
+  var h = '<div class="card"><div class="acthead"><span class="dots">' + dots + '</span><span class="pill">' + s.icon + ' ' + s.title + '</span><span class="pill">Activity ' + (R.k + 1) + ' / ' + R.gens.length + '</span>' + (A.type === 'sim' ? '<span class="pill" style="background:#16213a;color:#fff">🎮 3D mission</span>' : '') +
     (s.take ? '<a href="#" id="tk" class="pill" style="background:#fff3d6;color:#7a4b00;text-decoration:none">📌 Takeaway</a>' : '') + '</div>' +
     (s.take ? '<div class="drawer take" id="tkb">' + s.take + '<div style="clear:both"></div></div>' : '') +
     (A.ctx ? '<p class="ctx">' + A.ctx + '</p>' : '') + '<div class="q">' + A.q + '</div>';
@@ -213,6 +216,7 @@ function check() {
 }
 function next() { var R = RUN; R.k++; if (R.k < R.gens.length) { act(); return; } finish(); }
 function finish() {
+  stopSim();
   var R = RUN, inf = stInfo(R.id), mx = 10 * R.gens.length, first = !inf.done;
   inf.max = mx; inf.best = Math.max(inf.best || 0, R.xp); inf.done = 1; inf.last = R.xp; saveProgress();
   queue({ t: 'station', st: R.id, xp: R.xp, max: mx, best: inf.best, sec: Math.round((now() - R.t0) / 1000), total: totalXP(), stDone: doneCount() });
@@ -262,6 +266,11 @@ var TYPES = {
       each(A.items, function (it, i) { var ok = A.pick[i] === it[1]; if (!ok) all = false; else A.lockItem[i] = 1; el.querySelectorAll('.it')[i].className = 'it ' + (ok ? 'ok' : 'no'); });
       return all; },
     reveal: function (el, A) { each(A.items, function (it, i) { each(el.querySelectorAll('.bins button[data-i="' + i + '"]'), function (x, j) { x.className = j === it[1] ? 'sel' : ''; }); el.querySelectorAll('.it')[i].className = 'it ok'; }); } },
+  sim: { render: function (el, A) {
+      el.innerHTML = '<div class="sim3d"><span class="hint3d">🖐️ Drag to turn the 3D view</span><canvas class="cv3"></canvas></div><div class="simui"></div>';
+      A.inst = A.build({ cv: el.querySelector('.cv3'), ui: el.querySelector('.simui'), U: U }); },
+    grade: function (el, A) { var r = A.inst && A.inst.check ? A.inst.check() : null; if (r === null || r === undefined) { if (A.inst && A.inst.need) alert(A.inst.need()); return null; } return !!r; },
+    reveal: function (el, A) { if (A.inst && A.inst.reveal) A.inst.reveal(); } },
   slider: { render: function (el, A) { el.innerHTML = '<div class="slider"><div class="val" id="sv"></div><input type="range" id="sr" min="' + A.min + '" max="' + A.max + '" step="' + A.step + '" value="' + A.start + '"></div>' + (A.note ? '<p class="ctx">' + A.note + '</p>' : '');
       var r = $('sr'); r.oninput = function () { var v = +r.value; $('sv').innerHTML = A.label(v); $('vis').innerHTML = A.draw(v); }; r.oninput(); },
     grade: function (el, A) { return !!A.check(+$('sr').value); } }
@@ -271,6 +280,7 @@ var TYPES = {
    {type:'mcq'|'pics', q, vis, opts:[...], ok, show, why}   (use U.mcq to build and shuffle)
    {type:'sort', q, items:[[label, binIndex]], bins:[...], show, why}
    {type:'slider', q, min, max, step, start, label(v), draw(v), check(v), show, why} */
+U.sim = function (fn) { fn.isSim = true; return fn; };
 U.mcq = function (o) { var all = U.shuffle([o.right].concat(o.wrong)); o.opts = all; o.ok = all.indexOf(o.right); o.type = o.type || 'mcq'; if (!o.show) o.show = o.right; return o; };
 
 /* ---------------- start ---------------- */

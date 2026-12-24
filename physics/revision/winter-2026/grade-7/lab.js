@@ -143,6 +143,11 @@ var stations = [
   ] }
 ];
 
+// 3D missions at three key moments
+stations[0].acts[3] = SIM7.displacement;
+stations[2].acts.splice(4, 0, SIM7.floatSink);
+stations[3].acts[0] = SIM7.syringe;
+
 REV.start({ id: 'g7', grade: 'Grade 7', title: 'Matter Explorers ❄️', kicker: 'Physics · Grade 7 · Winter revision 2026', tagline: 'Volume, free surface, mass and density, and the gaseous state: 4 stations + 1 boss.',
   color: '#0e7c6b', color2: '#0b5c50', soft: '#e3f4ef', classes: ['7A', '7B', '7C', '7D'], stations: stations, boss: { n: 6 } });
 })();
