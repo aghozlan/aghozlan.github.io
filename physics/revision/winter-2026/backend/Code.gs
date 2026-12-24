@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * BJSS Winter Revision 2026 — engagement backend
  * Physics with Mr. Ghozlan · paste into: Winter Revision 2026 – Engagement ▸ Extensions ▸ Apps Script
