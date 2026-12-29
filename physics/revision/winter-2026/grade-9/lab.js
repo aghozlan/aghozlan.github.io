@@ -27,7 +27,7 @@ function mini(trace) { var x0 = 6, y0 = 6, d = 9, b = Rc(2, 2, 98, 80, '#0d2a22'
 function meter(disp, mode, leads) {
   var b = Rc(90, 10, 200, 300, 'url(#body)', '#8a6d00', 26) + Rc(110, 30, 160, 70, '#c9d8c0', '#4b5a45', 8) + T(190, 80, disp, { size: 38, weight: 800, fill: '#1a2416', extra: 'font-family="Consolas, monospace"' }) +
     C(190, 170, 46, '#2b3440', '#16213a') + L(190, 170, 190 + 38 * Math.cos(mode), 170 - 38 * Math.sin(mode), '#ffd54a', 6) + T(190, 112, 'V⎓  V~  A  Ω', { size: 15, weight: 800, fill: '#5a4500' });
-  [['COM', 140, '#16213a'], ['V Ω', 240, '#d6453d']].forEach(function (s) { b += C(s[1], 265, 14, '#16213a', '#fff') + T(s[1], 300, s[0], { size: 15, fill: '#3b2a00' }); });
+  [['COM', 140, '#16213a'], ['V Ω', 240, '#d6453d']].forEach(function (s) { b += C(s[1], 265, 14, '#16213a', '#fff') + T(s[1], 244, s[0], { size: 15, fill: '#3b2a00' }); });
   if (leads) b += '<path d="M140,265 C140,330 40,320 30,250" fill="none" stroke="#16213a" stroke-width="6"/><path d="M240,265 C240,330 350,320 352,250" fill="none" stroke="#d6453d" stroke-width="6"/>' + T(28, 238, leads[0], { size: 22, weight: 900 }) + T(352, 238, leads[1], { size: 22, weight: 900, fill: '#d6453d' });
   return U.svg(380, 330, b, DEFS);
 }
@@ -35,29 +35,29 @@ function meter(disp, mode, leads) {
 function cell(x, y, U0) { return L(x - 22, y, x - 6, y, '#16213a', 3) + L(x - 6, y - 18, x - 6, y + 18, '#16213a', 3) + L(x + 6, y - 10, x + 6, y + 10, '#16213a', 6) + L(x + 6, y, x + 22, y, '#16213a', 3) + T(x - 14, y - 22, 'P', { size: 16, fill: '#d6453d' }) + T(x + 16, y - 22, 'N', { size: 16, fill: '#2f6fd1' }) + (U0 ? T(x, y + 40, U0, { size: 17 }) : ''); }
 function lamp(x, y, lab) { return C(x, y, 17, '#fff', '#16213a', 2.5) + L(x - 12, y - 12, x + 12, y + 12, '#16213a', 2.4) + L(x - 12, y + 12, x + 12, y - 12, '#16213a', 2.4) + (lab ? T(x, y - 24, lab, { size: 17 }) : ''); }
 function series(lab1, lab2, open) { var b = cell(70, 60, lab1) + L(92, 60, 300, 60, '#16213a', 3) + L(300, 60, 300, 200, '#16213a', 3) + L(300, 200, 40, 200, '#16213a', 3) + L(40, 200, 40, 60, '#16213a', 3) + L(40, 60, 48, 60, '#16213a', 3);
-  b += Rc(130, 186, 50, 28, '#fff', 'none') + lamp(130, 200, 'L₁') + lamp(220, 200, 'L₂');
+  b += lamp(130, 200, 'L₁') + lamp(220, 200, 'L₂');
   if (open !== undefined) b += Rc(276, 110, 48, 50, '#fff', 'none') + L(300, 110, 300, 118, '#16213a', 3) + L(300, 152, 300, 160, '#16213a', 3) + L(300, 152, 318, 122, '#16213a', 3) + C(300, 152, 3.5, '#16213a') + T(334, 140, 'K', { size: 17, anchor: 'start' });
   if (lab2) b += T(175, 250, lab2, { size: 17 });
   return U.svg(380, 270, b); }
 function parallel(i1, i2, I) { var b = cell(70, 40, '') + L(92, 40, 320, 40, '#16213a', 3) + L(48, 40, 30, 40, '#16213a', 3) + L(30, 40, 30, 220, '#16213a', 3) + L(30, 220, 320, 220, '#16213a', 3) + L(320, 40, 320, 220, '#16213a', 3);
   b += L(140, 40, 140, 220, '#16213a', 3) + L(230, 40, 230, 220, '#16213a', 3) + Rc(124, 112, 32, 34, '#fff', 'none') + Rc(214, 112, 32, 34, '#fff', 'none') + lamp(140, 130, '') + lamp(230, 130, '') + T(112, 135, 'L₁', { size: 16, anchor: 'end' }) + T(258, 135, 'L₂', { size: 16, anchor: 'start' });
-  b += A(140, 175, 140, 195, '#d6453d', 3) + T(150, 192, i1, { size: 16, anchor: 'start', fill: '#d6453d' }) + A(230, 175, 230, 195, '#d6453d', 3) + T(240, 192, i2, { size: 16, anchor: 'start', fill: '#d6453d' }) + A(300, 240 - 20, 280, 220, '#d6453d', 3) + T(300, 250, I, { size: 16, fill: '#d6453d' });
+  b += A(140, 175, 140, 195, '#d6453d', 3) + T(130, 192, i1, { size: 16, anchor: 'end', fill: '#d6453d' }) + A(230, 175, 230, 195, '#d6453d', 3) + T(240, 192, i2, { size: 16, anchor: 'start', fill: '#d6453d' }) + A(300, 240 - 20, 280, 220, '#d6453d', 3) + T(300, 250, I, { size: 16, fill: '#d6453d' });
   return U.svg(360, 260, b); }
 function uiGraph(R, Upt) { var x0 = 50, y0 = 230, w = 280, h = 200, Imax = Math.ceil((Upt / R * 1000 * 1.3) / 10) * 10, Umax = Math.ceil(Upt * 1.3);
   var b = ''; for (var i = 0; i <= 10; i++) { b += L(x0 + i * w / 10, y0, x0 + i * w / 10, y0 - h, '#e3e9f2', 1); b += L(x0, y0 - i * h / 10, x0 + w, y0 - i * h / 10, '#e3e9f2', 1); }
-  b += A(x0, y0, x0 + w + 16, y0, '#16213a', 2) + A(x0, y0, x0, y0 - h - 16, '#16213a', 2) + T(x0 + w + 10, y0 + 22, 'I (mA)', { size: 15 }) + T(x0 + 4, y0 - h - 20, 'U (V)', { size: 15, anchor: 'start' });
+  b += A(x0, y0, x0 + w + 16, y0, '#16213a', 2) + A(x0, y0, x0, y0 - h - 16, '#16213a', 2) + T(x0 + w + 10, y0 + 38, 'I (mA)', { size: 15 }) + T(x0 + 4, y0 - h - 20, 'U (V)', { size: 15, anchor: 'start' });
   for (i = 0; i <= 10; i += 2) { b += T(x0 + i * w / 10, y0 + 18, f(Imax * i / 10, 1), { size: 13 }); b += T(x0 - 6, y0 - i * h / 10 + 5, f(Umax * i / 10, 1), { size: 13, anchor: 'end' }); }
   var Ipt = Upt / R * 1000, px = x0 + Ipt / Imax * w, py = y0 - Upt / Umax * h, ex = x0 + w, ey = y0 - (Imax / 1000 * R) / Umax * h;
   if (ey < y0 - h) { ex = x0 + (Umax / R * 1000) / Imax * w; ey = y0 - h; }
-  b += L(x0, y0, ex, ey, '#2f6fd1', 3) + C(px, py, 6, '#d6453d') + L(px, py, px, y0, '#d6453d', 1.5, 'stroke-dasharray="5 4"') + L(px, py, x0, py, '#d6453d', 1.5, 'stroke-dasharray="5 4"') + T(px + 8, py - 8, '(' + f(Ipt, 1) + ' mA ; ' + Upt + ' V)', { size: 14, anchor: 'start', fill: '#d6453d' });
-  return U.svg(370, 260, b); }
+  b += L(x0, y0, ex, ey, '#2f6fd1', 3) + C(px, py, 6, '#d6453d') + L(px, py, px, y0, '#d6453d', 1.5, 'stroke-dasharray="5 4"') + L(px, py, x0, py, '#d6453d', 1.5, 'stroke-dasharray="5 4"') + T(px - 10, py - 10, '(' + f(Ipt, 1) + ' mA ; ' + Upt + ' V)', { size: 14, anchor: 'end', fill: '#d6453d' });
+  return U.svg(370, 275, b); }
 function rCircuit(R, Ug) { var I = Ug / R * 1000, b = cell(70, 50, Ug + ' V') + L(92, 50, 320, 50, '#16213a', 3) + L(48, 50, 30, 50, '#16213a', 3) + L(30, 50, 30, 210, '#16213a', 3) + L(30, 210, 320, 210, '#16213a', 3) + L(320, 50, 320, 210, '#16213a', 3);
   b += Rc(150, 196, 80, 28, '#d9b48a', '#16213a', 4) + T(190, 250, 'R = ' + R + ' Ω', { size: 17 }) + C(320, 130, 30, '#fff', '#16213a', 3) + T(320, 138, 'A', { size: 22, weight: 900 });
   b += Rc(196, 96, 100, 40, '#1a2416', '#16213a', 6) + T(246, 124, f(I, 1) + ' mA', { size: 19, fill: '#9dffb0', extra: 'font-family="Consolas, monospace"' });
   return U.svg(360, 270, b); }
 function plug() { var b = Rc(60, 20, 260, 220, '#f4f6f8', '#7a8597', 26) + C(130, 150, 26, '#fff', '#7a8597') + C(250, 150, 26, '#fff', '#7a8597') + Rc(174, 50, 32, 60, '#fff', '#7a8597', 6) + T(130, 200, '1', { size: 22, weight: 900 }) + T(250, 200, '2', { size: 22, weight: 900 }) + T(216, 88, '3', { size: 22, weight: 900, anchor: 'start' });
   return U.svg(380, 260, b); }
-function kite() { return U.svg(380, 250, L(0, 50, 380, 40, '#16213a', 3) + L(0, 70, 380, 62, '#16213a', 3) + Rc(330, 20, 12, 230, '#8d6e63', 'none') + '<polygon points="200,58 230,100 200,150 170,100" fill="#e74c3c" stroke="#16213a" stroke-width="2"/>' + L(200, 150, 80, 230, '#7a8597', 2) + C(80, 222, 12, '#f5c6a5', '#16213a') + L(80, 234, 80, 248, '#16213a', 4) + T(270, 120, 'wet string touching the line', { size: 15 }) + T(190, 30, '20 kV overhead line', { size: 15, fill: '#d6453d' })); }
+function kite() { return U.svg(380, 250, L(0, 50, 380, 40, '#16213a', 3) + L(0, 70, 380, 62, '#16213a', 3) + Rc(330, 20, 12, 230, '#8d6e63', 'none') + '<polygon points="200,58 230,100 200,150 170,100" fill="#e74c3c" stroke="#16213a" stroke-width="2"/>' + L(200, 150, 80, 230, '#7a8597', 2) + C(80, 222, 12, '#f5c6a5', '#16213a') + L(80, 234, 80, 248, '#16213a', 4) + T(262, 186, 'wet string', { size: 15 }) + T(262, 206, 'touching the line', { size: 15 }) + T(190, 30, '20 kV overhead line', { size: 15, fill: '#d6453d' })); }
 
 /* ------------------------------------------------------------------ stations */
 var stations = [

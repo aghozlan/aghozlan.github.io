@@ -197,12 +197,19 @@ function act() {
   var wide = A.vis && !A.full && (A.type === 'num' || A.type === 'mcq' || A.type === 'slider');
   if (wide) h += '<div class="split"><div class="l"><div class="vis" id="vis">' + A.vis + '</div></div><div class="r" id="ans"></div></div>';
   else h += (A.vis ? '<div class="vis" id="vis"' + (A.full ? '' : ' style="max-width:460px;margin-left:auto;margin-right:auto"') + '>' + A.vis + '</div>' : '') + '<div id="ans"></div>';
-  h += '<div class="fb" id="fb"></div><p><button class="btn" id="chk">Check ✔</button><button class="btn gold" id="nx" style="display:none">Next ▶</button><button class="btn ghost small" id="quit">Stations</button></p></div>';
+  h += '<div class="fb" id="fb"></div><p><button class="btn" id="chk">Check ✔</button><button class="btn gold" id="nx" style="display:none">Next ▶</button><button class="btn ghost small" id="skip">Skip ⏭</button><button class="btn ghost small" id="quit">Stations</button></p></div>';
   $('sSt').innerHTML = h; show('sSt');
   if ($('tk')) $('tk').onclick = function (e) { e.preventDefault(); var b = $('tkb'); b.className = b.className.indexOf(' on') >= 0 ? 'drawer take' : 'drawer take on'; };
   $('quit').onclick = function () { if (confirm('Leave this station? Your best score is kept.')) map(); };
   TYPES[A.type].render($('ans'), A);
-  $('chk').onclick = check; $('nx').onclick = next;
+  $('chk').onclick = check; $('nx').onclick = next; $('skip').onclick = skip;
+}
+function skip() {
+  var R = RUN, A = R.cur, fb = $('fb'); R.res.push(0);
+  fb.className = 'fb no'; fb.innerHTML = '⏭ Skipped (0 XP). The answer: <b>' + A.show + '</b>' + (A.why ? '<br>' + A.why : '');
+  if (TYPES[A.type].reveal) { try { TYPES[A.type].reveal($('ans'), A); } catch (e) {} }
+  $('chk').style.display = 'none'; $('skip').style.display = 'none'; $('nx').style.display = 'inline-block'; $('nx').textContent = R.k + 1 < R.gens.length ? 'Next ▶' : 'Finish 🎉';
+  queue({ t: 'act', st: R.id, k: R.k, ok: 0, tries: R.tries, skip: 1 });
 }
 function check() {
   var R = RUN, A = R.cur, r = TYPES[A.type].grade($('ans'), A);
@@ -211,7 +218,7 @@ function check() {
   if (r) { var xp = R.tries === 1 ? 10 : 5; R.xp += xp; R.res.push(1); fb.className = 'fb ok'; fb.innerHTML = '✅ ' + (R.tries === 1 ? 'Excellent! +10 XP' : 'Correct on the second try: +5 XP') + (A.why ? '<br>' + A.why : ''); yes(); fly('+' + xp + ' XP'); if (R.tries === 1) confetti(25); done(); }
   else if (R.tries < 2) { fb.className = 'fb try'; fb.innerHTML = '🤔 Not yet. ' + (A.hint || 'Open the 📌 Takeaway and try once more.'); no(); TYPES[A.type].retry && TYPES[A.type].retry($('ans'), A); }
   else { R.res.push(0); fb.className = 'fb no'; fb.innerHTML = '❌ The answer: <b>' + A.show + '</b>' + (A.why ? '<br>' + A.why : ''); no(); TYPES[A.type].reveal && TYPES[A.type].reveal($('ans'), A); done(); }
-  function done() { $('chk').style.display = 'none'; $('nx').style.display = 'inline-block'; $('nx').textContent = R.k + 1 < R.gens.length ? 'Next ▶' : 'Finish 🎉';
+  function done() { $('chk').style.display = 'none'; $('skip').style.display = 'none'; $('nx').style.display = 'inline-block'; $('nx').textContent = R.k + 1 < R.gens.length ? 'Next ▶' : 'Finish 🎉';
     queue({ t: 'act', st: R.id, k: R.k, ok: R.res[R.res.length - 1], tries: R.tries }); }
 }
 function next() { var R = RUN; R.k++; if (R.k < R.gens.length) { act(); return; } finish(); }
@@ -241,11 +248,12 @@ function cert() {
 }
 
 /* ---------------- activity types ---------------- */
-function norm(v) { return parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); }
+function norm(v) { v = String(v).replace(/[\u2212\u2013\u2014]/g, '-').replace(',', '.').replace(/\s/g, ''); var neg = (v.match(/-/g) || []).length % 2 === 1; v = v.replace(/-/g, ''); if (!/^(\d+\.?\d*|\.\d+)(e[+]?\d+)?$/i.test(v)) return NaN; var x = parseFloat(v); return neg ? -x : x; }
 var TYPES = {
   num: { render: function (el, A) {
-      el.innerHTML = '<div class="numrow"><input id="numIn" inputmode="decimal" autocomplete="off" placeholder="?"><span class="u">' + (A.unit || '') + '</span></div>' + (A.note ? '<p class="ctx" style="margin-top:8px">' + A.note + '</p>' : '');
-      var i = $('numIn'); i.onkeydown = function (e) { if (e.keyCode === 13) $('chk').onclick(); }; },
+      el.innerHTML = '<div class="numrow"><button type="button" class="pm" id="pmB" title="Make the number negative or positive">±</button><input id="numIn" inputmode="decimal" autocomplete="off" placeholder="?"><span class="u">' + (A.unit || '') + '</span></div>' + (A.note ? '<p class="ctx" style="margin-top:8px">' + A.note + '</p>' : '');
+      var i = $('numIn'); $('pmB').onclick = function () { var v = i.value.replace(/^\s+/, ''); i.value = /^[-\u2212]/.test(v) ? v.replace(/^[-\u2212]/, '') : '-' + v; };
+      i.onkeydown = function (e) { if (e.keyCode === 13) $('chk').onclick(); }; },
     grade: function (el, A) { var v = norm($('numIn').value); if (isNaN(v)) { $('numIn').focus(); return null; } var tol = A.tol !== undefined ? A.tol : Math.max(0.01, Math.abs(A.ans) * 0.02); return Math.abs(v - A.ans) <= tol + 1e-9; },
     retry: function () { $('numIn').select(); } },
   mcq: { render: function (el, A) { var h = ''; each(A.opts, function (o, j) { h += '<button class="opt" data-j="' + j + '"><span class="L">' + 'ABCDE'.charAt(j) + '</span>' + o + '</button>'; }); el.innerHTML = h; A.sel = -1;
