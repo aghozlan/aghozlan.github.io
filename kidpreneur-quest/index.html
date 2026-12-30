@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kidpreneur Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, encouraging — family game night with a real plan behind it.
+   IDEA: a board-game road map; each stop is a session, the finish line is your own shop, then the Grow Club.
+   PICTURE: a winding road through six lands, one per unit.
+   COLOUR and TYPE: sunshine yellow + sky blue + tomato accent; Baloo 2 headings, Nunito body.
+   LAYOUT: header with players, tabs; map + next session; skills tracker; ideas; plans; grown-up guide. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf6,#121633);--ink:light-dark(#1e2245,#f4f1e8);--soft:light-dark(#585c7e,#b8bbd8);
+--card:light-dark(#ffffff,#1c2147);--line:light-dark(#ece6d6,#2c3260);
+--sun:#ffc531;--sky:light-dark(#1e88e5,#5fb2ff);--tom:#ff5b3a;--ok:light-dark(#1f9d55,#4fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}h2{font-size:clamp(26px,4vw,34px);font-weight:800}h3{font-size:21px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;font-weight:800;background:var(--line)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.stop:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);width:100%}
+textarea{min-height:80px;resize:vertical}
+a{color:var(--sky)}
+.pri{background:var(--tom);color:#fff}.sec{background:#1e88e5;color:#fff}.sunb{background:var(--sun);color:#1e2245}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--sun);color:#1e2245;padding-bottom:20px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.tag{font-weight:800;font-size:15px;opacity:.85}
+.players{display:flex;gap:12px;flex-wrap:wrap}
+.pl{background:#fff;border-radius:20px;padding:10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 0 rgba(30,34,69,.15);color:#1e2245}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 22px "Baloo 2";color:#fff;flex:none}
+.pl b{display:block;font-size:18px}.pl small{font-size:14px;color:#585c7e}
+.stars{font:800 20px "Baloo 2";color:#e0401f}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav.tabs button{background:rgba(255,255,255,.6);color:#1e2245}nav.tabs button[aria-selected=true]{background:#1e2245;color:#fff}
+.mapbox{background:var(--card);border-radius:28px;padding:10px;border:2px solid var(--line)}
+.mapbox svg{display:block;width:100%;height:auto;color:var(--ink)}
+.stop{cursor:pointer}
+@keyframes pulse{0%,100%{r:30}50%{r:38}}.next{animation:pulse 1.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.next{animation:none}}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+.nextcard{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:center;background:#1e88e5;color:#fff;border-radius:28px;padding:clamp(18px,3vw,32px);margin-top:20px}
+.nextcard .big{font-size:clamp(30px,5vw,46px)}
+.chip{display:inline-block;padding:3px 12px;border-radius:999px;font-size:14px;font-weight:800;background:var(--line);margin:2px 4px 2px 0}
+.sess{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;font-weight:600}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 20px "Baloo 2";flex:none;color:#1e2245}
+.muted{color:var(--soft);font-size:15px}
+.unit-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:30px 0 12px}
+#ov{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;display:none}
+#ov.on{display:block}
+.ovhead{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px max(4vw,16px);background:var(--bg);border-bottom:2px solid var(--line)}
+.who{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.who button[aria-pressed=true]{color:#fff}
+.hero{border-radius:28px;padding:clamp(20px,3.5vw,40px)}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;margin:26px 0}
+.step>.n{width:52px;height:52px;border-radius:16px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 15px "Baloo 2";text-align:center;line-height:1}
+.step h3{margin:6px 0 8px}
+.read{font-size:19px;line-height:1.6;max-width:68ch}.read p{margin:0 0 10px}
+.say{background:var(--card);border-left:6px solid #7b5cff;border-radius:0 16px 16px 0;padding:12px 16px;margin:10px 0}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opt{background:var(--card);border:2px solid var(--line);font-weight:700}
+.opt[aria-pressed=true]{background:#1e88e5;border-color:#1e88e5;color:#fff}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}.opt.wrong{background:var(--tom);border-color:var(--tom);color:#fff}
+.fb{font-weight:800;margin-top:6px;min-height:1.5em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+label.l,.l{display:block;font-weight:800;font-size:15px;margin-bottom:4px}
+.result{font:800 clamp(40px,8vw,64px)/1 "Baloo 2";color:var(--tom)}
+.meter{height:22px;border-radius:999px;background:var(--line);overflow:hidden}.meter>i{display:block;height:100%;border-radius:999px}
+.jars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:12px}
+.jar{border:4px solid var(--ink);border-top-width:10px;border-radius:12px 12px 28px 28px;height:170px;position:relative;overflow:hidden;background:var(--card)}
+.jar>i{position:absolute;left:0;right:0;bottom:0;transition:height .3s}
+.jarl{text-align:center;font-weight:800}
+.done3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.tick{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px;cursor:pointer}
+.tick input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--tom)}
+.sign{border-radius:20px;padding:22px;text-align:center;color:#fff;font-family:"Baloo 2"}
+.sign .nm{font-size:clamp(30px,6vw,44px);font-weight:800;line-height:1}.sign .sl{font-size:19px}
+.flyer{background:#fff;color:#1e2245;border:4px dashed var(--tom);border-radius:18px;padding:22px;text-align:center;max-width:420px}
+.flyer .h{font:800 34px/1 "Baloo 2";color:#e0401f}
+.cert{border:10px double var(--sun);border-radius:24px;padding:30px;text-align:center;background:var(--card);margin:12px 0}
+.later{opacity:.75}
+.ftr{font-size:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px solid var(--line)}
+.dots{display:flex;gap:5px}.dots i{width:18px;height:18px;border-radius:50%;background:var(--line);display:block}
+.fw{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;display:inline-block;margin:2px 4px 2px 0;background:rgba(255,255,255,.28)}
+@media(max-width:700px){.nextcard{grid-template-columns:1fr}.step{grid-template-columns:1fr}.step>.n{width:auto;height:auto;padding:6px 12px;justify-self:start}}
+@media(max-width:600px){table{font-size:14px}}
+@media print{header,nav,#ov .ovhead,footer,button{display:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><div class="tag">A family entrepreneurship curriculum for ages 8–10</div>
+    <h1>Kidpreneur Academy</h1>
+    <div class="tag">“It’s never too early!” · 24 sessions · 6 units · then the Grow Club</div></div>
+    <div class="players" id="players"></div>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="map" aria-selected="true">Road Map</button>
+    <button role="tab" data-t="skills" aria-selected="false">Skills Tracker</button>
+    <button role="tab" data-t="ideas" aria-selected="false">51 Business Ideas</button>
+    <button role="tab" data-t="plans" aria-selected="false">Business Plans &amp; Grow Club</button>
+    <button role="tab" data-t="guide" aria-selected="false">Grown-up Guide</button>
+  </nav>
+</div></header>
+
+<main>
+<section class="band" id="t-map"><div class="wrap">
+  <div class="mapbox"><svg id="map" viewBox="0 0 1000 790" role="img" aria-label="Road map of 24 sessions across six lands"></svg></div>
+  <div id="nextcard"></div>
+  <div id="list"></div>
+</div></section>
+
+<section class="band" id="t-skills" hidden><div class="wrap">
+  <h2>Skills tracker</h2>
+  <p class="muted">Every session builds named skills from the EU’s EntreComp entrepreneurship framework and the US National Standards for Personal Financial Education. A dot fills in each time a boy completes a session that practises that skill: 1 dot = seed, 2 = sprout, 3 = strong.</p>
+  <div class="f2" id="skills" style="margin-top:14px"></div>
+</div></section>
+
+<section class="band" id="t-ideas" hidden><div class="wrap">
+  <h2>51 business ideas for kids</h2>
+  <p class="muted">From the Kidpreneurs guide <i>50 Creative Business Ideas</i>. <b>Ready now</b> works for ages 8–10 with a grown-up nearby. <b>When older</b> needs driving, a certificate or teen skills: good for dreaming!</p>
+  <div class="row" style="margin:12px 0"><div class="opts" id="ifilter"></div>
+  <label class="tick"><input type="checkbox" id="onlynow" checked> Only “Ready now”</label></div>
+  <div class="grid" id="ideas"></div>
+</div></section>
+
+<section class="band" id="t-plans" hidden><div class="wrap">
+  <h2>Business plans</h2>
+  <p class="muted">These fill in automatically as the boys finish activities. Edit them in Session 17.</p>
+  <div class="grid" id="plans" style="margin-top:14px"></div>
+  <h2 style="margin-top:40px">Grow Club: after graduation</h2>
+  <p class="muted">Real entrepreneurs repeat the cycle: <b>Plan → Run → Review → Improve</b>. Log each business round (a weekend stand, a week of dog-walking) and watch the skills and the profit grow. Aim for one round every two to four weeks.</p>
+  <div class="grid" id="grow" style="margin-top:14px"></div>
+</div></section>
+
+<section class="band" id="t-guide" hidden><div class="wrap">
+  <h2>Grown-up guide</h2>
+  <div class="f2" style="margin-top:16px">
+    <div class="card"><h3>The players</h3><div id="kidform"></div>
+      <label class="l" for="cur" style="margin-top:10px">Money symbol</label><select id="cur"></select></div>
+    <div class="card"><h3>Session days</h3>
+      <p class="muted">Two sessions a week. Session A early in the week; Session B right before the weekend, so the mission happens over the weekend.</p>
+      <label class="l" for="d1">Session A day</label><select id="d1"></select>
+      <label class="l" for="d2" style="margin-top:8px">Session B day (before the weekend)</label><select id="d2"></select>
+      <label class="l" for="start" style="margin-top:8px">First session date</label><input type="date" id="start">
+      <p class="muted" id="endtxt" style="margin-top:8px"></p>
+    </div>
+    <div class="card"><h3>How a session runs (35–45 min)</h3>
+      <p><b>Warm-up</b> (5) → <b>Big idea</b> (8) → <b>Real-life story</b> (5) → <b>Let’s do it</b> (15) → <b>Quick quiz</b> (5) → <b>Weekend mission</b>. Read the purple “Say it together” box out loud. Each boy keeps his own answers: switch players at the top of the session.</p>
+      <p><b>Explorer</b> missions suit the 8-year-old, <b>Builder</b> missions the 10-year-old. Let the younger one try Builder tasks when he’s keen.</p></div>
+    <div class="card"><h3>Your role: mentor, not boss</h3>
+      <p>Ask questions instead of giving answers (“What do you think customers want?”). Let them make small, safe mistakes, then talk about what they learned. Praise effort and strategy, not just results. Model good money habits out loud: kids this age learn money habits by watching the adults around them.</p></div>
+    <div class="card"><h3>Safety rules (non-negotiable)</h3>
+      <p>A grown-up is always nearby when selling. No going into strangers’ homes or cars. Only a parent’s contact details on flyers or online. Hot drinks, knives, stoves and strong ingredients are grown-up jobs. Money goes straight into the cash box and is counted with a grown-up.</p></div>
+    <div class="card"><h3>Back up progress</h3>
+      <p class="muted">Progress is saved in this browser only. Copy the backup code now and then; paste it here on another device to continue there.</p>
+      <div class="row"><button class="sec" id="copyb">Copy backup code</button><button id="resetb">Start over</button></div>
+      <textarea id="restore" placeholder="Paste a backup code here" style="margin-top:10px"></textarea>
+      <button class="sunb" id="restoreb" style="margin-top:8px">Restore</button>
+      <div class="fb" id="bmsg" role="status"></div>
+    </div>
+  </div>
+  <h2 style="margin-top:40px">The 12-week plan at a glance</h2>
+  <div class="scroll" style="margin-top:12px"><table id="plan12"></table></div>
+  <h2 style="margin-top:40px">What this curriculum is built on</h2>
+  <div class="grid" style="margin-top:14px" id="sources"></div>
+</div></section>
+</main>
+
+<div id="ov" role="dialog" aria-modal="true" aria-label="Session"></div>
+
+<footer class="band ftr"><div class="wrap">Built on <i>Kidpreneurs: Young Entrepreneurs With Big Ideas!</i> and its companion guide <i>50 Creative Business Ideas</i> by Adam &amp; Matthew Toren, with structure drawn from EntreComp (European Commission JRC), the National Standards for Personal Financial Education (Jump$tart &amp; CEE), the CFPB’s youth financial capability research, Lemonade Day and Junior Achievement. Made for family use; not affiliated with any of these organisations.</div></footer>
+
+<script>
+{
+const KEY='kidpreneur-academy-v2';
+const UNITS=[
+ {n:'Dream Land',s:'Think like an entrepreneur',c:'light-dark(#ffe9a3,#4a3f12)',h:'#ffc531',ink:'#1e2245'},
+ {n:'Idea Island',s:'Spot opportunities',c:'light-dark(#c6e7ff,#16395a)',h:'#1e88e5',ink:'#fff'},
+ {n:'Test Track',s:'Test your idea',c:'light-dark(#c4efe9,#123f3a)',h:'#0f8a7e',ink:'#fff'},
+ {n:'Money Mountain',s:'Money smarts',c:'light-dark(#ffd3c2,#5a2a1c)',h:'#e0401f',ink:'#fff'},
+ {n:'Ready Road',s:'Plan and get ready',c:'light-dark(#dccfff,#36295e)',h:'#6c4cf0',ink:'#fff'},
+ {n:'Launch Harbor',s:'Launch and grow',c:'light-dark(#ffd0e4,#5a1d3a)',h:'#d63384',ink:'#fff'}];
+const KCOL=['#e0401f','#1e88e5'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const CURS=['$','€','£','LBP ','AED ','SAR '];
+/* EntreComp competences (kid names) */
+const EC=[['Spot chances','Spotting opportunities',0],['Big ideas','Creativity',0],['Dream big','Vision',0],['Judge ideas','Valuing ideas',0],['Be fair & green','Ethical & sustainable thinking',0],
+['Know myself','Self-awareness & self-efficacy',1],['Keep going','Motivation & perseverance',1],['Use what I have','Mobilising resources',1],['Money smarts','Financial & economic literacy',1],['Get people on board','Mobilising others',1],
+['Start things','Taking the initiative',2],['Plan it','Planning & management',2],['Handle surprises','Coping with uncertainty & risk',2],['Team up','Working with others',2],['Learn by doing','Learning through experience',2]];
+const AREAS=['Ideas & opportunities','Resources','Into action'];
+const MT=['Earning income','Spending','Saving','Investing','Managing credit','Managing risk'];
+
+/* ---------- 51 ideas (from the 50 Creative Business Ideas guide) ---------- */
+const CATS=['Creative','Outdoorsy','Techy','Big-hearted','Kid Chef','Any Kid'];
+const I=(c,n,d,now,help)=>({c,n,d,now,help});
+const IDEAS=[
+I(0,'Face painter & balloon artist','Learn easy face-paint designs and balloon shapes and make parties extra fun.',1,'Practise on family first'),
+I(0,'Art with heart','Draw greeting cards and postcards, then print and sell them.',1,'A grown-up helps with printing'),
+I(0,'Copy editing & writing','Help people fix spelling and grammar in their writing.',0),
+I(0,'’Tis the season','Holiday help: gift wrapping, decorating, wreaths, baking. Advertise early!',1,'Grown-up for baking'),
+I(0,'Beauty-ful bath & body','Make natural soaps, bath bombs and scents as gifts to sell.',1,'Grown-up handles hot or strong ingredients'),
+I(1,'Yard helper','Rake leaves, pull weeds, water plants. Hard work builds a great reputation.',1,'Grown-up for any machines'),
+I(1,'Camper & cabin cleaning','Help families freshen up campers and cabins when camping season starts.',0),
+I(1,'Laundry extraordinaire','Fold and put away laundry for busy families.',1,'Fold at home, a grown-up delivers'),
+I(1,'Practice coach','Throw, catch, kick or shoot hoops with younger kids who want to practise.',1,'In your garden or park with a grown-up'),
+I(1,'Lifeguard','Needs a lifeguard certificate, for older kids.',0),
+I(2,'Social media influencer','Share what you know online with sponsors. For teens only.',0),
+I(2,'Tech support','Help grandparents with phones, apps and TV streaming.',1,'Family and neighbours you know'),
+I(2,'Web & design pro','Websites, videos, photos and graphics for small businesses.',0),
+I(2,'Social media manager','Make posts for a business’s pages. For teens.',0),
+I(2,'Tech research','Compare gadgets, read reviews and recommend the best one.',1,'Present your findings to family'),
+I(3,'Pet services','Walk, feed, brush pets; clean cages and fish tanks.',1,'Start with pets you know'),
+I(3,'Childcare','Babysitting with first-aid training. For older kids.',0),
+I(3,'Elderly care helper','Errands, company and help for older neighbours.',1,'Visit together with a grown-up'),
+I(3,'Community helper','Help at food pantries, shelters or animal shelters.',1,'Go with a grown-up'),
+I(3,'Crafts for a cause','Sew or craft toys and blankets, and give part of the money to a good cause.',1),
+I(4,'Meal planner & shopper','Plan meals and buy ingredients. Needs a driver.',0),
+I(4,'Community cook','Cook simple meals for neighbours or parties.',1,'Grown-up at the stove'),
+I(4,'Meal train deliverer','Drive meals to families who need help. Needs a driver.',0),
+I(4,'Cookbook contributor','Collect your best recipes into your own cookbook and sell it.',1),
+I(4,'Food tester','Some companies pay kids to taste-test foods.',1,'A grown-up finds and signs up'),
+I(5,'Running errands','Pick up things for busy people. Needs a driver.',0),
+I(5,'Online reseller','Sell gently used toys and clothes online.',1,'A grown-up runs the account'),
+I(5,'Home organizer','Tidy and organise toy boxes, drawers, shelves and closets.',1),
+I(5,'Packaging & shipping','Label, wrap and pack products for home businesses.',1),
+I(5,'Party planner & server','Find party themes, set up decorations, help serve and clean up.',1),
+I(5,'Trash duty','Clean up after parties or tidy yards. A dirty job people happily pay for!',1,'Gloves on'),
+I(5,'Fruit stand','Pick extra fruit from trees (with permission) and sell it.',1),
+I(5,'Car washer','Wash cars and offer inside vacuuming as an extra.',1),
+I(5,'Window washer','Make windows sparkle with a squeegee and cloth.',1,'Ground-floor windows only'),
+I(5,'Christmas tree disposal','Haul away old trees after the holidays. Needs a driver.',0),
+I(5,'Rock rings','Turn pretty rocks into rings with ring blanks and glue.',1,'Grown-up handles the glue'),
+I(5,'Digital photo scanner','Scan old family photos and make slideshows.',1),
+I(5,'Homegrown produce','Grow and sell herbs, veggies or fresh eggs.',1),
+I(5,'Hot drink stand','Sell hot cocoa or tea on cold days. Add marshmallows for extra!',1,'Grown-up pours the hot drinks'),
+I(5,'Kid DJ','Play great music at parties and events.',1),
+I(5,'Apron designer','Sew or decorate fun aprons, a great gift idea.',1),
+I(5,'Snow shoveller','Clear snow from paths and cars after a storm.',1),
+I(5,'Makeup & nail artist','Nails and makeup for events. For older kids.',0),
+I(5,'Personal shopper','Help people choose outfits. For older kids.',0),
+I(5,'Art instructor','Teach drawing to younger kids or host art parties.',1),
+I(5,'Pedicures','Party pampering packages. For older kids.',0),
+I(5,'Acting coach','Teach acting games and host funny improv parties.',1),
+I(5,'Dance coach','Teach the newest viral dance moves to friends.',1),
+I(5,'Social media graphics','Design posts for local businesses. For older kids.',0),
+I(5,'School photos','Take first-day-of-school photos of kids and their parents.',1,'A grown-up’s camera or phone'),
+I(5,'Flyer & door-hanger helper','Hand out flyers for businesses, and bring a friend to split the money.',1,'Walk with a grown-up')];
+
+/* ---------- 24 sessions ---------- */
+/* fw: e = EntreComp indexes, m = money topic index or -1 */
+const SESS=[
+/* UNIT 1 Dream Land */
+{t:'It’s never too early!',fw:{e:[0,2],m:0},goal:'Learn what an entrepreneur is and how businesses create value.',
+ warm:'If you could open ANY shop in the world, what would it sell, and why would people love it?',
+ big:['An <b>entrepreneur</b> spots something people need, gets an idea, and works to make it happen.','When you solve someone’s problem, you create <b>value</b>, and people are happy to pay for value.','A <b>kidpreneur</b> is a kid who does that. Most people say “It’s never too late.” Kidpreneurs say “It’s never too early!”'],
+ say:'Every shop, café and app we know was started by someone who had an idea and was brave enough to try.',
+ words:['entrepreneur','kidpreneur','business','value'],
+ hero:['Mikaila Ulmer','Mikaila made a lemonade sweetened with flaxseed and honey. It became so popular that she was featured on the TV show Shark Tank.'],
+ act:{k:'sort',q:'Is this person being an entrepreneur?',bins:['Yes','No'],items:[['A girl who bakes cookies and sells them to neighbours',0],['A boy who watches TV all afternoon',1],['A dad who opens his own bakery',0],['A kid who walks dogs for money',0],['Someone buying a toy at the shop',1],['Brothers who make and sell bracelets',0]]},
+ quiz:[['A kidpreneur is…',['A kid who starts a business','A type of robot','A school subject'],0],['Businesses create value by…',['solving people’s problems','making noise','hiding things'],0],['Kidpreneurs say it’s never too…',['late','early','cold'],1]],
+ mis:['Find 3 shops or businesses near home. What problem does each one solve?','Interview a grown-up who works: What do you sell or do? Who are your customers? What’s the hardest part?'],
+ tip:'On walks and drives this week, ask “What problem does this shop solve?” It turns every street into a lesson.'},
+{t:'Superpowers & a growth mindset',fw:{e:[5,6],m:-1},goal:'Discover the qualities that help kidpreneurs, and learn that skills grow with practice.',
+ warm:'What is something you were bad at first, but got better at by practising?',
+ big:['Kidpreneurs have superpowers, and none of them are magic. They are skills you can <b>grow</b>.','<b>Curious</b>: asks questions. <b>Creative</b>: has new ideas. <b>Hard-working</b>: finishes the job. <b>Brave</b>: tries new things. <b>Kind</b>: treats people well. <b>Never gives up</b>: tries again after a “no”.','When something is hard, add the word <b>“yet”</b>: “I can’t do it… yet.” Your brain grows when you practise hard things.'],
+ say:'Superpowers grow like muscles: the more we use them, the stronger they get.',
+ words:['confidence','persistence','growth mindset'],
+ hero:['Kenzie Hinson','Kenzie wanted to help hungry families, so she started the Make a Difference Food Pantry. A big heart plus determination made it happen.'],
+ act:{k:'traits'},
+ quiz:[['If a customer says “no thanks”, a kidpreneur…',['quits forever','smiles and tries again','gets angry'],1],['“I can’t do it… yet” means…',['I will never do it','I’m still learning','I don’t care'],1],['Superpowers get stronger when you…',['use them','hide them','forget them'],0]],
+ mis:['Use your “grow” superpower once this weekend and tell the family how it went.','Write about a time you didn’t give up. What happened in the end? What did you learn?'],
+ tip:'Name superpowers when you see them (“That was persistent!”). Praise effort and strategy over results.'},
+{t:'Set a big goal',fw:{e:[2,11],m:2},goal:'Choose a goal worth working for and break it into steps.',
+ warm:'If you had your own money, what is one thing you would save up for?',
+ big:['Every great business starts with a <b>goal</b>: something you really want to achieve.','A strong goal is <b>clear</b> (what exactly?), has a <b>number</b> (how much?), and a <b>date</b> (by when?).','Big goals feel easier when you break them into <b>small steps</b>. Today: Step 1 of the kidpreneur path, <b>set a goal</b>. Next comes make a plan, work the plan, and achieve your dream!'],
+ say:'A dream with a plan and a date becomes a goal!',
+ words:['goal','step','deadline'],
+ hero:['Real-life lesson','Lots of kid businesses start with a goal: a new bike, a gift for Mum, or money to help a cause. The goal keeps you going on the hard days.'],
+ act:{k:'goal'},
+ quiz:[['A strong goal has…',['a number and a date','no plan at all','only a wish'],0],['Big goals are easier when you…',['break them into steps','ignore them','keep them secret forever'],0],['The 4 steps are: set a goal, make a plan, work the plan, and…',['achieve your dream','go to sleep','give up'],0]],
+ mis:['Draw your goal and stick it where you see it every day.','Write your goal with a number and a date, plus 3 steps to reach it. Find out the real price.'],
+ tip:'Help them pick a goal that takes about 1–3 months of small earnings. Too big feels impossible; too small feels pointless.'},
+{t:'How people earn money',fw:{e:[5,8],m:0},goal:'Understand earning income, jobs and skills.',
+ warm:'What jobs do the grown-ups you know do? What skills do they need?',
+ big:['People <b>earn income</b> by working: doing a job for someone, or running their own business.','Different jobs need different <b>skills</b>, and you can always learn new skills to earn more.','Money from a gift is nice, but it isn’t earned. Earned money comes from <b>giving value</b>: your time, your skills, or something you made.'],
+ say:'We earn money by giving value to other people.',
+ words:['income','earn','job','skill'],
+ hero:['Seth Damsgard','Seth noticed golfers needed affordable yardage books, learned to make them, and sold them to golf courses in several states. He turned a skill into income.'],
+ act:{k:'sort',q:'Earned or not earned?',bins:['Earned','Not earned'],items:[['Washing the neighbour’s car for money',0],['Birthday money from Grandma',1],['Selling bracelets you made',0],['Finding a coin on the street',1],['Getting paid for walking a dog',0],['A gift card from your aunt',1],['Teaching a friend’s sister to draw, for a fee',0]]},
+ quiz:[['Income is…',['money you earn','money you lose','a type of food'],0],['You can earn more by…',['learning new skills','sleeping more','hiding money'],0],['Birthday money is…',['earned','a gift'],1]],
+ mis:['Ask 2 grown-ups: what skill helps you most in your job?','List 5 skills you have now and 3 you want to learn. Which could earn money?'],
+ tip:'Share honestly how you earn money and what you like and find hard about it. Kids form money norms by watching you.'},
+/* UNIT 2 Idea Island */
+{t:'Problems are treasure',fw:{e:[0],m:1},goal:'Learn needs vs wants, and how businesses solve problems.',
+ warm:'What is something that annoys you at home or school?',
+ big:['A <b>need</b> is something we must have to live: food, water, a home, clothes.','A <b>want</b> is something nice to have, like toys, games and treats. Smart spenders cover needs before wants.','Kidpreneur secret: <b>every problem is hidden treasure</b>. If you find a problem and fix it, people will happily pay!'],
+ say:'When someone says “I wish…” or “This is so annoying!”, a business idea might be hiding there.',
+ words:['need','want','problem','solution'],
+ hero:['Jordan & Rachel Zietz','Jordan started a video game rental company that solved a problem for gamers. His sister Rachel loved lacrosse and built better equipment for the sport. Both started with a problem!'],
+ act:{k:'sort',q:'Need or want?',bins:['Need','Want'],items:[['Water',0],['A video game',1],['A warm coat in winter',0],['Candy',1],['Food for dinner',0],['A new toy car',1],['A place to live',0],['A bigger TV',1]]},
+ quiz:[['Food is a…',['need','want'],0],['A new toy is a…',['need','want'],1],['A business helps people by…',['solving a problem','making noise','hiding things'],0]],
+ mis:['Problem Hunt! Find 3 problems at home and draw them.','Find 3 problems at home, school or nearby, and write one business idea to fix each.'],
+ tip:'Put a “Problem Jar” on the kitchen table this week. Anyone can drop in a problem they notice.'},
+{t:'Goods or services?',fw:{e:[0,7],m:1},goal:'Understand the two kinds of business: making things and doing things.',
+ warm:'Name something you can MAKE and something you can DO for someone.',
+ big:['<b>Goods</b> are things you make or sell: cards, cookies, bracelets, bath bombs.','<b>Services</b> are jobs you do for someone: washing cars, walking dogs, tidying toys.','Goods need <b>supplies</b>. Services need your <b>time and skills</b>. Both can be great businesses.'],
+ say:'Do I love making things, or do I love helping people do things?',
+ words:['goods','services','supplies'],
+ hero:['The Bercaw sisters','Isabel and Caroline Bercaw make bath bombs (goods) and built a business worth millions. It started with a fun product they could make themselves.'],
+ act:{k:'sort',q:'Goods or service?',bins:['Goods','Service'],items:[['Greeting cards',0],['Walking a dog',1],['Cookies',0],['Washing a car',1],['Rock rings',0],['Helping Grandma with her phone',1],['A cookbook',0],['Teaching a dance',1]]},
+ quiz:[['Washing a car is a…',['good','service'],1],['A bracelet you made is a…',['good','service'],0],['Goods usually need…',['supplies','nothing at all'],0]],
+ mis:['Draw 2 things you could make and 2 jobs you could do.','List 5 goods and 5 services you could offer. Star your favourite of each.'],
+ tip:'Look around the house: which goods did you buy this week? Which services did you pay for?'},
+{t:'Idea storm',fw:{e:[1,0],m:-1},goal:'Practise creativity: come up with lots of ideas before choosing.',
+ warm:'How many uses can you think of for a paper cup in one minute? Go!',
+ big:['Great entrepreneurs come up with <b>lots</b> of ideas first. Quantity first, quality later!','Three idea tricks: <b>Mix it</b> (combine two things), <b>Fix it</b> (solve an annoying problem), <b>Twist it</b> (make an old idea new: for whom? where? when?).','During an idea storm there are <b>no bad ideas</b>. Silly ideas often lead to brilliant ones.'],
+ say:'The best way to get a great idea is to have lots of ideas!',
+ words:['creativity','brainstorm','combine'],
+ hero:['Greyson MacLean','Greyson mixed two things he loved, building bricks and stickers, and invented BrickStix. A “mix it” idea!'],
+ act:{k:'ideastorm'},
+ quiz:[['In an idea storm, first aim for…',['lots of ideas','one perfect idea','no ideas'],0],['“Mix it” means…',['combine two things','throw it away','copy exactly'],0],['Silly ideas are…',['banned','welcome: they can lead to great ones'],1]],
+ mis:['Do a 5-minute idea storm with a grown-up and add 3 new ideas.','Use all three tricks (mix, fix, twist) to add 6 new ideas to your list.'],
+ tip:'Join in with your own silly ideas. When adults play, kids feel safe to be creative.'},
+{t:'What kind of kidpreneur are you?',fw:{e:[5,1],m:-1},goal:'Find your kidpreneur type and matching business ideas.',
+ warm:'What do you love doing most on a free afternoon?',
+ big:['The Kidpreneurs guide describes six types: <b>Creative</b>, <b>Outdoorsy</b>, <b>Techy</b>, <b>Big-hearted</b>, <b>Kid Chef</b> and <b>Any Kid</b>.','The best business for you uses what you <b>love</b> and what you’re <b>good at</b>.','Brothers can be very different kidpreneurs, and that is a strength for a team!'],
+ say:'There are no wrong answers. Different strengths make a stronger team.',
+ words:['talent','interest','match'],
+ hero:['Isha Pani','Isha loved cooking, a true Kid Chef! She made her own cookbook and a YouTube cooking channel.'],
+ act:{k:'kidtype'},
+ quiz:[['The best business idea for you uses…',['what you love and are good at','what your friend does','the hardest idea'],0],['How many kidpreneur types are in the guide?',['2','6','100'],1],['A Kid Chef might…',['make a cookbook','fix phones','wash windows'],0]],
+ mis:['Open the “51 Business Ideas” tab with a grown-up and pick 3 favourites.','Pick 3 ideas and write why each could work for you, and what might be hard.'],
+ tip:'The ideas tab hides “when older” ideas by default. Untick it together to dream about the future too.'},
+/* UNIT 3 Test Track */
+{t:'Pick your big idea',fw:{e:[3,4],m:-1},goal:'Score ideas fairly and choose the one to start with.',
+ warm:'Which of your favourite ideas makes you smile the most?',
+ big:['Good kidpreneurs don’t just pick the first idea. They <b>judge</b> ideas with questions.','Ask 5 questions: Is it <b>fun</b>? Can I <b>do</b> it? Will people <b>want</b> it? Is it <b>safe &amp; cheap to start</b>? Is it <b>fair and kind</b> to people and the planet?','Give each idea 1–3 stars per question. The highest score wins! Brothers can pick one idea together or one each.'],
+ say:'A good business is good for customers, good for us, and good for the world.',
+ words:['choose','judge','fair'],
+ hero:['Kenzie Hinson','Kenzie’s food pantry shows that a project can be kind to the community and still be run like a real business.'],
+ act:{k:'scorer'},
+ quiz:[['Before choosing an idea, kidpreneurs…',['judge it with questions','pick the first one','ask nobody'],0],['A good first business is…',['cheap and safe to start','super expensive'],0],['“Fair and kind” means it is good for…',['people and the planet','only me'],0]],
+ mis:['Tell your family your idea in 3 sentences: What? Who for? Why fun?','Practise a 30-second pitch of your idea and say it at dinner.'],
+ tip:'Help them be realistic, not small. A business they can run in your street, building or family circle is perfect.'},
+{t:'Meet your customers',fw:{e:[0,9],m:1},goal:'Find out who will buy, and ask them.',
+ warm:'Who do you know who might buy something from you?',
+ big:['A <b>customer</b> is a person who buys your goods or service.','Smart kidpreneurs ask customers <b>before</b> starting: “Would you buy this? How much would you pay?”','This is <b>market research</b>, like being a detective for your business. Listen carefully, even when the answer is no.'],
+ say:'Customers tell us how to make our business better. We just have to listen.',
+ words:['customer','market research','survey'],
+ hero:['Aaron Golbin','Aaron started DebateIsland.com and several other businesses by paying close attention to what people wanted.'],
+ act:{k:'customers'},
+ quiz:[['A customer is someone who…',['buys from you','sells to you','is your teacher'],0],['Market research means…',['asking people what they want','going shopping','reading a map'],0],['When should you ask customers?',['before you start','never'],0]],
+ mis:['Ask 5 family members or neighbours “Would you buy my ___?” and tap the counter.','Ask 5 people. Write down the price each would pay and one idea to make it better.'],
+ tip:'Stay with them during the survey. Practise the question together first so they feel confident.'},
+{t:'Make a test version',fw:{e:[14,12],m:-1},goal:'Build a quick sample, test it, and improve it from feedback.',
+ warm:'Have you ever made something that didn’t work the first time? What did you change?',
+ big:['Before making 50 of something, make <b>one test version</b> (a prototype) quickly and cheaply.','Let people try it and give <b>feedback</b>: What do you like? What would make it better?','Then <b>improve</b> it. Test → learn → improve is how real companies make great products.'],
+ say:'Mistakes in testing are cheap lessons. Better to learn now than on launch day!',
+ words:['prototype','feedback','improve'],
+ hero:['Rachel Zietz','Rachel used her own experience playing lacrosse to design better equipment. Using and testing your product yourself is a superpower.'],
+ act:{k:'prototype'},
+ quiz:[['A prototype is…',['a quick test version','the final product','a type of dinosaur'],0],['Feedback helps you…',['improve','give up'],0],['The cycle is test, learn and…',['improve','stop'],0]],
+ mis:['Make one test version and let 2 people try it.','Make a test version, get feedback from 3 people, and make version 2.'],
+ tip:'Resist fixing it for them. Ask “What did the testers say? What will you change?”'},
+{t:'Name, logo & brand',fw:{e:[1,9],m:-1},goal:'Create a business name, slogan and colours.',
+ warm:'What’s the best shop name you have ever seen? Why do you remember it?',
+ big:['Your <b>brand</b> is how people remember your business: name, colours, logo and slogan.','A great name is <b>short</b>, <b>fun to say</b>, and hints at what you do.','A <b>slogan</b> is a short, happy sentence, like “Sparkly cars, happy stars!”'],
+ say:'Say your name out loud three times. If it makes you smile, it’s a keeper!',
+ words:['brand','logo','slogan'],
+ hero:['Greyson MacLean','The name BrickStix mixes “bricks” and “sticks”: short, fun, and it tells you what it is.'],
+ act:{k:'brand'},
+ quiz:[['A good business name is…',['short and fun','super long and hard'],0],['A slogan is…',['a short happy sentence','a type of shoe'],0],['A logo is a…',['picture that shows your brand','song'],0]],
+ mis:['Draw your logo on paper in your brand colours.','Draw 3 logo ideas, ask the family to vote, then make the winner neat.'],
+ tip:'Keep the paper logos: they go on the flyer (Session 19) and on the launch-day sign.'},
+/* UNIT 4 Money Mountain */
+{t:'Cost, price & profit',fw:{e:[8],m:1},goal:'Learn the three most important money words in business.',
+ warm:'If you sell a cookie for 1 dollar, did you make 1 dollar?',
+ big:['<b>Cost</b>: what you spend to make or do something. <b>Price</b>: what the customer pays you.','<b>Profit</b> = money in − money spent. That’s what you really earned!','If a cup of lemonade costs you 20 cents to make and you sell it for 50 cents, your profit is 30 cents per cup.'],
+ say:'Profit is the reward for good planning. If the price is lower than the cost, we lose money!',
+ words:['cost','price','profit','revenue'],
+ hero:['Mikaila Ulmer','Mikaila had to know the cost of lemons, honey and bottles, then choose a price so her lemonade made a profit.'],
+ act:{k:'sort',q:'Cost, price or profit?',bins:['Cost','Price','Profit'],items:[['Money I spend on lemons',0],['Money the customer pays me',1],['Money left after paying for supplies',2],['Money for paper cups',0],['The number on my price sign',1],['What I really earned',2]]},
+ quiz:[['Profit is…',['money in minus money spent','all the money in your hand'],0],['If cost is 3 and price is 5, profit is…',['2','8','5'],0],['If the price is lower than the cost you…',['lose money','make money'],0]],
+ mis:['At the shop, find 3 prices and read them out loud. Which is the best deal?','Find the real cost of the supplies for your idea (ask a grown-up or check a store).'],
+ tip:'Use real coins. Let the younger one “buy” and the older one give change.'},
+{t:'Price it right',fw:{e:[8,3],m:1},goal:'Choose a price that customers like and that makes a profit.',
+ warm:'Would you pay more for a tiny cookie or a giant cookie? Why?',
+ big:['A good price is <b>higher than your cost</b>, <b>fair</b> for customers, and close to what similar sellers charge.','Look at <b>competitors</b>: others who sell something similar. Can you be better, not just cheaper?','Use the calculator to see how price and number sold change your profit.'],
+ say:'The right price is good for our customers and good for our business.',
+ words:['competitor','fair price','break even'],
+ hero:['Seth Damsgard','Seth made his yardage books low-cost so more golf courses could afford them. Price is a choice about who you serve.'],
+ act:{k:'profit'},
+ quiz:[['A good price is…',['higher than your cost','lower than your cost'],0],['A competitor is…',['someone selling something similar','your customer'],0],['“Break even” means…',['no profit, no loss','lots of profit'],0]],
+ mis:['Ask 2 grown-ups: would you pay this price for my idea?','Compare 3 similar products or services and their prices. Choose your price and explain why.'],
+ tip:'For the 10-year-old, try “what if” questions: what if you sell 10 fewer? What if supplies cost double?'},
+{t:'Start-up budget',fw:{e:[7,8],m:1},goal:'List what you need to start and how much it costs.',
+ warm:'What 3 things would you need to start your business tomorrow?',
+ big:['<b>Start-up costs</b> are things you buy once to begin: a squeegee, a table, a sign.','A <b>budget</b> is a plan for your money, so you don’t spend more than you have.','Kidpreneur tips: <b>use</b> what you have, <b>borrow</b> from family, and <b>buy</b> only what you really need.'],
+ say:'Use it, borrow it, then buy it. Smart kidpreneurs start small!',
+ words:['budget','start-up costs','resources'],
+ hero:['Real-life lesson','Many famous companies started in a garage or a kitchen with borrowed tools. Starting small is smart, not embarrassing.'],
+ act:{k:'budget'},
+ quiz:[['A budget is…',['a plan for your money','a kind of bird'],0],['To save money when starting, first…',['use things you already have','buy everything new'],0],['Start-up costs are…',['things you buy once to begin','your profit'],0]],
+ mis:['Collect the supplies you already have at home into one box.','Finish the supply list with real prices. Is it inside your budget?'],
+ tip:'Let them do the shop with you and compare two brands. Comparison shopping is a key early money skill.'},
+{t:'Borrowing & paying back',fw:{e:[7,8],m:4},goal:'Understand borrowing, investors and paying money back.',
+ warm:'Have you ever borrowed something? How did you make sure you gave it back?',
+ big:['If you don’t have enough money to start, you can <b>borrow</b> it. Borrowed money is a <b>loan</b>, and it must be paid back.','Sometimes lenders charge a little extra for lending: that is <b>interest</b>. Borrowing costs money!','An <b>investor</b> gives you money to start because they believe in your idea. Keeping promises builds <b>trust</b>, and trust helps you borrow again.'],
+ say:'Borrow only what we need, and always pay it back on time.',
+ words:['loan','borrow','interest','investor','trust'],
+ hero:['Real-life lesson','Banks and investors look for people who keep their promises. Paying back even a tiny family loan on time is how you start building trust.'],
+ act:{k:'loan'},
+ quiz:[['A loan must be…',['paid back','kept forever'],0],['Interest is…',['extra money paid for borrowing','a free gift'],0],['Paying back on time builds…',['trust','nothing'],0]],
+ mis:['Agree a family loan with a parent: how much, and how you’ll pay it back.','Write a simple loan agreement: amount, payback plan, date. Both sign it.'],
+ tip:'A small, real family loan with a written payback plan teaches responsibility far better than a gift. Consider adding a tiny “interest” so they feel the cost of borrowing.'},
+/* UNIT 5 Ready Road */
+{t:'My business plan',fw:{e:[11,2],m:-1},goal:'Put the whole plan on one page.',
+ warm:'Can you explain your business in one breath?',
+ big:['A <b>business plan</b> is a map for your business: What? Who for? Where and when? How much? What do I need? What’s my goal?','You already have most answers from earlier sessions. Today we put them together!','This is step 2 of the path: <b>make a plan</b>. Big companies write plans too.'],
+ say:'A plan turns a dream into steps, and steps turn into action!',
+ words:['business plan','schedule','goal'],
+ hero:['All our heroes','Every kidpreneur in this course had a plan for what to sell, who to sell to, and how.'],
+ act:{k:'plan'},
+ quiz:[['A business plan is like a…',['map','sandwich'],0],['A plan says what, who for, where, when and…',['how much','nothing'],0],['Who helps check the plan?',['a grown-up mentor','nobody'],0]],
+ mis:['Present your plan to the family “Shark Tank” style at dinner.','Present your plan and answer 3 questions from the “sharks” (your family).'],
+ tip:'Play the friendly shark: one easy and one tricky question, then make a deal (support, a loan, a first order).'},
+{t:'Teamwork for brothers',fw:{e:[13,9],m:-1},goal:'Share jobs, make fair agreements and solve disagreements.',
+ warm:'What’s one thing your brother is really good at?',
+ big:['Every business needs a <b>team</b>. Teams work best when everyone has a clear <b>job</b>.','Make a <b>fair agreement</b> before you start: who does what, and how the money is shared.','Disagreements happen in every team. Use the <b>3 steps</b>: stop and breathe, say what you need (“I feel… I need…”), find a deal you both like.'],
+ say:'A team is stronger than one person. We win together!',
+ words:['team','role','agreement'],
+ hero:['Jordan & Rachel Zietz','The Zietz siblings each built their own business but supported each other. Siblings can be the best teammates.'],
+ act:{k:'team'},
+ quiz:[['Teams work best when…',['everyone has a clear job','nobody knows what to do'],0],['A fair agreement is made…',['before you start','after you fight'],0],['In a disagreement, first…',['stop and breathe','shout louder'],0]],
+ mis:['Practise your jobs for 10 minutes together, then swap.','Write and sign a team agreement: jobs, how money is shared, and how to solve arguments.'],
+ tip:'Rotate the “CEO for the day” role so the younger brother leads too. Step in only if the agreement isn’t being kept.'},
+{t:'Spread the word',fw:{e:[9,10],m:-1},goal:'Tell customers about your business.',
+ warm:'How do you find out about new toys, shops or games?',
+ big:['<b>Marketing</b> means telling people about your business so they want to buy.','Kidpreneur ways: flyers, door hangers, a sign, telling family and friends (word of mouth), and a grown-up sharing it in a neighbourhood group.','Advertise <b>early</b>, about a week before launch, so customers can plan to come.'],
+ say:'A good flyer answers: What? When? Where? How much? And it shows our happy logo!',
+ words:['marketing','advertise','word of mouth'],
+ hero:['Bonus job #51','The guide’s bonus idea is handing out flyers and door hangers, because every business needs people to know it exists.'],
+ act:{k:'flyer'},
+ quiz:[['Marketing means…',['telling people about your business','going to the market only'],0],['When should you advertise?',['before launch day','after you close'],0],['A flyer should say…',['what, when, where, how much','nothing'],0]],
+ mis:['Colour and decorate 5 flyers.','Make the final flyer, and with a grown-up hand out or post 10 copies.'],
+ tip:'Only your contact details go on anything shared outside the family, never a child’s.'},
+{t:'Super service & selling',fw:{e:[9,10],m:-1},goal:'Practise selling politely and making customers happy.',
+ warm:'Think of a shop where people were really nice to you. What did they do?',
+ big:['Great service = <b>smile</b>, <b>say hello</b>, <b>look them in the eye</b>, explain clearly, and <b>say thank you</b>.','Offer a helpful <b>extra</b>: “Would you like marshmallows on your cocoa?” That’s an upsell.','If someone says “no thanks”, smile: “Have a great day!” Happy people come back and tell friends.'],
+ say:'Happy customers are our best advertising!',
+ words:['customer service','upsell','courtesy'],
+ hero:['Mikaila Ulmer','To get into big stores, Mikaila had to present her lemonade with confidence and good manners, again and again.'],
+ act:{k:'roleplay'},
+ quiz:[['When a customer arrives you…',['smile and say hello','keep playing'],0],['An upsell is…',['offering a helpful extra','being rude'],0],['If someone says no, you…',['say “Have a great day!”','argue'],0]],
+ mis:['Play shop at home. Family members are customers!','Role-play 3 customers, including a tricky one, and practise giving change.'],
+ tip:'Play a slightly grumpy customer once. Staying calm and polite is a huge life skill.'},
+/* UNIT 6 Launch Harbor */
+{t:'What could go wrong?',fw:{e:[12,11],m:5},goal:'Spot risks and plan what to do, so surprises don’t stop you.',
+ warm:'What would you do if it started raining at a picnic?',
+ big:['A <b>risk</b> is something that might go wrong. Every business has risks, and that’s OK.','Smart kidpreneurs think ahead: “What could happen? What will we do if it does?” That’s a <b>backup plan</b>.','Some risks you can avoid, some you can make smaller, and some you just get ready for.'],
+ say:'We can’t stop every surprise, but we can be ready for it!',
+ words:['risk','backup plan','safety'],
+ hero:['Real-life lesson','Even big companies make backup plans. Being ready for surprises is what keeps a business going.'],
+ act:{k:'risk'},
+ quiz:[['A risk is…',['something that might go wrong','a type of cake'],0],['A backup plan is…',['what you do if something goes wrong','giving up'],0],['If it rains on launch day, you could…',['move indoors or pick a new date','cry and quit'],0]],
+ mis:['Pack an “oops kit”: tissues, tape, extra cups, a bag for rubbish.','Write 3 risks with a backup plan for each and check them with a grown-up.'],
+ tip:'Ask “what if…?” questions calmly. This builds confidence, not worry.'},
+{t:'Launch day!',fw:{e:[10,13],m:0},goal:'Get ready and open for business.',
+ warm:'How do you feel about launch day: excited, nervous, or both?',
+ big:['Launch day is when your business opens for real! This is step 3: <b>work the plan</b>.','Use the checklist so nothing is forgotten, and keep a <b>sales record</b> so you know how you did.','Safety first: a grown-up is always nearby, you never go into strangers’ homes, and money goes straight into the cash box.'],
+ say:'Feeling nervous means we care. Every kidpreneur felt butterflies on day one!',
+ words:['launch','sales record','cash box'],
+ hero:['Every kidpreneur','Isabel, Caroline, Mikaila, Seth: every person in this course had a first day. Day one is where it all begins.'],
+ act:{k:'launch'},
+ quiz:[['On launch day a grown-up is…',['always nearby','not needed'],0],['A sales record helps you…',['know how you did','sleep'],0],['Money goes…',['into the cash box','on the floor'],0]],
+ mis:['Open for business this weekend!','Open for business, and fill in the sales record at the end of the day.'],
+ tip:'Plan launch for the weekend right after this session. Take photos: they’ll want to remember it.'},
+{t:'Count it, save it, share it',fw:{e:[8,14],m:2},goal:'Work out real profit and decide what to do with the money.',
+ warm:'How much do you think you really earned on launch day?',
+ big:['First pay back costs and any loan. What’s left is your <b>profit</b>.','Then split it into 3 jars: <b>Save</b> (for your goal), <b>Spend</b> (for now), <b>Share</b> (to help others).','Money saved in a bank can earn a little <b>interest</b>: the bank pays you for keeping it there. That’s your money starting to grow.'],
+ say:'Spend some, save some, share some!',
+ words:['save','spend','share','interest'],
+ hero:['Kenzie Hinson','Kenzie shows how sharing makes communities stronger. The share jar is how kidpreneurs give back.'],
+ act:{k:'count'},
+ quiz:[['Profit is what’s left after paying…',['costs and loans','nothing'],0],['The 3 jars are…',['save, spend, share','red, blue, green'],0],['Interest from a bank savings account…',['adds money to your savings','takes all your money'],0]],
+ mis:['Split your profit into your 3 jars with a grown-up.','Work out how many more business rounds you need to reach your goal.'],
+ tip:'Agree the jar split together before counting, so the first profit goes straight into the jars.'},
+{t:'Look back & level up',fw:{e:[14,6],m:-1},goal:'Celebrate, reflect, and plan the next round.',
+ warm:'What was the BEST moment of your business so far?',
+ big:['Real entrepreneurs always look back: <b>What went well? What was hard? What will I change?</b>','Feedback, even tricky feedback, makes you better. That’s the growth mindset from Session 2.','Step 4: <b>achieve your dream</b>. You are officially a Kidpreneur! Next: the <b>Grow Club</b>, where you run the business again and level up.'],
+ say:'Mistakes aren’t failures. They’re lessons for free!',
+ words:['reflect','feedback','resilience'],
+ hero:['YOU!','Today the story is yours. Tell the family the story of your business, from idea to launch.'],
+ act:{k:'reflect'},
+ quiz:[['After launch, entrepreneurs…',['look back and improve','never think about it'],0],['Feedback helps you…',['get better','get worse'],0],['After graduation comes…',['the Grow Club','nothing'],0]],
+ mis:['Tell a grandparent or friend the story of your business.','Write 3 goals for your next business round in the Grow Club.'],
+ tip:'Print or screenshot the certificate and celebrate. Then decide together: improve the same business, or try a new idea?'}];
+
+/* ---------- state ---------- */
+const DEF=()=>({kids:[{name:'Explorer',age:8},{name:'Builder',age:10}],d1:2,d2:5,start:'',cur$:'$',done:{},data:[{},{}],cur:0,cat:-1});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S){S=DEF();try{const o=JSON.parse(localStorage.getItem('kidpreneur-quest-v1'));if(o&&o.kids)S.kids=o.kids.map((k,i)=>({name:k.name,age:i?10:8}))}catch(e){}}
+S=Object.assign(DEF(),S);
+if(!S.start){const d=new Date();S.start=d.toISOString().slice(0,10)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const D=k=>S.data[k]||(S.data[k]={});
+const P=k=>D(k).plan||(D(k).plan={});
+const M=x=>esc(S.cur$)+(+x||0).toFixed(2);
+const done=(i,k)=>((S.done[i]||{})[k])||{};
+const stars=k=>SESS.reduce((a,_,i)=>{const d=done(i,k);return a+(d.att?1:0)+(d.quiz?1:0)+(d.mis?1:0)},0);
+const finished=i=>[0,1].every(k=>done(i,k).att);
+const nextIdx=()=>{const i=SESS.findIndex((_,i)=>!finished(i));return i<0?SESS.length:i};
+const U=i=>UNITS[Math.floor(i/4)];
+function dates(){const out=[];let d=new Date(S.start+'T12:00:00');if(isNaN(d))d=new Date();
+ let g=0;while(out.length<SESS.length&&g<400){if(d.getDay()==S.d1||d.getDay()==S.d2)out.push(new Date(d));d.setDate(d.getDate()+1);g++}return out}
+const fmt=d=>d?d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}):'';
+
+/* ---------- header ---------- */
+function renderPlayers(){$('players').innerHTML=S.kids.map((k,i)=>`<div class="pl"><div class="av" style="background:${KCOL[i]}">${esc((k.name||'?')[0])}</div><div><b>${esc(k.name)}</b><small>Age ${esc(k.age)} · ${i?'Builder':'Explorer'}</small></div><div class="stars" aria-label="${stars(i)} stars">★ ${stars(i)}</div></div>`).join('')}
+
+/* ---------- map ---------- */
+function pts(){const p=[];for(let r=0;r<6;r++)for(let c=0;c<4;c++){const x=r%2?850-c*233:150+c*233;p.push([x,85+r*125])}return p}
+function renderMap(){const Pt=pts(),n=nextIdx();
+ let path=`M${Pt[0][0]},${Pt[0][1]}`;for(let i=1;i<Pt.length;i++){const[a,b]=Pt[i-1],[x,y]=Pt[i];
+  if(b===y)path+=` L${x},${y}`;else{const sd=a>500?1:-1;path+=` C${a+sd*110},${b} ${x+sd*110},${y} ${x},${y}`}}
+ const bands=UNITS.map((u,r)=>`<rect x="18" y="${28+r*125}" width="964" height="114" rx="40" fill="${u.c}"/><text x="500" y="${51+r*125}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="19" fill="currentColor" opacity=".8">Unit ${r+1} · ${u.n}</text>`).join('');
+ const shop=`<g transform="translate(60,700) scale(.85)"><rect x="-34" y="-6" width="68" height="40" rx="6" fill="#fff" stroke="#1e2245" stroke-width="3"/><path d="M-42,-8 L-32,-32 L32,-32 L42,-8z" fill="#e0401f" stroke="#1e2245" stroke-width="3"/><path d="M-21,-32 L-24,-8 M0,-32 L0,-8 M21,-32 L24,-8" stroke="#fff" stroke-width="5"/><text y="20" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#1e2245">OPEN!</text></g>`;
+ const stops=Pt.map(([x,y],i)=>{const f=finished(i),nx=i===n,u=U(i);const t=SESS[i].t;
+  return `<g class="stop" tabindex="0" role="button" data-s="${i}" aria-label="Session ${i+1}: ${esc(t)}${f?', done':''}">
+  ${nx?`<circle class="next" cx="${x}" cy="${y}" r="30" fill="none" stroke="${u.h}" stroke-width="4" opacity=".7"/>`:''}
+  <circle cx="${x}" cy="${y+4}" r="27" fill="#1e2245" opacity=".18"/>
+  <circle cx="${x}" cy="${y}" r="26" fill="${f?u.h:'#fff'}" stroke="#1e2245" stroke-width="3"/>
+  <text x="${x}" y="${y+8}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="23" fill="${f?u.ink:'#1e2245'}">${f?'★':i+1}</text>
+  <text x="${x}" y="${y+46}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="currentColor">${esc(t.length>24?t.slice(0,23)+'…':t)}</text></g>`}).join('');
+ $('map').innerHTML=bands+`<path d="${path}" fill="none" stroke="#1e2245" stroke-width="16" stroke-linecap="round" opacity=".85"/><path d="${path}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 14"/>`+shop+stops;
+ $('map').querySelectorAll('.stop').forEach(g=>{g.onclick=()=>openS(+g.dataset.s);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openS(+g.dataset.s)}}});
+ const ds=dates();
+ if(n>=SESS.length){$('nextcard').innerHTML=`<div class="nextcard"><div><div class="tag">Academy complete</div><div class="big">You are official Kidpreneurs!</div><p>All 24 sessions finished. Keep growing in the Grow Club.</p></div><div class="row"><button class="sunb" id="go">See certificates</button><button class="sunb" id="go2">Open the Grow Club</button></div></div>`;$('go').onclick=()=>openS(23);$('go2').onclick=()=>showTab('plans')}
+ else{const s=SESS[n],u=U(n);$('nextcard').innerHTML=`<div class="nextcard"><div><div class="tag">Next session · ${n+1} of 24 · ${fmt(ds[n])}</div><div class="big">${esc(s.t)}</div><p style="margin:8px 0 0">${esc(s.goal)}</p></div><div><p style="margin:0 0 10px"><b>Unit ${Math.floor(n/4)+1}: ${u.n}</b> · about 40 minutes</p><button class="sunb" id="go" style="font-size:20px;padding:12px 26px">Start session ${n+1} →</button></div></div>`;$('go').onclick=()=>openS(n)}
+ $('list').innerHTML=UNITS.map((u,ui)=>`<div class="unit-h"><h2>Unit ${ui+1} · ${u.n}</h2><span class="muted">${u.s}</span></div><div class="grid">`+SESS.slice(ui*4,ui*4+4).map((s,j)=>{const i=ui*4+j;return `<button class="sess" data-s="${i}"><span class="num" style="background:${finished(i)?u.h:u.c};color:${finished(i)?u.ink:'#1e2245'}">${finished(i)?'★':i+1}</span><span><b style="font-size:18px">${esc(s.t)}</b><br><span class="muted">${fmt(ds[i])}</span><br>${[0,1].map(k=>{const d=done(i,k),c=(d.att?1:0)+(d.quiz?1:0)+(d.mis?1:0);return `<span class="chip" style="background:${d.att?KCOL[k]:'var(--line)'};color:${d.att?'#fff':'inherit'}">${esc(S.kids[k].name)} ${c?'★'.repeat(c):'·'}</span>`}).join('')}</span></button>`}).join('')+'</div>').join('');
+ $('list').querySelectorAll('.sess').forEach(b=>b.onclick=()=>openS(+b.dataset.s));
+}
+
+/* ---------- session view ---------- */
+let CUR=0;
+function openS(i){CUR=i;$('ov').classList.add('on');document.body.style.overflow='hidden';renderS();$('ov').scrollTop=0;setTimeout(()=>{const b=$('close');if(b)b.focus()},0)}
+function closeS(){$('ov').classList.remove('on');document.body.style.overflow='';renderAll()}
+function fwChips(s){return s.fw.e.map(e=>`<span class="fw">${esc(EC[e][0])}</span>`).join('')+(s.fw.m>=0?`<span class="fw">Money: ${MT[s.fw.m]}</span>`:'')}
+function renderS(){const i=CUR,s=SESS[i],u=U(i),k=S.cur;
+ $('ov').innerHTML=`<div class="ovhead"><button id="close">← Map</button>
+ <div class="who"><b>Who’s playing?</b>${S.kids.map((kd,j)=>`<button class="kb" data-k="${j}" aria-pressed="${j===k}" style="${j===k?`background:${KCOL[j]}`:''}">${esc(kd.name)}</button>`).join('')}</div>
+ <div class="row"><button id="prev" ${i?'':'disabled'} aria-label="Previous session">‹</button><b>${i+1} / 24</b><button id="nxt" ${i<23?'':'disabled'} aria-label="Next session">›</button></div></div>
+ <div class="band"><div class="wrap">
+ <div class="hero" style="background:${u.h};color:${u.ink}"><div class="tag">Unit ${Math.floor(i/4)+1} · ${u.n} · Session ${i+1}</div><h1>${esc(s.t)}</h1><p class="read" style="margin:10px 0 0">Today’s goal: ${esc(s.goal)}</p>
+ <div style="margin-top:10px"><span class="tag">Skills: </span>${fwChips(s)}</div>
+ <div style="margin-top:6px"><span class="tag">Words: </span>${s.words.map(w=>`<span class="fw">${esc(w)}</span>`).join('')}</div></div>
+ <div class="step"><div class="n">5<br>min</div><div><h3>Warm-up chat</h3><p class="read">${esc(s.warm)}</p><p class="muted">Each brother answers. No wrong answers!</p></div></div>
+ <div class="step"><div class="n">8<br>min</div><div><h3>The big idea</h3><div class="read">${s.big.map(p=>`<p>${p}</p>`).join('')}</div><div class="say"><b>Say it together:</b> ${esc(s.say)}</div></div></div>
+ <div class="step"><div class="n">5<br>min</div><div><h3>Real-life story: ${esc(s.hero[0])}</h3><p class="read">${esc(s.hero[1])}</p><p class="muted">Ask: What problem was solved? Which superpower helped?</p></div></div>
+ <div class="step"><div class="n">15<br>min</div><div><h3>Let’s do it · <span style="color:${KCOL[k]}">${esc(S.kids[k].name)}’s turn</span></h3><div id="act"></div><p class="muted">Switch players at the top. Each brother keeps his own answers.</p></div></div>
+ <div class="step"><div class="n">5<br>min</div><div><h3>Quick quiz · ${esc(S.kids[k].name)}</h3><div id="quiz"></div></div></div>
+ <div class="step"><div class="n">★</div><div><h3>Weekend mission</h3>
+   <div class="done3">${s.mis.map((m,j)=>`<div class="card" style="border-color:${KCOL[j]}"><b style="color:${KCOL[j]}">${esc(S.kids[j].name)} · ${j?'Builder':'Explorer'}</b><p style="margin:6px 0 0">${esc(m)}</p></div>`).join('')}</div></div></div>
+ <div class="step"><div class="n">Tip</div><div><h3>Grown-up tip</h3><p>${esc(s.tip)}</p></div></div>
+ <div class="card" style="border-color:var(--sun);border-width:4px"><h2>Collect your stars</h2><p class="muted">One star for joining, one for the quiz (all correct), one for the mission (tick it after the weekend).</p>
+  <div class="done3">${S.kids.map((kd,j)=>{const d=done(i,j);return `<div><b style="color:${KCOL[j]};font-size:19px">${esc(kd.name)}</b>
+  ${[['att','I joined the session'],['quiz','I finished the quiz'],['mis','I did my mission']].map(([f,t])=>`<label class="tick"><input type="checkbox" data-k="${j}" data-f="${f}" ${d[f]?'checked':''}> ${t}</label>`).join('')}</div>`}).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="pri" id="fin">${i<23?'Finish & back to map':'Graduate!'}</button></div></div>
+ </div></div>`;
+ $('close').onclick=closeS;$('prev').onclick=()=>openS(i-1);$('nxt').onclick=()=>openS(i+1);
+ $('ov').querySelectorAll('.kb').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.k;save();const y=$('ov').scrollTop;renderS();$('ov').scrollTop=y});
+ $('ov').querySelectorAll('input[data-f]').forEach(c=>c.onchange=()=>{const kk=+c.dataset.k;S.done[i]=S.done[i]||{};S.done[i][kk]=S.done[i][kk]||{};S.done[i][kk][c.dataset.f]=c.checked;save();renderPlayers()});
+ $('fin').onclick=()=>{S.done[i]=S.done[i]||{};[0,1].forEach(kk=>{S.done[i][kk]=S.done[i][kk]||{};S.done[i][kk].att=true});save();closeS()};
+ renderQuiz();ACT[s.act.k](s.act,$('act'));
+}
+function mark(f,v=true){const i=CUR,k=S.cur;S.done[i]=S.done[i]||{};S.done[i][k]=S.done[i][k]||{};S.done[i][k][f]=v;save();renderPlayers();const c=$('ov').querySelector(`input[data-k="${k}"][data-f="${f}"]`);if(c)c.checked=v}
+function rerender(fn,a,el){const y=$('ov').scrollTop;fn(a,el);$('ov').scrollTop=y}
+
+function renderQuiz(){const s=SESS[CUR],k=S.cur,key='q'+CUR,ans=D(k)[key]||[];const el=$('quiz');
+ el.innerHTML=s.quiz.map((q,qi)=>`<div style="margin-bottom:12px"><b class="read">${qi+1}. ${esc(q[0])}</b><div class="opts">${q[1].map((o,oi)=>{const a=ans[qi];const cls=a===undefined?'':oi===q[2]&&a===oi?'right':a===oi?'wrong':'';return `<button class="opt ${cls}" data-q="${qi}" data-o="${oi}">${esc(o)}</button>`}).join('')}</div></div>`).join('')+`<div class="fb" id="qfb" role="status"></div>`;
+ const right=s.quiz.filter((q,qi)=>ans[qi]===q[2]).length;
+ if(right===s.quiz.length){$('qfb').textContent='All correct! Quiz star earned ★';$('qfb').style.color='var(--ok)'}
+ else if(ans.length)$('qfb').textContent=`${right} of ${s.quiz.length} right. Try the others again!`;
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const a=D(k)[key]||(D(k)[key]=[]);a[+b.dataset.q]=+b.dataset.o;save();if(s.quiz.every((q,qi)=>a[qi]===q[2]))mark('quiz');const y=$('ov').scrollTop;renderQuiz();$('ov').scrollTop=y});
+}
+
+/* ---------- activities ---------- */
+const PF=[['name','Business name','Sparkle Car Wash'],['idea','What I sell or do','Washing cars'],['customers','My customers','Neighbours, car owners'],['where','Where & when','Saturday mornings at home'],['price','My price','2 per car'],['supplies','What I need','Bucket, sponge, soap'],['helpers','My team & helpers','My brother, Mum, Dad'],['goal','My goal','Save for a football'],['slogan','My slogan','Sparkly cars, happy stars!']];
+const ACT={
+sort(a,el){const k=S.cur,key='s'+CUR,v=D(k)[key]||{};
+ el.innerHTML=`<p class="read"><b>${esc(a.q)}</b></p>`+a.items.map((it,ii)=>{const c=v[ii];return `<div class="row" style="justify-content:space-between;border-bottom:2px solid var(--line);padding:6px 0"><span style="font-weight:700;flex:1 1 220px">${esc(it[0])}</span><span class="opts" style="margin:0">${a.bins.map((lab,bi)=>`<button class="opt ${c===bi?(bi===it[1]?'right':'wrong'):''}" data-i="${ii}" data-b="${bi}">${esc(lab)}</button>`).join('')}</span></div>`}).join('')+`<div class="fb" id="sfb" role="status"></div>`;
+ const n=a.items.filter((it,ii)=>v[ii]===it[1]).length;$('sfb').textContent=`${n} of ${a.items.length} correct${n===a.items.length?'. Brilliant!':''}`;
+ el.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const o=D(k)[key]||(D(k)[key]={});o[b.dataset.i]=+b.dataset.b;save();rerender(ACT.sort,a,el)})},
+traits(a,el){const T=['Curious','Creative','Hard-working','Brave','Kind','Never gives up','Confident','Good listener'];const k=S.cur,d=D(k),p=d.traits||[],g=d.grow;
+ el.innerHTML=`<p class="read"><b>Tap your 3 strongest superpowers:</b></p><div class="opts">${T.map(t=>`<button class="opt" data-t="${t}" aria-pressed="${p.includes(t)}">${t}</button>`).join('')}</div>
+ <p class="read"><b>Pick 1 superpower to grow this month:</b></p><div class="opts">${T.map(t=>`<button class="opt" data-g="${t}" aria-pressed="${g===t}">${t}</button>`).join('')}</div>
+ <div class="say">${p.length?`<b>${esc(S.kids[k].name)}’s superpowers:</b> ${p.map(esc).join(', ')}.`:'Pick your superpowers above!'}${g?` Growing: <b>${esc(g)}</b>. “I’m not great at it… yet!”`:''}</div>`;
+ el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{let q=D(k).traits||[];const t=b.dataset.t;q=q.includes(t)?q.filter(x=>x!==t):[...q,t].slice(-3);D(k).traits=q;save();rerender(ACT.traits,a,el)});
+ el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{D(k).grow=b.dataset.g;save();rerender(ACT.traits,a,el)})},
+goal(a,el){const k=S.cur,d=D(k),g=d.goal||(d.goal={what:'',cost:20,date:'',steps:['','','']});
+ el.innerHTML=`<div class="f2"><div><label class="l" for="gw">My big goal</label><input id="gw" value="${esc(g.what)}" placeholder="e.g. a new football">
+ <label class="l" for="gc" style="margin-top:8px">How much does it cost? (${esc(S.cur$.trim())})</label><input id="gc" type="number" min="0" step="1" value="${g.cost}">
+ <label class="l" for="gd" style="margin-top:8px">By when?</label><input id="gd" type="date" value="${esc(g.date)}"></div>
+ <div><p class="l">3 steps to get there</p>${g.steps.map((s,j)=>`<input data-st="${j}" value="${esc(s)}" placeholder="Step ${j+1}" style="margin-bottom:8px">`).join('')}
+ <div class="say">${g.what?`<b>${esc(S.kids[k].name)}’s goal:</b> ${esc(g.what)} for ${M(g.cost)}${g.date?` by ${esc(new Date(g.date+'T12:00:00').toLocaleDateString())}`:''}.`:'Write your goal: what, how much, by when.'}</div></div></div>`;
+ const up=()=>{P(k).goal=g.what?`${g.what} (${S.cur$}${g.cost})`:P(k).goal;save();rerender(ACT.goal,a,el)};
+ $('gw').onchange=e=>{g.what=e.target.value.trim();up()};$('gc').onchange=e=>{g.cost=Math.max(0,+e.target.value||0);up()};$('gd').onchange=e=>{g.date=e.target.value;up()};
+ el.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{g.steps[+x.dataset.st]=x.value;save()})},
+ideastorm(a,el){const LOVE=['drawing','football','animals','cooking','games','music','building','plants','dancing','science'];
+ const PROB=['messy rooms','bored little kids','dirty cars','forgotten birthdays','lonely grandparents','thirsty people','busy parents','untidy toys','hungry pets','old photos'];
+ const WHO=['neighbours','grandparents','little kids','pet owners','teachers','sports teams','families','friends'];
+ const k=S.cur,d=D(k),L=d.ideas||(d.ideas=[]),pr=d.prompt;
+ el.innerHTML=`<div class="card" style="background:var(--sun);color:#1e2245;border:0"><p class="l" style="margin:0">Idea spinner</p><p class="read" style="margin:6px 0">${pr?`Mix <b>${esc(pr[0])}</b> + fix <b>${esc(pr[1])}</b> for <b>${esc(pr[2])}</b>. What business could that be?`:'Tap “Spin” for an idea challenge!'}</p><button class="sec" id="spin">Spin</button></div>
+ <div class="row" style="margin-top:12px"><input id="newi" placeholder="Type an idea and press Add" style="flex:1 1 220px"><button class="pri" id="addi">Add</button></div>
+ <ol style="font-size:18px">${L.map((x,j)=>`<li style="margin:6px 0">${esc(x)} <button data-del="${j}" aria-label="Remove idea" style="min-height:32px;padding:2px 10px">✕</button></li>`).join('')}</ol>
+ <p class="big" style="font-size:24px">${L.length} idea${L.length===1?'':'s'}${L.length>=10?' · Idea machine!':L.length>=5?' · Great storming!':''}</p>`;
+ $('spin').onclick=()=>{const r=x=>x[Math.floor(Math.random()*x.length)];d.prompt=[r(LOVE),r(PROB),r(WHO)];save();rerender(ACT.ideastorm,a,el)};
+ const add=()=>{const v=$('newi').value.trim();if(!v)return;L.push(v);save();rerender(ACT.ideastorm,a,el);$('newi').focus()};
+ $('addi').onclick=add;$('newi').onkeydown=e=>{if(e.key==='Enter')add()};
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.del,1);save();rerender(ACT.ideastorm,a,el)})},
+kidtype(a,el){const Q=[['On a free afternoon I’d rather…',['Draw or build something','Play outside','Use a tablet or gadget','Help someone','Cook or bake','Try a bit of everything']],
+ ['My favourite school subject is…',['Art','PE','Computers / Science','Anything with friends','Cooking club!','I like lots of them']],
+ ['People say I’m good at…',['Making beautiful things','Sports and running','Figuring out tech','Caring for people and pets','Making yummy snacks','Getting things done']],
+ ['My dream job is…',['Artist or designer','Coach or explorer','Game maker or engineer','Doctor, vet or helper','Chef','Boss of my own company']]];
+ const k=S.cur,d=D(k),ans=d.kt||[];
+ el.innerHTML=Q.map((q,qi)=>`<p class="read" style="margin:10px 0 4px"><b>${qi+1}. ${q[0]}</b></p><div class="opts">${q[1].map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}" aria-pressed="${ans[qi]===oi}">${o}</button>`).join('')}</div>`).join('')+'<div id="ktres"></div>';
+ el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const x=D(k).kt||(D(k).kt=[]);x[+b.dataset.q]=+b.dataset.o;if(Q.every((_,qi)=>x[qi]!==undefined)){const c=[0,0,0,0,0,0];x.forEach(v=>c[v]++);D(k).type=c.indexOf(Math.max(...c))}save();rerender(ACT.kidtype,a,el)});
+ if(d.type!==undefined&&Q.every((_,qi)=>ans[qi]!==undefined)){const t=d.type;$('ktres').innerHTML=`<div class="hero" style="background:var(--sun);color:#1e2245;margin-top:14px"><div class="tag">${esc(S.kids[k].name)} is a…</div><h2>${CATS[t]} Kidpreneur!</h2><p>Ideas that match you:</p><div class="grid">${IDEAS.filter(x=>x.c===t&&x.now).slice(0,6).map(x=>`<div class="card"><b>${esc(x.n)}</b><br><span class="muted">${esc(x.d)}</span></div>`).join('')}</div></div>`}},
+scorer(a,el){const C=['Fun','I can do it','People want it','Safe & cheap to start','Fair & kind'];const k=S.cur,d=D(k),sc=d.sc||(d.sc={ideas:['','',''],r:[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]});
+ const opts=[...new Set([...(d.ideas||[]),...IDEAS.filter(x=>x.now).map(x=>x.n)])];
+ const tot=sc.r.map(r=>r.reduce((p,c)=>p+c,0));const cand=tot.map((t,i)=>sc.ideas[i]?t:-1);const best=Math.max(...cand)>0?cand.indexOf(Math.max(...cand)):-1;
+ el.innerHTML=`<p class="read">Choose up to 3 ideas (your idea-storm list is in the suggestions), then give 1–3 stars for each question.</p><datalist id="ilist">${opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+ <div class="grid">${[0,1,2].map(j=>`<div class="card" style="${j===best?'border-color:var(--tom);border-width:4px':''}"><label class="l" for="idea${j}">Idea ${j+1}</label><input id="idea${j}" list="ilist" value="${esc(sc.ideas[j])}" placeholder="Type or choose">
+ ${C.map((c,ci)=>`<div style="margin-top:6px"><span style="font-weight:700;font-size:15px">${c}</span><div class="opts" style="margin:2px 0">${[1,2,3].map(n=>`<button class="opt" style="min-width:44px;padding:4px 10px" data-j="${j}" data-c="${ci}" data-n="${n}" aria-pressed="${sc.r[j][ci]>=n}" aria-label="${c}: ${n} stars">★</button>`).join('')}</div></div>`).join('')}
+ <div class="big" style="font-size:28px;margin-top:8px">${tot[j]} / 15${j===best?' · Winner!':''}</div></div>`).join('')}</div>
+ ${best>=0?`<div class="say"><b>Winner:</b> ${esc(sc.ideas[best])}. This goes into ${esc(S.kids[k].name)}’s business plan!</div>`:''}`;
+ const upd=()=>{const t=sc.r.map(r=>r.reduce((p,c)=>p+c,0)).map((v,i)=>sc.ideas[i]?v:-1);const b=Math.max(...t)>0?t.indexOf(Math.max(...t)):-1;if(b>=0)P(k).idea=sc.ideas[b];save();rerender(ACT.scorer,a,el)};
+ el.querySelectorAll('input[list]').forEach((inp,j)=>inp.onchange=()=>{sc.ideas[j]=inp.value.trim();upd()});
+ el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,c=+b.dataset.c,n=+b.dataset.n;sc.r[j][c]=sc.r[j][c]===n?n-1:n;upd()})},
+customers(a,el){const W=['Family','Neighbours','Grandparents','Friends’ parents','Kids at school','Pet owners','Busy parents','Car owners'];const k=S.cur,d=D(k),c=d.cust||(d.cust={who:[],yes:0,no:0,price:''});
+ const tot=c.yes+c.no,pc=tot?Math.round(100*c.yes/tot):0;
+ el.innerHTML=`<p class="read"><b>Who might buy ${esc(P(k).idea||'your idea')}? Tap all that fit:</b></p><div class="opts">${W.map(w=>`<button class="opt" data-w="${w}" aria-pressed="${c.who.includes(w)}">${w}</button>`).join('')}</div>
+ <p class="read"><b>Survey counter:</b> ask “Would you buy this?”</p>
+ <div class="row"><button class="opt" id="yes" style="font-size:20px">Yes! (${c.yes})</button><button class="opt" id="no" style="font-size:20px">No thanks (${c.no})</button><button id="rs">Reset</button></div>
+ <div class="meter" style="margin-top:10px"><i style="width:${pc}%;background:var(--ok)"></i></div>
+ <p class="muted">${tot?`${pc}% said yes${S.cur===1?` (${c.yes} out of ${tot})`:''}`:'No answers yet'}</p>
+ <label class="l" for="cp">What price did people say they would pay?</label><input id="cp" value="${esc(c.price)}" placeholder="e.g. 2">`;
+ el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;c.who=c.who.includes(w)?c.who.filter(x=>x!==w):[...c.who,w];P(k).customers=c.who.join(', ');save();rerender(ACT.customers,a,el)});
+ $('yes').onclick=()=>{c.yes++;save();rerender(ACT.customers,a,el)};$('no').onclick=()=>{c.no++;save();rerender(ACT.customers,a,el)};$('rs').onclick=()=>{c.yes=0;c.no=0;save();rerender(ACT.customers,a,el)};
+ $('cp').onchange=e=>{c.price=e.target.value;save()}},
+prototype(a,el){const k=S.cur,d=D(k),p=d.proto||(d.proto={made:'',testers:'',liked:'',change:'',v2:'',rating:0});
+ const F=[['made','What I made or tested','One cup of lemonade with mint'],['testers','Who tried it','Mum, Grandpa, my brother'],['liked','What they liked','Fresh taste, nice cup'],['change','What they want changed','A bit less sour'],['v2','My version 2 plan','Add more honey']];
+ el.innerHTML=`<div class="f2">${F.map(([f,t,ph])=>`<div><label class="l" for="pt-${f}">${t}</label><textarea id="pt-${f}" placeholder="${esc(ph)}">${esc(p[f])}</textarea></div>`).join('')}
+ <div><p class="l">Tester rating</p><div class="opts">${[1,2,3,4,5].map(n=>`<button class="opt" data-r="${n}" aria-pressed="${p.rating>=n}" aria-label="${n} of 5">★</button>`).join('')}</div><p class="muted">Test → learn → improve. Then test version 2!</p></div></div>`;
+ el.querySelectorAll('textarea').forEach(t=>t.onchange=()=>{p[t.id.slice(3)]=t.value;save()});
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{p.rating=+b.dataset.r;save();rerender(ACT.prototype,a,el)})},
+brand(a,el){const k=S.cur,d=D(k),b=d.brand||(d.brand={name:'',slogan:'',col:0});const PAL=['#e0401f','#1e88e5','#0f8a7e','#6c4cf0','#c98a00','#d63384'];
+ const idea=P(k).idea||'Super';const first=S.kids[k].name||'K';
+ const w=(idea.split(/[\s&’']+/).filter(x=>x.length>2)[0])||'Super';
+ const sug=[`${first}’s ${w}`,`${w} Stars`,`Happy ${w}`,`${w} Bros`,`Super ${w}`,`${first[0]}-${w}`];
+ el.innerHTML=`<div class="f2"><div><label class="l" for="bn">Business name</label><input id="bn" value="${esc(b.name)}" placeholder="Type a name"><p class="muted" style="margin:8px 0 2px">Need ideas? Tap one:</p><div class="opts">${sug.map(s=>`<button class="opt" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+ <label class="l" for="bs" style="margin-top:8px">Slogan</label><input id="bs" value="${esc(b.slogan)}" placeholder="Sparkly cars, happy stars!">
+ <p class="l" style="margin-top:10px">Brand colour</p><div class="opts">${PAL.map((c,i)=>`<button class="opt" data-c="${i}" aria-pressed="${b.col===i}" aria-label="Colour ${i+1}" style="background:${c};width:52px;${b.col===i?'outline:4px solid var(--ink)':''}"></button>`).join('')}</div></div>
+ <div><div class="sign" style="background:${PAL[b.col]}"><div class="tag" style="color:#fff">Open for business</div><div class="nm">${esc(b.name||'Your Name Here')}</div><div class="sl">${esc(b.slogan||'Your happy slogan')}</div></div></div></div>`;
+ const up=()=>{P(k).name=b.name;P(k).slogan=b.slogan;save();rerender(ACT.brand,a,el)};
+ $('bn').onchange=e=>{b.name=e.target.value;up()};$('bs').onchange=e=>{b.slogan=e.target.value;up()};
+ el.querySelectorAll('[data-sug]').forEach(x=>x.onclick=()=>{b.name=x.dataset.sug;up()});el.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{b.col=+x.dataset.c;up()})},
+profit(a,el){const k=S.cur,d=D(k),p=d.profit||(d.profit={cost:0.2,price:0.5,sold:20,start:2,comp:0.6});
+ const inc=p.price*p.sold,spent=p.cost*p.sold+(+p.start),pr=inc-spent,per=p.price-p.cost,be=per>0?Math.ceil(p.start/per):null;
+ el.innerHTML=`<p class="read">Try the lemonade example, then change it for <b>${esc(P(k).idea||'your idea')}</b>.</p>
+ <div class="f2"><div>
+ ${[['cost','Cost to make ONE',0.05],['price','My price for ONE',0.05],['comp','Competitor’s price for ONE',0.05],['sold','How many will I sell?',1],['start','Start-up costs',0.5]].map(([f,t,st])=>`<label class="l" for="p-${f}" style="margin-top:8px">${t}${f==='sold'?'':` (${esc(S.cur$.trim())})`}</label><input type="number" min="0" step="${st}" id="p-${f}" value="${p[f]}">`).join('')}
+ </div><div class="card" style="text-align:center"><p style="margin:0">Money in: <b>${M(inc)}</b><br>Money spent: <b>${M(spent)}</b></p><p class="l" style="margin-top:12px">My profit</p><div class="result" style="color:${pr>=0?'var(--ok)':'var(--tom)'}">${M(pr)}</div>
+ <p>${pr>0?'You made money!':pr<0?'Oops, that loses money. Try a higher price or lower costs.':'You broke even: no profit, no loss.'}</p>
+ <p class="muted">Profit per item: ${M(per)}${be!==null?` · Sell <b>${be}</b> to pay back start-up costs`:''}<br>${p.comp?(p.price>p.comp?'You’re pricier than the competitor: make sure you’re better!':p.price<p.comp?'You’re cheaper than the competitor.':'Same price as the competitor.'):''}</p></div></div>`;
+ el.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{p[inp.id.slice(2)]=Math.max(0,+inp.value||0);P(k).price=S.cur$+(+p.price).toFixed(2);save();rerender(ACT.profit,a,el)})},
+budget(a,el){const k=S.cur,d=D(k),b=d.budget||(d.budget={limit:10,items:[['Sign paper and markers',0,'have it'],['Table',0,'borrow'],['Supplies',5,'buy']]});
+ const tot=b.items.reduce((s,r)=>s+(+r[1]||0),0);
+ el.innerHTML=`<label class="l" for="blim">My start-up budget (${esc(S.cur$.trim())})</label><input type="number" min="0" id="blim" value="${b.limit}" style="max-width:200px">
+ <div class="scroll" style="margin-top:10px"><table><thead><tr><th>What I need</th><th>Cost</th><th>How I get it</th><th></th></tr></thead><tbody>
+ ${b.items.map((r,i)=>`<tr><td style="min-width:150px"><input aria-label="Item" data-i="${i}" data-f="0" value="${esc(r[0])}"></td><td style="width:110px"><input aria-label="Cost" type="number" min="0" step="0.5" data-i="${i}" data-f="1" value="${r[1]}"></td><td style="width:140px"><select aria-label="How I get it" data-i="${i}" data-f="2">${['have it','borrow','buy'].map(o=>`<option ${r[2]===o?'selected':''}>${o}</option>`).join('')}</select></td><td><button data-del="${i}" aria-label="Remove">✕</button></td></tr>`).join('')}
+ </tbody></table></div><button class="sec" id="badd" style="margin-top:8px">+ Add item</button>
+ <div class="meter" style="margin-top:14px"><i style="width:${Math.min(100,b.limit?100*tot/b.limit:0)}%;background:${tot>b.limit?'var(--tom)':'var(--ok)'}"></i></div>
+ <p class="big" style="font-size:26px;margin-top:8px">Total ${M(tot)} of ${M(b.limit)} ${tot>b.limit?'· too much! Borrow or skip something':'· within budget'}</p>`;
+ const up=()=>{P(k).supplies=b.items.map(r=>r[0]).filter(Boolean).join(', ');save();rerender(ACT.budget,a,el)};
+ $('blim').onchange=e=>{b.limit=+e.target.value||0;up()};
+ el.querySelectorAll('[data-f]').forEach(x=>x.onchange=()=>{b.items[+x.dataset.i][+x.dataset.f]=x.dataset.f==='1'?(+x.value||0):x.value;up()});
+ el.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{b.items.splice(+x.dataset.del,1);up()});$('badd').onclick=()=>{b.items.push(['',0,'buy']);up()}},
+loan(a,el){const k=S.cur,d=D(k),l=d.loan||(d.loan={amt:10,rate:0,per:0.3,from:'Mum and Dad',paid:0});
+ const owe=l.amt*(1+l.rate/100),left=Math.max(0,owe-l.paid),sales=l.per>0?Math.ceil(left/l.per):null;
+ el.innerHTML=`<div class="f2"><div><label class="l" for="ln-from">Who lends the money?</label><input id="ln-from" value="${esc(l.from)}">
+ <label class="l" for="ln-amt" style="margin-top:8px">How much I borrow (${esc(S.cur$.trim())})</label><input id="ln-amt" type="number" min="0" step="1" value="${l.amt}">
+ <label class="l" for="ln-rate" style="margin-top:8px">Extra to pay back (interest %)</label><select id="ln-rate">${[0,5,10,20].map(r=>`<option value="${r}" ${l.rate==r?'selected':''}>${r}%${r?'':' (family deal)'}</option>`).join('')}</select>
+ <label class="l" for="ln-per" style="margin-top:8px">Profit from each sale I’ll use to repay (${esc(S.cur$.trim())})</label><input id="ln-per" type="number" min="0" step="0.05" value="${l.per}">
+ <label class="l" for="ln-paid" style="margin-top:8px">Paid back so far (${esc(S.cur$.trim())})</label><input id="ln-paid" type="number" min="0" step="0.5" value="${l.paid}"></div>
+ <div class="card" style="text-align:center"><p class="l">I must pay back</p><div class="result">${M(owe)}</div>${l.rate?`<p class="muted">That’s ${M(owe-l.amt)} extra: the cost of borrowing.</p>`:''}
+ <div class="meter" style="margin-top:12px"><i style="width:${owe?Math.min(100,100*l.paid/owe):0}%;background:var(--ok)"></i></div>
+ <p><b>${left?`Still to repay: ${M(left)}`:'Loan fully repaid. Trust earned!'}</b></p>${left&&sales!==null?`<p class="muted">About <b>${sales}</b> more sales to pay it all back.</p>`:''}</div></div>`;
+ const up=()=>{save();rerender(ACT.loan,a,el)};
+ $('ln-from').onchange=e=>{l.from=e.target.value;save()};
+ [['ln-amt','amt'],['ln-rate','rate'],['ln-per','per'],['ln-paid','paid']].forEach(([id,f])=>$(id).onchange=e=>{l[f]=Math.max(0,+e.target.value||0);up()})},
+plan(a,el){const k=S.cur,p=P(k);
+ el.innerHTML=`<p class="read">Check and finish ${esc(S.kids[k].name)}’s one-page plan. Answers from earlier sessions are already here!</p><div class="f2">${PF.map(([f,t,ph])=>`<div><label class="l" for="pl-${f}">${t}</label><input id="pl-${f}" value="${esc(p[f])}" placeholder="${esc(ph)}"></div>`).join('')}</div>
+ <p class="muted">See both plans side by side in the “Business Plans” tab.</p>`;
+ el.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{p[inp.id.slice(3)]=inp.value;save()})},
+team(a,el){const R=['CEO for the day','Money manager','Marketing boss','Product maker','Customer greeter','Clean-up captain'];
+ const t=S.team||(S.team={roles:{},split:50,rule:''});const n0=S.kids[0].name,n1=S.kids[1].name;
+ el.innerHTML=`<p class="read"><b>Give every job to a brother</b> (you can both share a job). Swap the CEO each business day!</p>
+ ${R.map((r,ri)=>`<div class="row" style="justify-content:space-between;border-bottom:2px solid var(--line);padding:6px 0"><b style="flex:1 1 180px">${r}</b><span class="opts" style="margin:0">${[n0,n1,'Both'].map((nm,ni)=>`<button class="opt" data-r="${ri}" data-n="${ni}" aria-pressed="${t.roles[ri]===ni}">${esc(nm)}</button>`).join('')}</span></div>`).join('')}
+ <label class="l" for="tsplit" style="margin-top:14px">How we share the profit: ${esc(n0)} ${t.split}% · ${esc(n1)} ${100-t.split}%</label><input id="tsplit" type="range" min="0" max="100" step="5" value="${t.split}" style="padding:0">
+ <label class="l" for="trule" style="margin-top:10px">Our rule for solving arguments</label><input id="trule" value="${esc(t.rule)}" placeholder="Stop, breathe, say what we need, find a deal">
+ <div class="say"><b>Team agreement:</b> ${R.map((r,ri)=>t.roles[ri]!==undefined?`${r}: ${esc([n0,n1,'both'][t.roles[ri]])}`:'').filter(Boolean).join(' · ')||'Choose jobs above.'}</div>`;
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{t.roles[b.dataset.r]=+b.dataset.n;[0,1].forEach(k=>P(k).helpers=`Team with ${k?n0:n1}; my jobs: ${R.filter((_,ri)=>t.roles[ri]===k||t.roles[ri]===2).join(', ')}`);save();rerender(ACT.team,a,el)});
+ $('tsplit').onchange=e=>{t.split=+e.target.value;save();rerender(ACT.team,a,el)};$('trule').onchange=e=>{t.rule=e.target.value;save()}},
+flyer(a,el){const k=S.cur,d=D(k),p=P(k),f=d.fly||(d.fly={head:'',when:'Saturday 10am to 12pm',where:'',extra:'Grand opening special!'});
+ el.innerHTML=`<div class="f2"><div>
+ <label class="l" for="fh">Big headline</label><input id="fh" value="${esc(f.head)}" placeholder="${esc(p.name||'Fresh lemonade!')}">
+ <label class="l" for="fw" style="margin-top:8px">When</label><input id="fw" value="${esc(f.when)}">
+ <label class="l" for="fwh" style="margin-top:8px">Where</label><input id="fwh" value="${esc(f.where)}" placeholder="In front of our building">
+ <label class="l" for="fx" style="margin-top:8px">Special offer</label><input id="fx" value="${esc(f.extra)}"></div>
+ <div class="flyer"><div class="h">${esc(f.head||p.name||'Your Business')}</div><p style="font-weight:800;font-size:19px;margin:8px 0">${esc(p.idea||'What you sell')}</p>
+ <p style="margin:4px 0">${esc(p.slogan||'')}</p><p style="margin:4px 0"><b>When:</b> ${esc(f.when)}<br><b>Where:</b> ${esc(f.where||'…')}<br><b>Price:</b> ${esc(p.price||'…')}</p>
+ <p style="background:#ffc531;border-radius:10px;padding:6px;font-weight:800;margin:8px 0 0">${esc(f.extra)}</p><p style="color:#585c7e;font-size:14px;margin:8px 0 0">Run by ${esc(S.kids[k].name)}, a Kidpreneur!</p></div></div>
+ <p class="muted">Copy this flyer by hand and decorate it, or take a screenshot to print.</p>`;
+ [['fh','head'],['fw','when'],['fwh','where'],['fx','extra']].forEach(([id,key])=>$(id).onchange=e=>{f[key]=e.target.value;if(key==='where'||key==='when')p.where=`${f.where} ${f.when}`.trim();save();rerender(ACT.flyer,a,el)})},
+roleplay(a,el){const R=[['A customer walks up to your stand.',['Keep looking at your tablet','Smile and say “Hello! Would you like to try some?”','Shout “BUY THIS!”'],1,'A smile and a friendly hello make customers feel welcome.'],
+ ['A customer buys hot cocoa.',['Say nothing','Ask “Would you like marshmallows on top?”','Give them 3 cocoas'],1,'That’s an upsell: a helpful extra that also earns a bit more.'],
+ ['Someone says “No thanks.”',['Say “Okay, have a great day!” with a smile','Follow them down the street','Say “You’re mean!”'],0,'Polite kidpreneurs keep their reputation sparkling. They might come back tomorrow!'],
+ ['A customer says the cookie was too small.',['Argue','Say “Thank you for telling me! I’ll make them bigger next time.”','Cry'],1,'Feedback is a gift. It helps you improve.'],
+ ['A customer pays 1 dollar for something that costs 75 cents.',['Keep it all','Give back 25 cents change and say thank you','Give back 1 dollar'],1,'Honest change builds trust.'],
+ ['Your brother is busy and a line is forming.',['Walk away','Say “Thanks for waiting! I’ll be right with you” and help','Get grumpy'],1,'Teamwork and patience keep customers happy.']];
+ const k=S.cur,d=D(k),r=d.rp||(d.rp=[]);
+ el.innerHTML=R.map((x,i)=>`<div class="card" style="margin-bottom:10px"><b class="read">${i+1}. ${esc(x[0])}</b><div class="opts">${x[1].map((o,oi)=>`<button class="opt ${r[i]===oi?(oi===x[2]?'right':'wrong'):''}" data-i="${i}" data-o="${oi}">${esc(o)}</button>`).join('')}</div>${r[i]!==undefined?`<div class="fb" style="color:${r[i]===x[2]?'var(--ok)':'var(--tom)'}">${r[i]===x[2]?'Super service! '+esc(x[3]):'Hmm, try another way!'}</div>`:''}</div>`).join('');
+ el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{r[+b.dataset.i]=+b.dataset.o;save();rerender(ACT.roleplay,a,el)})},
+risk(a,el){const R=[['It rains on launch day',['Move under a roof or indoors','Pick a backup date','Give up']],['We run out of supplies',['Bring extra','Put up a “sold out, back tomorrow” sign','Get angry']],['Something spills',['Use the oops kit to clean up fast','Keep a cloth ready','Leave it']],['Nobody comes at first',['Wave and smile, make a bigger sign','Tell friends and family','Pack up immediately']],['Money gets mixed up',['Use one cash box only','Count with a grown-up','Keep coins in pockets']],['We argue with each other',['Use our team rule','Take a 2-minute break','Shout at customers']]];
+ const k=S.cur,d=D(k),r=d.risk||(d.risk={});const good=Object.keys(r).filter(i=>r[i]!==2).length;
+ el.innerHTML=`<p class="read"><b>For each risk, tap a good backup plan.</b></p>`+R.map((x,i)=>`<div class="row" style="justify-content:space-between;border-bottom:2px solid var(--line);padding:6px 0"><b style="flex:1 1 200px">${esc(x[0])}</b><span class="opts" style="margin:0">${x[1].map((o,oi)=>`<button class="opt ${r[i]===oi?(oi===2?'wrong':'right'):''}" data-i="${i}" data-o="${oi}">${esc(o)}</button>`).join('')}</span></div>`).join('')+`<p class="big" style="font-size:24px;margin-top:10px">${good} of ${R.length} risks have a plan${good===R.length?' · Ready for anything!':''}</p>`;
+ el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{r[b.dataset.i]=+b.dataset.o;save();rerender(ACT.risk,a,el)})},
+launch(a,el){const L=['A grown-up is coming with me','My sign and logo are ready','My supplies and oops kit are packed','I have a cash box with some change','I practised hello, thank you and giving change','My flyers went out early','Our team jobs are clear','I’m wearing a smile!'];
+ const k=S.cur,d=D(k),c=d.lc||(d.lc=[]),log=d.log||(d.log=[]);const tot=log.reduce((s,r)=>s+(+r[2]||0),0),ready=c.filter(Boolean).length;
+ el.innerHTML=`<div class="f2"><div><h3>Launch checklist</h3>${L.map((t,i)=>`<label class="tick"><input type="checkbox" data-c="${i}" ${c[i]?'checked':''}> ${t}</label>`).join('')}
+ <div class="meter"><i style="width:${100*ready/L.length}%;background:var(--ok)"></i></div><p class="muted">${ready} of ${L.length} ready${ready===L.length?'. Ready for take-off!':''}</p></div>
+ <div><h3>Sales record</h3><div class="row"><input id="ld" aria-label="Day" placeholder="Day" style="flex:1 1 90px"><input id="ls" aria-label="Number sold" type="number" min="0" placeholder="Sold" style="flex:1 1 70px"><input id="lm" aria-label="Money earned" type="number" min="0" step="0.25" placeholder="Money in" style="flex:1 1 90px"><button class="sec" id="ladd">Add</button></div>
+ <table style="margin-top:8px"><thead><tr><th>Day</th><th class="r">Sold</th><th class="r">Money in</th></tr></thead><tbody>${log.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${esc(r[1])}</td><td class="r">${M(r[2])}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No sales yet: launch day is coming!</td></tr>'}</tbody></table>
+ <p class="big" style="font-size:26px;margin-top:8px">Total money in: ${M(tot)}</p></div></div>`;
+ el.querySelectorAll('[data-c]').forEach(x=>x.onchange=()=>{c[+x.dataset.c]=x.checked;save();rerender(ACT.launch,a,el)});
+ $('ladd').onclick=()=>{const dd=$('ld').value.trim(),s=+$('ls').value||0,m=+$('lm').value||0;if(!dd&&!s&&!m)return;log.push([dd||'Day '+(log.length+1),s,m]);save();rerender(ACT.launch,a,el)}},
+count(a,el){const k=S.cur,d=D(k),log=d.log||[],inc=log.reduce((s,r)=>s+(+r[2]||0),0);const j=d.jars||(d.jars={costs:0,loan:0,save:50,share:10,rate:5});
+ const profit=Math.max(0,inc-j.costs-j.loan),spend=Math.max(0,100-j.save-j.share),sv=profit*j.save/100,g=d.goal||{};
+ el.innerHTML=`<div class="f2"><div><p style="margin:0">Money in (from the Launch Day sales record): <b>${M(inc)}</b></p>
+ <label class="l" for="cj-c" style="margin-top:8px">Supplies & costs (${esc(S.cur$.trim())})</label><input id="cj-c" type="number" min="0" step="0.5" value="${j.costs}">
+ <label class="l" for="cj-l" style="margin-top:8px">Loan paid back (${esc(S.cur$.trim())})</label><input id="cj-l" type="number" min="0" step="0.5" value="${j.loan}">
+ <p class="l" style="margin-top:12px">My profit</p><div class="result" style="color:var(--ok)">${M(profit)}</div>
+ <label class="l" for="cj-s" style="margin-top:8px">Save: ${j.save}%</label><input type="range" min="0" max="${100-j.share}" id="cj-s" value="${j.save}" style="padding:0">
+ <label class="l" for="cj-h" style="margin-top:8px">Share: ${j.share}%</label><input type="range" min="0" max="${100-j.save}" id="cj-h" value="${j.share}" style="padding:0"></div>
+ <div><div class="jars">${[['Save',j.save,'#1e88e5'],['Spend',spend,'#e0401f'],['Share',j.share,'#0f8a7e']].map(([n,v,c])=>`<div><div class="jar"><i style="height:${v}%;background:${c}"></i></div><div class="jarl">${n}<br>${M(profit*v/100)}</div></div>`).join('')}</div>
+ ${g.what&&sv>0?`<div class="say">Goal: <b>${esc(g.what)}</b> (${M(g.cost)}). At this rate you need about <b>${Math.ceil(g.cost/sv)}</b> business round${Math.ceil(g.cost/sv)===1?'':'s'} like this one.</div>`:''}
+ <div class="card" style="margin-top:12px"><b>Builder challenge: savings that grow</b><p class="muted" style="margin:4px 0">If the save jar went into a bank paying <select id="cj-r" aria-label="Interest rate" style="width:auto;min-height:36px;padding:2px 8px">${[2,5,10].map(r=>`<option ${j.rate==r?'selected':''}>${r}</option>`).join('')}</select> % a year, after 1 year you’d have <b>${M(sv*(1+j.rate/100))}</b>, and after 3 years <b>${M(sv*Math.pow(1+j.rate/100,3))}</b>.</p></div></div></div>`;
+ const up=()=>{save();rerender(ACT.count,a,el)};
+ [['cj-c','costs'],['cj-l','loan'],['cj-s','save'],['cj-h','share'],['cj-r','rate']].forEach(([id,f])=>$(id).onchange=e=>{j[f]=Math.max(0,+e.target.value||0);up()})},
+reflect(a,el){const k=S.cur,d=D(k),r=d.ref||(d.ref={well:'',hard:'',change:'',next:''});
+ const total=(d.log||[]).reduce((s,x)=>s+(+x[2]||0),0);
+ el.innerHTML=`<div class="f2">${[['well','What went well?'],['hard','What was hard?'],['change','What will I change next time?'],['next','My goal for the next round']].map(([f,t])=>`<div><label class="l" for="r-${f}">${t}</label><textarea id="r-${f}">${esc(r[f])}</textarea></div>`).join('')}</div>
+ <div class="cert"><div class="tag">Certificate of achievement · Kidpreneur Academy</div><h2 style="margin:8px 0">${esc(S.kids[k].name)}</h2><p class="read" style="margin:0 auto">has completed all 24 sessions and 6 units, and is an official</p>
+ <div class="result" style="margin:10px 0">KIDPRENEUR</div><p>${esc(P(k).name||'')}${P(k).name&&total?' · ':''}${total?`money in: ${M(total)}`:''}</p><p class="muted">Superpowers: ${esc((d.traits||[]).join(', ')||'curious, brave and kind')} · ${stars(k)} stars</p></div>
+ <p class="muted">Take a screenshot of the certificate to print it.</p>`;
+ el.querySelectorAll('textarea').forEach(t=>t.onchange=()=>{r[t.id.slice(2)]=t.value;save()})}};
+
+/* ---------- skills tracker ---------- */
+function skillCount(k){const ec=new Array(15).fill(0),mt=new Array(6).fill(0);SESS.forEach((s,i)=>{if(done(i,k).att){s.fw.e.forEach(e=>ec[e]++);if(s.fw.m>=0)mt[s.fw.m]++}});return{ec,mt}}
+function renderSkills(){$('skills').innerHTML=S.kids.map((kd,k)=>{const{ec,mt}=skillCount(k);const dots=n=>`<span class="dots" aria-label="${Math.min(n,3)} of 3">${[0,1,2].map(j=>`<i style="${j<n?`background:${KCOL[k]}`:''}"></i>`).join('')}</span>`;
+ return `<div class="card" style="border-color:${KCOL[k]};border-width:4px"><div class="tag" style="color:${KCOL[k]}">${esc(kd.name)} · age ${esc(kd.age)}</div><h2>${stars(k)} stars · ${SESS.filter((_,i)=>done(i,k).att).length}/24 sessions</h2>
+ ${AREAS.map((ar,ai)=>`<h3 style="margin:16px 0 4px">${ar}</h3>`+EC.map((e,ei)=>e[2]===ai?`<div class="skill"><span><b>${e[0]}</b><br><span class="muted">${e[1]}</span></span>${dots(ec[ei])}</div>`:'').join('')).join('')}
+ <h3 style="margin:16px 0 4px">Money topics</h3>${MT.map((m,mi)=>`<div class="skill"><b>${m}</b>${dots(mt[mi])}</div>`).join('')}</div>`}).join('')}
+
+/* ---------- ideas, plans, grow ---------- */
+function renderIdeas(){$('ifilter').innerHTML=[-1,0,1,2,3,4,5].map(c=>`<button class="opt" data-c="${c}" aria-pressed="${S.cat===c}">${c<0?'All':CATS[c]}</button>`).join('');
+ const only=$('onlynow').checked;const L=IDEAS.filter(x=>(S.cat<0||x.c===S.cat)&&(!only||x.now));
+ $('ideas').innerHTML=L.map(x=>`<div class="card ${x.now?'':'later'}"><span class="chip" style="background:${x.now?'var(--ok)':'var(--line)'};color:${x.now?'#fff':'inherit'}">${x.now?'Ready now':'When older'}</span><span class="chip">${CATS[x.c]}</span><h3 style="margin:8px 0 4px;font-size:19px">${esc(x.n)}</h3><div>${esc(x.d)}</div>${x.help?`<div class="muted">Tip: ${esc(x.help)}</div>`:''}</div>`).join('')||'<p class="muted">No ideas match. Untick “Only Ready now”.</p>';
+ $('ifilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.cat=+b.dataset.c;save();renderIdeas()})}
+function planText(k){const p=P(k);return `${S.kids[k].name}'s Business Plan\n`+PF.map(([f,t])=>`${t}: ${p[f]||''}`).join('\n')}
+function renderPlans(){$('plans').innerHTML=S.kids.map((kd,k)=>{const p=P(k);return `<div class="card" style="border-color:${KCOL[k]};border-width:4px"><div class="tag" style="color:${KCOL[k]}">${esc(kd.name)}’s plan</div><h2>${esc(p.name||'Business name coming soon')}</h2><p class="muted">${esc(p.slogan||'')}</p>
+ <table><tbody>${PF.slice(1,8).map(([f,t])=>`<tr><th style="width:40%">${t}</th><td>${esc(p[f]||'…')}</td></tr>`).join('')}</tbody></table>
+ <button class="sec cp" data-k="${k}" style="margin-top:10px">Copy plan</button><span class="fb" id="cpm${k}" role="status"></span></div>`}).join('');
+ $('plans').querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{const k=+b.dataset.k;try{await navigator.clipboard.writeText(planText(k));$('cpm'+k).textContent=' Copied!'}catch(e){$('cpm'+k).textContent=' Copy not allowed here'}})}
+function renderGrow(){$('grow').innerHTML=S.kids.map((kd,k)=>{const d=D(k),R=d.rounds||[];const tot=R.reduce((s,r)=>s+(+r.inc||0)-(+r.cost||0),0);
+ return `<div class="card" style="border-color:${KCOL[k]};border-width:4px"><div class="tag" style="color:${KCOL[k]}">${esc(kd.name)}’s business rounds</div>
+ <div class="f2" style="margin-top:8px"><input id="gr-d${k}" type="date" aria-label="Date"><input id="gr-i${k}" type="number" min="0" step="0.5" placeholder="Money in" aria-label="Money in"><input id="gr-c${k}" type="number" min="0" step="0.5" placeholder="Costs" aria-label="Costs"></div>
+ <input id="gr-l${k}" placeholder="One thing I learned or will improve" aria-label="Lesson" style="margin-top:8px"><button class="sec" data-add="${k}" style="margin-top:8px">Add round</button>
+ <div class="scroll"><table style="margin-top:10px"><thead><tr><th>#</th><th>Date</th><th class="r">Profit</th><th>Lesson</th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.date)}</td><td class="r">${M((+r.inc||0)-(+r.cost||0))}</td><td>${esc(r.lesson)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No rounds yet. Your first one is launch day!</td></tr>'}</tbody></table></div>
+ <p class="big" style="font-size:24px;margin-top:8px">${R.length} round${R.length===1?'':'s'} · total profit ${M(tot)}</p>
+ <p class="muted">Level: ${R.length>=6?'Gold Kidpreneur':R.length>=3?'Silver Kidpreneur':R.length>=1?'Bronze Kidpreneur':'Getting started'} (Bronze 1 round · Silver 3 · Gold 6)</p></div>`}).join('');
+ $('grow').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=+b.dataset.add,d=D(k);const r={date:$('gr-d'+k).value,inc:+$('gr-i'+k).value||0,cost:+$('gr-c'+k).value||0,lesson:$('gr-l'+k).value.trim()};if(!r.date&&!r.inc&&!r.lesson)return;(d.rounds||(d.rounds=[])).push(r);save();renderGrow()})}
+
+/* ---------- guide ---------- */
+const SRC=[
+['Kidpreneurs & 50 Creative Business Ideas','Adam & Matthew Toren. The kidpreneur mindset, the six kidpreneur types, the 51 business ideas and the real kidpreneur stories used in sessions.','https://kidpreneurs.org'],
+['EntreComp (European Commission JRC)','The EU entrepreneurship competence framework: 15 competences in three areas (Ideas & opportunities, Resources, Into action). Every session builds named EntreComp skills; see the Skills Tracker.','https://joint-research-centre.ec.europa.eu/projects-and-activities/education-and-training/key-competences-lifelong-learning/entrecomp-entrepreneurship-competence-framework/competence-areas-and-learning-progress_en'],
+['National Standards for Personal Financial Education','Jump$tart & the Council for Economic Education. Six money topics with outcomes for the end of grade 4: earning income, spending, saving, investing, managing credit, managing risk. All six appear in this course.','https://www.jumpstart.org/education/national-standards/'],
+['CFPB youth financial capability','US Consumer Financial Protection Bureau research: executive function, money habits and norms, and money knowledge. At ages 6–12, habits form by watching family and through practice, so missions are real-world and parents model money talk.','https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/learn/'],
+['Lemonade Day','A youth entrepreneurship programme built on four steps: set a goal, make a plan, work the plan, achieve your dream, plus spend some, save some, share some. Those steps shape the course’s arc and the three jars.','https://lemonadeday.org'],
+['Junior Achievement elementary programmes','JA’s K–5 sequence moves from community and jobs toward starting a business (around grade 4) and a simulated town (grades 4–5). It informed the order of topics here.','https://jausa.ja.org']];
+function renderGuide(){const ds=dates();
+ $('plan12').innerHTML=`<thead><tr><th>Week</th><th>Session A</th><th>Session B</th><th>Unit</th></tr></thead><tbody>`+Array.from({length:12},(_,w)=>`<tr><td><b>${w+1}</b></td><td>${w*2+1}. ${esc(SESS[w*2].t)}<br><span class="muted">${fmt(ds[w*2])}</span></td><td>${w*2+2}. ${esc(SESS[w*2+1].t)}<br><span class="muted">${fmt(ds[w*2+1])}</span></td><td>${UNITS[Math.floor(w/2)].n}</td></tr>`).join('')+`<tr><td><b>13+</b></td><td colspan="3">Grow Club: one business round every 2–4 weeks (Plan → Run → Review → Improve)</td></tr></tbody>`;
+ $('endtxt').textContent=ds[23]?`Session 24 falls on ${fmt(ds[23])}.`:'';
+ $('sources').innerHTML=SRC.map(s=>`<div class="card"><h3>${esc(s[0])}</h3><p style="margin:6px 0">${esc(s[1])}</p><a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[2].replace(/^https:\/\//,'').split('/')[0])}</a></div>`).join('')}
+function renderSet(){$('kidform').innerHTML=S.kids.map((kd,k)=>`<div class="row" style="margin-top:8px"><div style="flex:2 1 140px"><label class="l" for="kn${k}">${k?'Older brother (Builder)':'Younger brother (Explorer)'}</label><input id="kn${k}" value="${esc(kd.name)}"></div><div style="flex:1 1 80px"><label class="l" for="kg${k}">Age</label><input id="kg${k}" type="number" min="5" max="14" value="${esc(kd.age)}"></div></div>`).join('');
+ S.kids.forEach((kd,k)=>{$('kn'+k).onchange=e=>{kd.name=e.target.value.trim()||kd.name;save();renderAll()};$('kg'+k).onchange=e=>{kd.age=+e.target.value||kd.age;save();renderPlayers();renderSkills()}});
+ $('cur').innerHTML=CURS.map(c=>`<option value="${esc(c)}" ${S.cur$===c?'selected':''}>${esc(c.trim())}</option>`).join('');$('cur').onchange=e=>{S.cur$=e.target.value;save();renderGrow()};
+ ['d1','d2'].forEach(id=>{$(id).innerHTML=DAYS.map((n,i)=>`<option value="${i}" ${S[id]==i?'selected':''}>${n}</option>`).join('');$(id).onchange=e=>{S[id]=+e.target.value;save();renderMap();renderGuide()}});
+ $('start').value=S.start;$('start').onchange=e=>{S.start=e.target.value||S.start;save();renderMap();renderGuide()}}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+$('copyb').onclick=async()=>{try{await navigator.clipboard.writeText(enc(S));$('bmsg').textContent='Backup code copied.'}catch(e){$('restore').value=enc(S);$('bmsg').textContent='Copy was blocked: the code is in the box below. Select and copy it.'}};
+$('restoreb').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('restore').value.trim()))));if(!o.kids)throw 0;S=Object.assign(DEF(),o);save();renderAll();renderSet();$('bmsg').textContent='Progress restored!'}catch(e){$('bmsg').textContent='That code didn’t work. Check it was copied fully.'}};
+let armed=false;$('resetb').onclick=()=>{if(!armed){armed=true;$('resetb').textContent='Tap again to erase everything';$('resetb').className='pri';return}const kids=S.kids;S=DEF();S.kids=kids;S.start=new Date().toISOString().slice(0,10);save();armed=false;$('resetb').textContent='Start over';$('resetb').className='';renderAll();renderSet();$('bmsg').textContent='Fresh start! (Names kept.)'};
+$('onlynow').onchange=renderIdeas;
+const TABS=['map','skills','ideas','plans','guide'];
+function showTab(t){if(!TABS.includes(t))t='map';TABS.forEach(x=>{$('t-'+x).hidden=x!==t});$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));if(t==='plans'){renderPlans();renderGrow()}if(t==='skills')renderSkills();if(t==='guide')renderGuide()}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){}});
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeS()});
+function renderAll(){renderPlayers();renderMap();renderIdeas();renderPlans();renderGrow();renderSkills();renderGuide()}
+save();renderAll();renderSet();showTab(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
