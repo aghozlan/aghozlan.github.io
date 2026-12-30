@@ -529,7 +529,8 @@ const finished=i=>[0,1].every(k=>done(i,k).att);
 const nextIdx=()=>{const i=SESS.findIndex((_,i)=>!finished(i));return i<0?SESS.length:i};
 const U=i=>UNITS[Math.floor(i/4)];
 function dates(){const out=[];let d=new Date(S.start+'T12:00:00');if(isNaN(d))d=new Date();
- let g=0;while(out.length<SESS.length&&g<400){if(d.getDay()==S.d1||d.getDay()==S.d2)out.push(new Date(d));d.setDate(d.getDate()+1);g++}return out}
+ let g=0;while(d.getDay()!=S.d1&&g<7){d.setDate(d.getDate()+1);g++}
+ while(out.length<SESS.length&&g<400){if(d.getDay()==S.d1||d.getDay()==S.d2)out.push(new Date(d));d.setDate(d.getDate()+1);g++}return out}
 const fmt=d=>d?d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}):'';
 
 /* ---------- header ---------- */
@@ -548,7 +549,7 @@ function renderMap(){const Pt=pts(),n=nextIdx();
   <circle cx="${x}" cy="${y+4}" r="27" fill="#1e2245" opacity=".18"/>
   <circle cx="${x}" cy="${y}" r="26" fill="${f?u.h:'#fff'}" stroke="#1e2245" stroke-width="3"/>
   <text x="${x}" y="${y+8}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="23" fill="${f?u.ink:'#1e2245'}">${f?'★':i+1}</text>
-  <text x="${x}" y="${y+46}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="currentColor">${esc(t.length>24?t.slice(0,23)+'…':t)}</text></g>`}).join('');
+  <text x="${x}" y="${y+46}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="currentColor">${esc((()=>{const e=i>0&&(i%4===3||i%4===0),m=e?19:24;return t.length>m?t.slice(0,m-1)+'…':t})())}</text></g>`}).join('');
  $('map').innerHTML=bands+`<path d="${path}" fill="none" stroke="#1e2245" stroke-width="16" stroke-linecap="round" opacity=".85"/><path d="${path}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 14"/>`+shop+stops;
  $('map').querySelectorAll('.stop').forEach(g=>{g.onclick=()=>openS(+g.dataset.s);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openS(+g.dataset.s)}}});
  const ds=dates();
